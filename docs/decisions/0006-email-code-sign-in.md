@@ -10,6 +10,7 @@ M0 adds email sign-in with Supabase Auth. Supabase can email either a sign-in li
 ## Decision
 
 - Sign in with an emailed one-time code typed into the app (`signInWithOtp`, then `verifyOtp`).
+- Supabase sends the email through custom SMTP (Resend), which allows editing the email templates.
 - The sign-in email is built from `brand.ts` by `npm run email-templates` and pasted into each Supabase project's email templates. The email's link uses `{{ .RedirectTo }}`, which the app sets to the address it is running on.
 - A Next.js proxy (`src/proxy.ts`) refreshes the session on each request and sends signed-out visitors to `/sign-in`.
 
@@ -22,5 +23,7 @@ M0 adds email sign-in with Supabase Auth. Supabase can email either a sign-in li
 ## Consequences
 
 - After a change to `brand.ts`, run `npm run email-templates` and paste the result into both Supabase projects. See `supabase/templates/README.md`.
-- Supabase's built-in email service sends only to members of the Supabase organization, a few emails per hour. That's enough for the alpha. The beta needs custom email (SMTP), which also sets the sender name.
+- Supabase only allows edited email templates when a project sends email through custom SMTP. Its default email has a link and no code. So both projects send through Resend's SMTP (free plan). The sender name comes from `brand.ts`.
+- Without its own domain, Resend can only send to the Resend account owner's address, from `onboarding@resend.dev`. That's enough for the alpha. Before the beta, verify the app's domain in Resend and send from an address on it, so testers can receive codes.
+- The Resend API key is the SMTP password. It lives only in Supabase's SMTP settings, never in the repo or Vercel.
 - Anyone with an address that Supabase will email can create an account. Row-level security keeps each account's data separate. Turn off new sign-ups in Supabase if needed.
