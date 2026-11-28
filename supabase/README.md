@@ -27,7 +27,7 @@ Always run on `stash-dev` first. Run on `stash-live` only after the change is me
 | `20261128050000_revoke_unused_privileges.sql` | 2026-11-28 | 2026-11-28 |
 | `seed.sql` (renamed tables) + `seed-projects.sql` | 2026-11-28 | 2026-11-28 |
 | `alpha-addons.sql` | 2026-11-28 | 2026-11-28 |
-| `20261128060000_items_and_photos.sql` | 2026-11-28 | Not yet |
+| `20261128060000_items_and_photos.sql` | 2026-11-28 | 2026-11-28 |
 
 ## Email
 
