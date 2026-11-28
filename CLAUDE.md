@@ -22,12 +22,14 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [ ] Core units parsing: amount, unit, and original text, with decimals and fractions (UNIT-1 to UNIT-3).
 - [ ] Photo grid by item type, including rough records with only a photo (SRCH-4).
 - [ ] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5).
+- [ ] Design foundation, before real use: colors, text sizes, and spacing in `src/config/theme.ts`; shared buttons, filter chips, photo tiles, and form fields in `src/components/`; existing screens moved onto them; dark mode and one-handed use checked (MOB-3). Added by the product owner on 2026-11-28.
 
 Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M1 is done, replace this section with M2 from `docs/architecture.md` Section 11.
 
 Notes:
 
 - Start using the app on the real stash after M1 (architecture Section 11). Before that, move stash-live to the Supabase Pro plan for backups (architecture Section 10, DATA-1).
+- Before the beta, after the product name is chosen: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
 - M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.
 
 ## Stack
