@@ -9,6 +9,7 @@ One short record per major choice. Number them in order. Never edit an accepted 
 | [0003](0003-web-address.md) | Free Vercel address for the alpha, own domain before the beta | Accepted |
 | [0004](0004-photo-resizing.md) | Resize photos on the phone before upload | Accepted |
 | [0005](0005-hand-written-service-worker.md) | Hand-written service worker, no library | Accepted |
+| [0006](0006-email-code-sign-in.md) | Sign in with an emailed code, not a link | Accepted |
 
 ## Template
 

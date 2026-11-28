@@ -1,0 +1,9 @@
+(node:1480) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1492) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▲ Next.js 16.4.6
+- Local:         http://localhost:3500
+- Network:       http://192.0.2.2:3500
+✓ Ready in 84ms
+✓ Running next.config.ts took 31ms
