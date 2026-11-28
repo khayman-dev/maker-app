@@ -5,12 +5,15 @@ import { useState, type FormEvent } from "react";
 import type { DatePrecision } from "@/core/items/dates";
 import { deleteItem, updateItem, validateItemForm, type FormErrors, type ItemForm } from "@/core/items/editItem";
 import { createClient } from "@/lib/supabase/client";
+import { ItemPhotos, type EditablePhoto } from "./ItemPhotos";
 
 type Props = {
   itemId: string;
   typeLabel: string;
   initial: ItemForm;
-  photoCount: number;
+  /** The name as saved, which decides whether the last photo can go. */
+  savedName: string | null;
+  initialPhotos: EditablePhoto[];
   statusOptions: { value: string; label: string }[];
   isConsumable: boolean;
   locations: string[];
@@ -23,12 +26,14 @@ const precisions: { value: DatePrecision; label: string }[] = [
 ];
 
 /** The edit form for an item's shared fields. Every field may be blank (STASH-2). */
-export function EditItemForm({ itemId, typeLabel, initial, photoCount, statusOptions, isConsumable, locations }: Props) {
+export function EditItemForm({ itemId, typeLabel, initial, savedName, initialPhotos, statusOptions, isConsumable, locations }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<ItemForm>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
   const [busy, setBusy] = useState<"saving" | "deleting" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [photos, setPhotos] = useState<EditablePhoto[]>(initialPhotos);
+  const photoCount = photos.length;
 
   const set = <K extends keyof ItemForm>(key: K, value: ItemForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -77,6 +82,8 @@ export function EditItemForm({ itemId, typeLabel, initial, photoCount, statusOpt
 
   return (
     <form onSubmit={onSave} className="flex flex-col gap-5" noValidate>
+      <ItemPhotos itemId={itemId} savedName={savedName} photos={photos} onChange={setPhotos} />
+
       <div>
         <label htmlFor="name" className={label}>
           Name or description

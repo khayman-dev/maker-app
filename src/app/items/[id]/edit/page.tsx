@@ -69,10 +69,6 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
           Cancel
         </Link>
       </header>
-      {item.photos[0]?.url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.photos[0].url} alt="" className="max-h-40 w-full rounded-xl object-contain" />
-      )}
       {/* A new key on every visit gives a fresh form with the saved values.
           Next.js keeps screens you leave and shows them as they were, which
           left the button on "Saving…" when coming back. */}
@@ -81,7 +77,14 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
         itemId={item.id}
         typeLabel={type.label}
         initial={form}
-        photoCount={item.photos.length}
+        savedName={item.name}
+        initialPhotos={item.photos.map((p) => ({
+          id: p.id,
+          position: p.position,
+          storagePath: p.storagePath,
+          thumbnailPath: p.thumbnailPath,
+          src: p.thumbnailUrl,
+        }))}
         statusOptions={statusOptions}
         isConsumable={type.isConsumable}
         locations={locations}
