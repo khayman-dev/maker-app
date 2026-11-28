@@ -29,9 +29,9 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 M0 follow-up from architecture Draft 3, Section 11. Finish before M1 starts:
 
-- [ ] Rename `crafts` to `collection_types`, add `kind`, and rename the foreign keys. Migration written; not yet run on stash-dev.
-- [ ] Move `rule_sets` and its sewing seed data into the add-on. Migration written; not yet run on stash-dev.
-- [ ] Add `account_addons` with row-level security, and turn the add-on on for the alpha account. Migration written; not yet run on stash-dev.
+- [x] Rename `crafts` to `collection_types`, add `kind`, and rename the foreign keys. Run on stash-dev.
+- [x] Move `rule_sets` and its sewing seed data into the add-on. Run on stash-dev.
+- [x] Add `account_addons` with row-level security, and turn the add-on on for the alpha account. Run on stash-dev.
 - [x] Create `src/core`, `src/modules/projects`, and the extension registry, with no add-on features yet.
 - [x] Add the ESLint `no-restricted-imports` rule for the dependency rule.
 - [x] Add the module rules to this file.
