@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder app icon. Full-bleed square: iOS and Android round the corners. -->
+  <rect width="512" height="512" fill="#1f5f5b"/>
+  <!-- Geometric "M" kept inside the central 80% safe zone for maskable icons. -->
+  <path fill="#f6efe3" d="M136 368V144h52l68 104 68-104h52v224h-48V224l-72 108-72-108v144z"/>
+</svg>

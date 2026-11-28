@@ -18,7 +18,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 - [x] Scaffold Next.js (App Router) with TypeScript, Tailwind CSS, and ESLint. `create-next-app` refuses a folder that holds `CLAUDE.md` and `README.md`, so scaffold into a temporary folder and move the files in. Keep the existing `README.md`, `CLAUDE.md`, and `docs/`.
 - [x] Add `src/config/brand.ts` with the display name, short name, and tagline.
-- [ ] Add the PWA manifest, built from `brand.ts`, plus app icons.
+- [x] Add the PWA manifest, built from `brand.ts`, plus app icons.
 - [ ] Add a service worker that caches the app's screens. Offline data comes in M6.
 - [ ] Set up Supabase: a dev project and a live project. Add the Supabase client for browser and server.
 - [ ] Add email sign-in with Supabase Auth. Sign-in emails read the name from `brand.ts` and the address from the current domain.
