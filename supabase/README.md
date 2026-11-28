@@ -17,7 +17,7 @@ Always run on `stash-dev` first. Run on `stash-live` only after the change is me
 
 | Migration | stash-dev | stash-live |
 |---|---|---|
-| `20261128000000_configuration_tables.sql` + `seed.sql` | Not yet | Not yet |
+| `20261128000000_configuration_tables.sql` + `seed.sql` | 2026-11-28 | Not yet |
 
 ## Email
 
