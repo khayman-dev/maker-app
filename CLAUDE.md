@@ -16,7 +16,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 **M1 Fast capture (core).** Goal: add rough records from a photo on the iPhone, edit them, and find them again with search and the photo grid. Covers STASH-1 to STASH-3, STASH-5, CAP-1 to CAP-3, SRCH-1 to SRCH-5, MOB-2, and UNIT-1 to UNIT-3 (`docs/architecture.md` Section 11).
 
-- [ ] Rough records from a photo: take or choose a photo, pick an item type, and save (CAP-1, CAP-2, MOB-2).
+- [x] Rough records from a photo: take or choose a photo, pick an item type, and save (CAP-1, CAP-2, MOB-2).
 - [ ] Several photos per item, such as the front and back of a pattern sleeve (CAP-3).
 - [ ] Item edit: shared fields and the item type's attributes, with starting lists and the user's own values (STASH-1 to STASH-3, STASH-5).
 - [ ] Core units parsing: amount, unit, and original text, with decimals and fractions (UNIT-1 to UNIT-3).
