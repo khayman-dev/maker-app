@@ -20,7 +20,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [x] Several photos per item, such as the front and back of a pattern sleeve (CAP-3). Adding photos to a saved item comes with item edit.
 - [ ] Item edit: shared fields and the item type's attributes, with starting lists and the user's own values (STASH-1 to STASH-3, STASH-5).
 - [ ] Core units parsing: amount, unit, and original text, with decimals and fractions (UNIT-1 to UNIT-3).
-- [ ] Photo grid by item type, including rough records with only a photo (SRCH-4).
+- [x] Photo grid by item type, including rough records with only a photo (SRCH-4).
 - [ ] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5).
 - [ ] Design foundation, before real use: colors, text sizes, and spacing in `src/config/theme.ts`; shared buttons, filter chips, photo tiles, and form fields in `src/components/`; existing screens moved onto them; dark mode and one-handed use checked (MOB-3). Added by the product owner on 2026-11-28.
 
