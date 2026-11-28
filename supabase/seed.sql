@@ -1,25 +1,26 @@
--- Sewing: item types, attributes, starting lists, and default rules.
--- From requirements Section 6 (attributes) and Section 7 (size, match, and
--- unit rules). Safe to run more than once: existing rows are left alone.
+-- Sewing: item types, attributes, and starting lists (core).
+-- From requirements Section 6. Safe to run more than once: existing rows
+-- are left alone.
 --
--- Run after the configuration tables migration. Starting values have no
--- user_id, so every user sees them.
+-- Run after the core migrations. Starting values have no user_id, so every
+-- user sees them. The sewing matching and size rules belong to the Projects
+-- and Matching add-on and live in seed-projects.sql.
 
 begin;
 
 -- ---------------------------------------------------------------------------
--- Craft
+-- Collection type
 -- ---------------------------------------------------------------------------
-insert into public.crafts (key, label, sort_order)
-values ('sewing', 'Sewing', 1)
+insert into public.collection_types (key, label, kind, sort_order)
+values ('sewing', 'Sewing', 'craft', 1)
 on conflict (key) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Item types
 -- ---------------------------------------------------------------------------
-insert into public.item_types (craft_id, key, label, is_consumable, allowed_statuses, sort_order)
+insert into public.item_types (collection_type_id, key, label, is_consumable, allowed_statuses, sort_order)
 select c.id, t.key, t.label, t.is_consumable, t.allowed_statuses, t.sort_order
-from public.crafts c
+from public.collection_types c
 cross join (values
   ('fabric',       'Fabric',       true,  array['wishlist','available','allocated','used','removed'], 1),
   ('pattern',      'Pattern',      false, array['wishlist','available','allocated','removed'],        2),
@@ -30,7 +31,7 @@ cross join (values
   ('other_notion', 'Other notion', true,  array['wishlist','available','allocated','used','removed'], 7)
 ) as t (key, label, is_consumable, allowed_statuses, sort_order)
 where c.key = 'sewing'
-on conflict (craft_id, key) do nothing;
+on conflict (collection_type_id, key) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Attribute definitions
@@ -41,7 +42,7 @@ insert into public.attribute_definitions
   (item_type_id, key, label, data_type, is_multi_value, list_key, allowed_units, config, sort_order)
 select it.id, a.key, a.label, a.data_type, a.is_multi_value, a.list_key, a.allowed_units, a.config::jsonb, a.sort_order
 from public.item_types it
-join public.crafts c on c.id = it.craft_id and c.key = 'sewing'
+join public.collection_types c on c.id = it.collection_type_id and c.key = 'sewing'
 join (values
   -- Fabric
   ('fabric', 'fiber',          'Fiber',          'list',        true,  'fiber',              null::text[],                    '{}', 1),
@@ -114,14 +115,14 @@ on conflict (item_type_id, key) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Starting lists (STASH-3). Users can add their own values later.
--- craft_id null = shared across crafts (person relationships and
--- measurement types, ARCH-9).
+-- collection_type_id null = shared across collection types (person
+-- relationships and measurement types, ARCH-9).
 -- ---------------------------------------------------------------------------
-insert into public.list_values (list_key, craft_id, value, label, sort_order, user_id)
+insert into public.list_values (list_key, collection_type_id, value, label, sort_order, user_id)
 select v.list_key,
        case when v.shared then null else c.id end,
        v.value, v.label, v.sort_order, null
-from public.crafts c
+from public.collection_types c
 cross join (values
   -- Fiber (fabric and thread)
   ('fiber', false, 'cotton',    'Cotton',    1),
@@ -267,46 +268,5 @@ cross join (values
 ) as v (list_key, shared, value, label, sort_order)
 where c.key = 'sewing'
 on conflict on constraint list_values_unique do nothing;
-
--- ---------------------------------------------------------------------------
--- Default rules (ARCH-3). Values marked proposed in the requirements are
--- here so they can change without a code change.
--- ---------------------------------------------------------------------------
-insert into public.rule_sets (craft_id, key, rules, user_id)
-select c.id, r.key, r.rules::jsonb, null
-from public.crafts c
-cross join (values
-  ('size', '{
-    "description": "Size suggestions (SIZE-1 to SIZE-4)",
-    "fits_when": "person_measurement_at_or_below_chart_value",
-    "tolerance": {"amount": 0.25, "unit": "in"},
-    "between_sizes": "suggest_larger_and_show_both",
-    "measurements_by_garment_type": {
-      "top": ["bust"],
-      "pants": ["waist", "hip"],
-      "skirt": ["waist", "hip"],
-      "dress": ["bust", "waist", "hip"]
-    }
-  }'),
-  ('match', '{
-    "description": "Rule-based matching (MATCH-1 to MATCH-8)",
-    "multi_value": "one_shared_value_is_enough",
-    "stretch_percent": "at_least_recommended",
-    "weight_labels": ["light", "medium", "heavy"],
-    "weight_label_vs_measured": "possible_match",
-    "informational_only": ["color", "print"],
-    "tolerances": {
-      "fabric_amount": {"rule": "at_least_required"},
-      "interfacing_amount": {"rule": "at_least_required"},
-      "fabric_width": {"rule": "within", "amount": 2, "unit": "in"},
-      "interfacing_width": {"rule": "within", "amount": 2, "unit": "in"},
-      "button_diameter": {"rule": "within", "amount": 1, "unit": "mm"},
-      "fabric_weight": {"rule": "within_percent", "percent": 10},
-      "zipper_length": {"rule": "at_least_required"}
-    }
-  }')
-) as r (key, rules)
-where c.key = 'sewing'
-on conflict on constraint rule_sets_unique do nothing;
 
 commit;

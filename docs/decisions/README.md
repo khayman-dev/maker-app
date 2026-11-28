@@ -10,7 +10,8 @@ One short record per major choice. Number them in order. Never edit an accepted 
 | [0004](0004-photo-resizing.md) | Resize photos on the phone before upload | Accepted |
 | [0005](0005-hand-written-service-worker.md) | Hand-written service worker, no library | Accepted |
 | [0006](0006-email-code-sign-in.md) | Sign in with an emailed code, not a link | Accepted |
-| [0007](0007-configuration-tables.md) | Shared configuration tables, with per-user list values and rules | Accepted |
+| [0007](0007-configuration-tables.md) | Shared configuration tables, with per-user list values and rules | Accepted, partly replaced by 0008 |
+| [0008](0008-core-and-projects-add-on.md) | Core inventory app plus a Projects and Matching add-on | Accepted |
 
 ## Template
 

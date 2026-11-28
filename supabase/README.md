@@ -7,9 +7,11 @@ Two projects: `stash-dev` for testing and `stash-live` for the real stash.
 Migrations are applied by hand in the Supabase SQL Editor for now.
 
 1. Open the project, then **SQL Editor**, then **New query**.
-2. Paste the whole migration file from `migrations/` and click **Run**. Run files in name order. The name starts with the date.
-3. If the change comes with seed data, paste and run `seed.sql` next. It is safe to run more than once.
+2. Paste the whole migration file and click **Run**. Core migrations are in `migrations/`. Projects and Matching add-on migrations are in `migrations-projects/` (decision 0008). Run files from both folders together in name order. The name starts with the date.
+3. If the change comes with seed data, run the seed files next: `seed.sql` (core), then `seed-projects.sql` (add-on). Both are safe to run more than once.
 4. Record the run in the table below, in the same pull request or the next one.
+
+For the alpha, run `alpha-addons.sql` after the `account_addons` migration to turn the add-on on. It turns it on for every account that exists, so on a new project sign in once first, then run it. Safe to run more than once.
 
 Always run on `stash-dev` first. Run on `stash-live` only after the change is merged and checked on dev. Never edit a migration that has run on `stash-live`. Write a new one instead.
 
@@ -18,6 +20,13 @@ Always run on `stash-dev` first. Run on `stash-live` only after the change is me
 | Migration | stash-dev | stash-live |
 |---|---|---|
 | `20261128000000_configuration_tables.sql` + `seed.sql` | 2026-11-28 | Not yet |
+| `20261128010000_collection_types.sql` | 2026-11-28 | Not yet |
+| `20261128020000_remove_rule_sets_from_core.sql` | 2026-11-28 | Not yet |
+| `migrations-projects/20261128030000_rule_sets.sql` | 2026-11-28 | Not yet |
+| `20261128040000_account_addons.sql` | 2026-11-28 | Not yet |
+| `20261128050000_revoke_unused_privileges.sql` | 2026-11-28 | Not yet |
+| `seed.sql` (renamed tables) + `seed-projects.sql` | 2026-11-28 | Not yet |
+| `alpha-addons.sql` | 2026-11-28 | Not yet |
 
 ## Email
 

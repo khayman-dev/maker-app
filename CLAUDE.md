@@ -27,7 +27,17 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [ ] Deploy to Vercel at the free Vercel address. Add environment variables in Vercel.
 - [ ] Confirm the app installs on the iPhone home screen and signs in from there.
 
-Update this checklist as items finish. When M0 is done, replace this section with M1 from `docs/architecture.md` Section 10.
+M0 follow-up from architecture Draft 3, Section 11. Finish before M1 starts:
+
+- [x] Rename `crafts` to `collection_types`, add `kind`, and rename the foreign keys. Run on stash-dev.
+- [x] Move `rule_sets` and its sewing seed data into the add-on. Run on stash-dev.
+- [x] Add `account_addons` with row-level security, and turn the add-on on for the alpha account. Run on stash-dev.
+- [x] Create `src/core`, `src/modules/projects`, and the extension registry, with no add-on features yet.
+- [x] Add the ESLint `no-restricted-imports` rule for the dependency rule.
+- [x] Add the module rules to this file.
+- [x] Copy Requirements Draft 7 and architecture Draft 3 into `docs/`, and add decision record 0008 for the module split.
+
+Update this checklist as items finish. When M0 is done, replace this section with M1 from `docs/architecture.md` Section 11.
 
 ## Stack
 
@@ -46,22 +56,46 @@ Ask before adding any other dependency.
 
 ```
 src/
-  app/              Routes and screens
-  components/       Shared UI components
-  config/brand.ts   Product name and tagline. The only place the name appears.
-  lib/
-    supabase/       Supabase clients and typed queries
-    ai/             AI service layer. One adapter file per provider.
-    rules/          Units, size, and match modules. Pure TypeScript, no UI.
-    offline/        Dexie database and sync (M6)
+  app/                  Routes, screens, and the app shell
+    addons.ts           The one place that loads add-ons into the registry
+  core/                 Core inventory: items, capture, voice, search, offline, units parsing
+    extensions/         The extension registry
+    addons/             Reads which add-ons the account has on
+    ai/                 AI service layer. One adapter file per provider.
+    units/              Units parsing (UNIT-1 to UNIT-3). Pure TypeScript, no UI.
+    offline/            Dexie database and sync (M6)
+  modules/
+    projects/           Projects and Matching add-on
+      index.ts          Registers the add-on with the extension registry
+      config.ts         Add-on key and display name
+      rules/            Conversion, size, and match modules. Pure TypeScript, no UI.
+  components/           Shared UI components (core)
+  config/brand.ts       Product name and tagline. The only place the name appears.
+  lib/supabase/         Supabase clients and typed queries (core)
 supabase/
-  migrations/       SQL migrations, one per change
-  seed.sql          Sewing item types, attributes, and starting lists
-tests/              Rules tests built from requirements Section 8
-docs/               Requirements, architecture, decisions
+  migrations/           Core SQL migrations, one per change
+  migrations-projects/  Add-on SQL migrations
+  seed.sql              Sewing item types, attributes, and starting lists (core)
+  seed-projects.sql     Sewing matching and size rules (add-on)
+  alpha-addons.sql      Turns the add-on on for the alpha
+tests/                  Tests, including rules tests from requirements Section 8
+docs/                   Requirements, architecture, decisions
 ```
 
+`src/components`, `src/config`, and `src/lib` count as core. Folders under `src/core` and `src/modules` are created when their milestone starts.
+
 ## Rules
+
+### Modules
+
+The app is a core inventory app plus a Projects and Matching add-on, turned on per account (architecture Section 4, decision 0008, ARCH-11, ARCH-12).
+
+- Core code lives in `src/core` and never imports from `src/modules`.
+- Add-on code lives in `src/modules/<key>`. It may use core code and connects to core screens only through the extension registry.
+- Core tables never reference add-on tables. Add-on migrations stay separate from core migrations.
+- Every add-on server route checks the account's add-on flag.
+
+ESLint enforces the import rules, so `npm run lint` fails on a wrong import.
 
 ### Naming
 
@@ -72,18 +106,18 @@ docs/               Requirements, architecture, decisions
 
 ### Data model
 
-- Shared item fields are columns. Craft-specific attributes go in the `attributes` JSONB field and are checked against `attribute_definitions` (ARCH-1, ARCH-2).
+- Shared item fields are columns. Collection-type-specific attributes go in the `attributes` JSONB field and are checked against `attribute_definitions` (ARCH-1, ARCH-2).
 - Store every measurement as amount, unit, and original text. Never overwrite what the user entered (UNIT-1 to UNIT-4).
 - Every user-owned table has `user_id` and row-level security from the first migration (ARCH-5).
 - Schema changes go in a new migration file. Never edit a migration that has run on the live project.
 
 ### AI service layer
 
-- Only `src/lib/ai/` knows which providers are used (ARCH-6). Screens call functions such as `transcribe`, `readPatternSleeve`, and `extractAttributes`.
+- Only `src/core/ai/` knows which providers are used (ARCH-6). Screens call functions such as `transcribe`, `readPatternSleeve`, and `extractAttributes`.
 - AI calls run on the server. API keys never reach the browser.
-- Model names live in one config file inside `src/lib/ai/`.
+- Model names live in one config file inside `src/core/ai/`.
 - AI output is a proposal. Nothing is saved until the user reviews it (CAP-6, VOICE-3).
-- Never send people or body measurement data to an AI provider (DATA-3).
+- Never send people or body measurement data to an AI provider (DATA-3). The AI layer is core, so it has no access to add-on tables.
 
 ### Photos
 
@@ -91,8 +125,10 @@ docs/               Requirements, architecture, decisions
 
 ### Rules engine
 
-- Units, size, and match logic lives in `src/lib/rules/` with no UI or database code.
-- Each requirements Section 8 example becomes a test.
+- Units parsing (amount, unit, and original text) is core and lives in `src/core/units/`.
+- Unit conversion, tolerances, size, and match logic belong to the add-on and live in `src/modules/projects/rules/`. They read settings from the collection type's `rule_sets` row (ARCH-3).
+- None of this code touches the UI or the database.
+- Each requirements Section 8 example becomes a test. Keep one test that runs the core with every add-on off.
 
 ## Working style
 
