@@ -29,6 +29,12 @@ async function SignedInAs() {
       >
         Add an item
       </Link>
+      <Link
+        href="/items"
+        className="-mt-2 mb-4 flex w-full items-center justify-center rounded-xl border border-zinc-300 px-4 py-4 text-lg font-medium dark:border-zinc-700"
+      >
+        Browse stash
+      </Link>
       <p className="text-sm">Signed in as {email}</p>
       <form action="/auth/sign-out" method="post">
         <button type="submit" className="text-sm text-zinc-600 underline dark:text-zinc-400">
