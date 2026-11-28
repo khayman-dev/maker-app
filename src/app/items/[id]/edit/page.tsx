@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadRegistry } from "@/app/addons";
 import { brand } from "@/config/brand";
@@ -28,6 +29,7 @@ export default function EditItemPage({ params }: PageProps<"/items/[id]/edit">) 
 
 async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["params"] }) {
   const { id } = await params;
+  await connection();
   const supabase = await createClient();
   const [item, itemTypes, registry, locations] = await Promise.all([
     getItem(supabase, id),
@@ -71,7 +73,11 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
         // eslint-disable-next-line @next/next/no-img-element
         <img src={item.photos[0].url} alt="" className="max-h-40 w-full rounded-xl object-contain" />
       )}
+      {/* A new key on every visit gives a fresh form with the saved values.
+          Next.js keeps screens you leave and shows them as they were, which
+          left the button on "Saving…" when coming back. */}
       <EditItemForm
+        key={crypto.randomUUID()}
         itemId={item.id}
         typeLabel={type.label}
         initial={form}
