@@ -19,14 +19,14 @@ Always run on `stash-dev` first. Run on `stash-live` only after the change is me
 
 | Migration | stash-dev | stash-live |
 |---|---|---|
-| `20261128000000_configuration_tables.sql` + `seed.sql` | 2026-11-28 | Not yet |
-| `20261128010000_collection_types.sql` | 2026-11-28 | Not yet |
-| `20261128020000_remove_rule_sets_from_core.sql` | 2026-11-28 | Not yet |
-| `migrations-projects/20261128030000_rule_sets.sql` | 2026-11-28 | Not yet |
-| `20261128040000_account_addons.sql` | 2026-11-28 | Not yet |
-| `20261128050000_revoke_unused_privileges.sql` | 2026-11-28 | Not yet |
-| `seed.sql` (renamed tables) + `seed-projects.sql` | 2026-11-28 | Not yet |
-| `alpha-addons.sql` | 2026-11-28 | Not yet |
+| `20261128000000_configuration_tables.sql` + `seed.sql` | 2026-11-28 | 2026-11-28 |
+| `20261128010000_collection_types.sql` | 2026-11-28 | 2026-11-28 |
+| `20261128020000_remove_rule_sets_from_core.sql` | 2026-11-28 | 2026-11-28 |
+| `migrations-projects/20261128030000_rule_sets.sql` | 2026-11-28 | 2026-11-28 |
+| `20261128040000_account_addons.sql` | 2026-11-28 | 2026-11-28 |
+| `20261128050000_revoke_unused_privileges.sql` | 2026-11-28 | 2026-11-28 |
+| `seed.sql` (renamed tables) + `seed-projects.sql` | 2026-11-28 | 2026-11-28 |
+| `alpha-addons.sql` | 2026-11-28 | 2026-11-28 |
 
 ## Email
 

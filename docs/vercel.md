@@ -1,0 +1,30 @@
+# Vercel hosting
+
+Set up 2026-11-28 to finish M0.
+
+## Project
+
+- **Project name:** `maker-app`, from the repo name. It isn't the product name, so it doesn't need to change when the name is chosen.
+- **Production address:** `https://maker-app-khayman.vercel.app`. Use this one for Supabase and the iPhone. Vercel also lists a `maker-app-git-main-...` address for the `main` branch; don't use that one.
+- **Production branch:** `main`. Each merge to `main` deploys to the production address.
+- **Previews:** each pull request gets its own test address.
+
+## Environment variables
+
+| Name | Production | Preview |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | stash-live's Project URL | stash-dev's Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | stash-live's publishable key | stash-dev's publishable key |
+
+- Previews use stash-dev, so trying out a change never touches the real stash.
+- These two are **Config** type. Names starting `NEXT_PUBLIC_` are sent to the browser, which is expected for these two: row-level security protects the data, not these values.
+- Real secrets, such as `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` from M2 and M3, are **Secret** type and never start with `NEXT_PUBLIC_`.
+- A changed variable takes effect only in a new deployment. Redeploy after changing one.
+
+## Deployment protection
+
+**Vercel Authentication is off.** With it on, only people signed in to Vercel can open the app, so the iPhone home screen app couldn't reach it. The app has its own sign-in, and row-level security keeps each account's data separate, so the extra layer isn't needed. Preview addresses are open too; they use stash-dev and still need the app's sign-in.
+
+## Before the beta
+
+Add the app's own domain here, update the stash-live Site URL and Redirect URLs, and reinstall the home screen app from the new address (decision 0003).
