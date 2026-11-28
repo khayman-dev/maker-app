@@ -1,6 +1,6 @@
 # 0007. Shared configuration tables, with per-user list values and rules
 
-**Status:** Accepted
+**Status:** Accepted, partly replaced by 0008 (`crafts` renamed to `collection_types`, `rule_sets` moved to the add-on)
 **Date:** 2026-11-28
 
 ## Context

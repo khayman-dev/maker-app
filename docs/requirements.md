@@ -1,8 +1,18 @@
 # Maker App Requirements
 
-**Status:** Draft 6 for review
+**Status:** Draft 7 for review
 
 **Priority key:** P1 = needed for the alpha. P2 = next after the core alpha works. Beta = needed for the multi-user beta. GA = needed for the commercial release. Later = planned after version 1.
+
+**Changes from Draft 6:**
+
+- Split the product into a core inventory app and an optional Projects and Matching add-on. Section 7 now has two parts: 7A Core and 7B Projects and Matching add-on.
+- Added the add-on requirements (MOD-1 to MOD-6).
+- Added collection types. A craft is one kind of collection type. Later collection types can cover other inventories, such as personal collections, a home inventory, or a small shop.
+- Split inventory status. Core has wishlist, available, used, and removed. The add-on adds allocated.
+- Moved people, measurements, size suggestions, projects, matching, and the related privacy rules into the add-on.
+- Added ARCH-11 to ARCH-13 for the module boundary.
+- Added GA-6 so the add-on can be part of the paid plan.
 
 ---
 
@@ -12,6 +22,8 @@ Over the years, makers gather supplies, patterns, and tools for their crafts. Se
 
 Sewing is the first craft the app supports. Sewists gather fabric, patterns, and notions. Fabric ends up in multiple boxes. Zippers, buttons, and other fasteners get mixed with tools in various places. Dozens of patterns become disorganized. Even sorting patterns by clothing type can be hard, such as when one pattern includes both a top and a dress.
 
+The same problem shows up outside of making. Collectors, households, and small online shops also need to record what they have, where it is, and find it quickly. Fast capture, AI reading, and search serve all of them.
+
 ## 2. Problem
 
 A maker with a large or disorganized stash can easily forget what they have and where it is. This leads to:
@@ -19,7 +31,20 @@ A maker with a large or disorganized stash can easily forget what they have and 
 - **Over-purchasing:** Buying supplies, patterns, or tools when they already have something suitable.
 - **Under-purchasing:** Leaving a store without a needed item, or making extra trips, because they can't remember what they have.
 
+Makers also plan projects. They need to know which supplies fit a pattern, whether they have enough, and what size to make.
+
 ## 3. Goals and scope
+
+### Product structure
+
+The app has two parts:
+
+| Part | Purpose | Audience |
+|---|---|---|
+| Core inventory | Capture, describe, find, and track items. Includes photo and voice capture, AI reading, search, offline search, wishlists, and CSV. | Anyone with an inventory. Makers first. |
+| Projects and Matching add-on | Projects, people and measurements, size suggestions, and rule-based matching. | Makers. Turned on per account. |
+
+The core works on its own. The add-on builds on the core and can be turned on or off.
 
 ### Product direction
 
@@ -27,16 +52,21 @@ Version 1 supports sewing, released in three phases:
 
 | Phase | Audience | Purpose |
 |---|---|---|
-| Alpha | One user, the product owner | Try the app on a real stash and real projects, and test how quick and easy it is to add items. |
+| Alpha | One user, the product owner | Try the app on a real stash and real projects, and test how quick and easy it is to add items. The add-on is on. |
 | Beta | Sewing friends, each with their own account | Repeat the alpha's tests of adding items with multiple users, and gather feedback on the rest of the app. |
 | GA | The public | Consider a wider commercial release, with marketing and promotion. |
 
+Makers are the first market. Later collection types can open the core to other markets.
+
 **Later crafts:** Knitting, crochet, quilting, 3D printing, woodworking, and ceramics. Each new craft adds its own item types, attributes, and matching rules.
+
+**Later inventory uses:** Personal collections, home inventories, and small online shops. These use the core with their own collection types. Small shops may need quantity counts, SKUs, cost and price, and store integrations. These are planned for later and need their own requirements.
 
 ### Commercial model (proposed)
 
 - A free version with some type of limit, and a paid version with full features.
 - The free version needs to prove that adding items is quick and easy. This is the biggest expected hurdle to adoption, and beta testing should test it directly.
+- The Projects and Matching add-on is a candidate for the paid plan.
 
 ### Success measures (proposed)
 
@@ -60,16 +90,24 @@ Version 1 supports sewing, released in three phases:
 
 ### In scope for version 1
 
+**Core:**
+
 - Stash records for fabric, patterns, interfacing, and notions
+- Configurable collection types, item types, and attributes
 - Photo capture, voice entry, bulk capture, and pattern import
-- Search, photo browsing, projects, inventory status, and cleanup lists
-- Wishlists
-- People, dated body measurements, and size suggestions
-- Rule-based matching
 - AI reading of pattern sleeve photos and spoken descriptions
+- Search, photo browsing, inventory status, and cleanup lists
+- Wishlists
 - A web app for phone and computer, with offline search
 - Multiple user accounts for the beta
 - Free and paid plans for GA
+
+**Projects and Matching add-on:**
+
+- Projects
+- People, dated body measurements, and size suggestions
+- Rule-based matching
+- Turning the add-on on or off per account
 
 ### Planned for later
 
@@ -77,10 +115,13 @@ Version 1 supports sewing, released in three phases:
 - Voice entry beyond stash items, such as body measurements
 - Native iPhone and Android apps
 - Other crafts: knitting, crochet, quilting, 3D printing, woodworking, and ceramics
+- Other inventory uses: personal collections, home inventories, and small online shops
 
 ## 4. Use cases
 
-### Planning projects
+The add-on column shows use cases that need the Projects and Matching add-on.
+
+### Planning projects (add-on)
 
 - What fabric do I have for this pattern?
 - Do I have enough of that fabric?
@@ -91,18 +132,18 @@ Version 1 supports sewing, released in three phases:
 - What size should I make for this person, and how much fabric does that size need?
 - Are the measurements on this draft project out of date?
 
-### Shopping
+### Shopping (core, with matching from the add-on)
 
-- I'm looking at a fabric, pattern, or notion. Do I already have something similar?
-- This pattern is new to me. Can I make it from my stash, or what do I need to buy?
-- I like this item, but I'm not buying it today. Save it to my wishlist.
+- I'm looking at a fabric, pattern, or notion. Do I already have something similar? (core)
+- This pattern is new to me. Can I make it from my stash, or what do I need to buy? (add-on)
+- I like this item, but I'm not buying it today. Save it to my wishlist. (core)
 
-### Cleaning out
+### Cleaning out (core)
 
 - What have I had for more than x years?
 - Which items did I sell, donate, or give away?
 
-### Adding items
+### Adding items (core)
 
 - Add a new item quickly with a photo and fill in details later.
 - Take a photo of an item, describe it out loud, and let the app fill in the details.
@@ -111,7 +152,7 @@ Version 1 supports sewing, released in three phases:
 - Add a pattern from a sleeve photo or website.
 - Import a list of items from a CSV file.
 
-### Sewing for different people
+### Sewing for different people (add-on)
 
 - Record measurements for myself and for other people I sew for.
 - Update a measurement when it changes, and keep the earlier values.
@@ -120,7 +161,11 @@ Version 1 supports sewing, released in three phases:
 ## 5. Definitions
 
 - **Maker:** A person who makes things in one or more crafts.
-- **Craft:** A type of making, such as sewing or knitting. Each craft defines its own item types, attributes, and rules.
+- **Collection type:** A set of item types, attributes, starting lists, and optional rules for one kind of inventory. Sewing is the first collection type.
+- **Craft:** A type of making, such as sewing or knitting. Each craft is a collection type that may also define matching and size rules.
+- **Core:** The inventory part of the app: items, capture, voice entry, AI reading, search, wishlists, and CSV.
+- **Add-on:** An optional part of the app that builds on the core and can be turned on or off per account.
+- **Projects and Matching add-on:** The add-on for projects, people, measurements, size suggestions, and matching.
 - **Stash:** A maker's collection of supplies, patterns, and tools. For sewing, this includes fabric, patterns, interfacing, and notions.
 - **Notions:** Supplies needed to complete a garment, other than fabric and interfacing. Examples include thread, zippers, buttons, and hook-and-eye closures.
 - **Rough record:** An item record with only some attributes completed.
@@ -128,23 +173,23 @@ Version 1 supports sewing, released in three phases:
 - **View:** A variation included in a pattern, such as a top or a dress.
 - **Yardage chart:** The table on a pattern that lists the fabric amount needed by size, view, and fabric width.
 - **Body measurement chart:** The table on a pattern that lists the body measurements for each size.
-- **Consumable:** A stash item that a project uses up, in whole or in part, such as fabric or thread. Patterns are reusable.
+- **Consumable:** A stash item that can be used up, in whole or in part, such as fabric or thread. Patterns are reusable.
 - **Project:** A planned, current, paused, finished, or abandoned sewing project and its related items.
 - **Wishlist item:** A fabric, pattern, or notion the user wants but doesn't own yet.
-- **Active stash:** Items with a status of available or allocated.
+- **Active stash:** Items with a status of available, or allocated when the add-on is on.
 - **Person:** Someone the user sews for, including themselves.
 - **Measurement record:** One body measurement for a person, with its value, unit, and date.
 - **Measurement snapshot:** The measurements a project uses, copied from a person's records and kept with the project.
 
 ## 6. Item and person attributes
 
-This section defines the attributes for sewing, the first craft. Each later craft will add its own.
+This section defines the attributes for sewing, the first collection type. Each later collection type will add its own.
 
 Users may leave attributes blank. A saved item needs an item type and at least one of these: name or photo.
 
 Any attribute that holds a measurement stores both the value and the unit the user entered.
 
-### All items
+### All items (core)
 
 | Attribute | Notes |
 |---|---|
@@ -152,7 +197,7 @@ Any attribute that holds a measurement stores both the value and the unit the us
 | Name or description | Free text |
 | Storage location | Free text, with previous locations offered for reuse |
 | Photos | One or more |
-| Inventory status | Wishlist, available, allocated, used, or removed. Defaults to available. Patterns use wishlist, available, allocated, or removed |
+| Inventory status | Core: wishlist, available, used, or removed. The add-on adds allocated. Defaults to available. Patterns use wishlist, available, or removed, plus allocated with the add-on |
 | Date acquired | Full date, month and year, or year |
 | Notes | Free text |
 | Spoken description text | Text of each spoken description recorded for the item |
@@ -173,6 +218,8 @@ Any attribute that holds a measurement stores both the value and the unit the us
 | Purchase link | Web address for fabric bought online |
 
 ### Pattern
+
+Pattern attributes are core. The charts and recommendations are stored with or without the add-on. The add-on uses them for matching and size suggestions.
 
 | Attribute | Notes |
 |---|---|
@@ -237,7 +284,7 @@ Any attribute that holds a measurement stores both the value and the unit the us
 | Quantity | Number or amount |
 | Measurements | One or more amounts and units |
 
-### Person
+### Person (add-on)
 
 | Attribute | Notes |
 |---|---|
@@ -245,7 +292,7 @@ Any attribute that holds a measurement stores both the value and the unit the us
 | Relationship | Self, child, spouse, friend, client, or other |
 | Notes | Free text, such as fit preferences |
 
-### Measurement record
+### Measurement record (add-on)
 
 | Attribute | Notes |
 |---|---|
@@ -253,7 +300,7 @@ Any attribute that holds a measurement stores both the value and the unit the us
 | Value | Amount and unit, such as 45 in or 114 cm |
 | Date measured | Full date. Defaults to the date entered |
 
-## 7. Requirements
+## 7A. Core requirements
 
 ### Stash records
 
@@ -304,7 +351,7 @@ Any attribute that holds a measurement stores both the value and the unit the us
 | CSV-2 | The app shall import valid rows and report any rows that need correction. | P2 |
 | CSV-3 | The app shall support multi-value attributes and measurements with units in CSV files. | P2 |
 | CSV-4 | The app shall identify possible duplicates and ask the user how to handle them. | P2 |
-| CSV-5 | The app shall let the user export stash, wishlist, project, person, and measurement data to CSV. | P1 |
+| CSV-5 | The app shall let the user export stash and wishlist data to CSV. With the add-on on, the export also includes project, person, and measurement data. | P1 |
 
 ### Search and browsing
 
@@ -327,11 +374,11 @@ Examples:
 
 | ID | Requirement | Priority |
 |---|---|---|
-| INV-1 | The app shall let users set a consumable item's status to wishlist, available, allocated, used, or removed. Each item has one status at a time. | P1 |
-| INV-2 | Removed items shall stay in project history and leave active stash results. | P1 |
+| INV-1 | The app shall let users set a consumable item's status to wishlist, available, used, or removed. Each item has one status at a time. The add-on adds allocated (INV-6). | P1 |
+| INV-2 | Removed items shall leave active stash results. With the add-on on, they stay in project history. | P1 |
 | INV-3 | The app shall let users record how an item was removed, such as sold, donated, given away, or discarded. | P2 |
 | INV-4 | The app shall let users update an item's remaining amount when part of it is used. | P1 |
-| INV-5 | Patterns shall stay reusable. A pattern may belong to any number of projects at once, and completing a project shall leave the pattern available. | P1 |
+| INV-5 | Patterns shall stay reusable. Their status shall be wishlist, available, or removed, plus allocated with the add-on. | P1 |
 
 ### Wishlist
 
@@ -340,6 +387,102 @@ Examples:
 | WISH-1 | The app shall let users save a fabric, pattern, interfacing, or notion to a wishlist, using the same attributes and rough record rules as stash items. | P2 |
 | WISH-2 | Wishlist items shall stay out of active stash results and match results. Users can view and search them separately. | P2 |
 | WISH-3 | When a user buys a wishlist item, the app shall let them move it to the stash, keep its details, and add the amount, date acquired, and storage location. | P2 |
+
+### Units of measure
+
+| ID | Requirement | Priority |
+|---|---|---|
+| UNIT-1 | The app shall store and display each measurement exactly as the user entered it. | P1 |
+| UNIT-2 | The app shall allow mixed units across items, including yards, meters, inches, centimeters, millimeters, oz, and gsm. | P1 |
+| UNIT-3 | The app shall accept decimals and common fractions, such as 1.5 yd and 3/8 in. | P1 |
+
+The add-on adds UNIT-4 and UNIT-5 for conversions in matching and size suggestions.
+
+### Web app and mobile use
+
+| ID | Requirement | Priority |
+|---|---|---|
+| MOB-1 | The app shall be a web app. Users shall be able to complete fast capture, voice entry, and search in a phone browser. With the add-on on, users can also complete matching and project lookup. | P1 |
+| MOB-2 | The app shall let users take photos directly from the phone camera. | P1 |
+| MOB-3 | Phone screens shall support one-handed use for capture and lookup. | P2 |
+| MOB-4 | The user's data shall stay in sync across the user's phone and computer. This includes stash and wishlist data, plus project and measurement data with the add-on on. | P1 |
+| MOB-5 | Search shall work offline on a phone, using the most recently synced stash data. It shall show the date of that sync. | P1 |
+| MOB-6 | Offline, the app shall show saved search results and the photo grid, including saved photos where available. Capture, voice entry, matching, and edits require a connection. | P1 |
+| MOB-7 | The app shall let users record spoken descriptions with the phone's microphone, with a clear control to start and stop recording. | P1 |
+
+### Architecture
+
+| ID | Requirement | Priority |
+|---|---|---|
+| ARCH-1 | The data model shall separate shared item attributes from collection-type-specific attributes. | P1 |
+| ARCH-2 | Collection types, item types, attributes, starting lists, and display labels shall be configurable. | P1 |
+| ARCH-3 | Matching and size rules shall be stored separately from the core app logic, so a new craft can define its own rules. | P1 |
+| ARCH-4 | The matching service shall allow AI matching to be added later alongside rule-based matching. | P2 |
+| ARCH-5 | All user data shall be associated with a user, so accounts can be added later. | P1 |
+| ARCH-6 | The photo reading and voice processing services shall be separate from the core app logic, so the AI providers can change later. | P2 |
+| ARCH-7 | Voice entry shall use the same attribute definitions as the rest of the app, so a new collection type's attributes work with voice entry without separate setup. | P2 |
+| ARCH-8 | Each item shall belong to a collection type, so one user's stash can hold items from several crafts. | P1 |
+| ARCH-9 | People and body measurements shall be shared across crafts, so the same measurements can serve sewing and knitting projects. | P2 |
+| ARCH-10 | The app shall let users view their stash by collection type or across all collection types. | Later |
+| ARCH-11 | The core shall work fully with every add-on turned off. | P1 |
+| ARCH-12 | Add-ons shall build on the core. Core code shall not depend on add-on code. | P1 |
+| ARCH-13 | A collection type shall be able to describe a non-craft inventory, such as a personal collection or a home inventory, using the same configuration tables. | Later |
+
+### Data protection
+
+| ID | Requirement | Priority |
+|---|---|---|
+| DATA-1 | The app shall back up all user data and photos. | P1 |
+| DATA-2 | The app shall ask the user to confirm before permanently deleting an item or other user record. | P1 |
+| DATA-5 | The app shall let a user export their data and delete their account and data. | Beta |
+| DATA-6 | The app shall ask for microphone permission only when the user first starts a recording. | P1 |
+
+The add-on adds DATA-3 and DATA-4 for people and body measurements.
+
+### Beta
+
+| ID | Requirement | Priority |
+|---|---|---|
+| BETA-1 | The app shall support multiple user accounts with sign-in. Each user's data shall stay separate. | Beta |
+| BETA-2 | The app shall guide a new user through adding their first items, starting with fast capture. | Beta |
+| BETA-3 | The app shall let testers send feedback from within the app. | Beta |
+| BETA-4 | With the tester's consent, the app shall record the time and steps to add an item, the number of items added, the share added by voice, and the number of photo reads and voice recordings per user. | Beta |
+
+### Commercial release
+
+| ID | Requirement | Priority |
+|---|---|---|
+| GA-1 | The app shall offer a free plan with a limit and a paid plan with full features. | GA |
+| GA-2 | The free plan shall include fast capture, so a new user can see how quick and easy it is to add items. | GA |
+| GA-3 | Plan limits shall be configurable without a code change. | GA |
+| GA-4 | When a user reaches a limit, the app shall keep their existing data viewable and exportable and shall explain the options. | GA |
+| GA-5 | The app shall let users pay for, change, and cancel a paid plan. | GA |
+| GA-6 | Which add-ons each plan includes shall be configurable without a code change. | GA |
+
+## 7B. Projects and Matching add-on requirements
+
+### Add-on control
+
+| ID | Requirement | Priority |
+|---|---|---|
+| MOD-1 | The app shall let the Projects and Matching add-on be turned on or off for each account. It is on for the alpha. | P1 |
+| MOD-2 | With the add-on off, the app shall hide projects, people, measurements, size suggestions, matching, and the allocated status. All core features shall keep working. | P1 |
+| MOD-3 | The add-on shall be offered only for collection types that define matching and size rules. Sewing does. | P1 |
+| MOD-4 | Turning the add-on off shall keep its data. Turning it back on shall restore it. | P2 |
+| MOD-5 | While the add-on is off, allocated items shall appear as available in core screens. | P2 |
+| MOD-6 | CSV export and account deletion shall include add-on data whenever it exists, even with the add-on off. | Beta |
+
+### Inventory status (add-on)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| INV-6 | The add-on shall add the allocated status for items selected in an in-progress or on-hold project. | P1 |
+| INV-7 | A pattern may belong to any number of projects at once, and completing a project shall leave the pattern available. | P1 |
+
+### Wishlist (add-on)
+
+| ID | Requirement | Priority |
+|---|---|---|
 | WISH-4 | The app shall let users add a wishlist item to a project as a planned item. | P2 |
 | WISH-5 | After a match on a new item, the app shall offer to save it to the wishlist. | P2 |
 
@@ -429,13 +572,10 @@ Additional rules:
 - If no yardage entry fits the fabric's width, the app marks the amount as unknown and returns a possible match.
 - Color and print inform the user. They do not affect a match unless the user filters by them.
 
-### Units of measure
+### Units of measure (add-on)
 
 | ID | Requirement | Priority |
 |---|---|---|
-| UNIT-1 | The app shall store and display each measurement exactly as the user entered it. | P1 |
-| UNIT-2 | The app shall allow mixed units across items, including yards, meters, inches, centimeters, millimeters, oz, and gsm. | P1 |
-| UNIT-3 | The app shall accept decimals and common fractions, such as 1.5 yd and 3/8 in. | P1 |
 | UNIT-4 | The app shall convert units only for matching and size suggestions, and shall leave saved values unchanged. | P1 |
 | UNIT-5 | Measurements with no unit shall stay valid and shall return a possible match when compared. | P1 |
 
@@ -459,64 +599,36 @@ Common fabric widths, for reference:
 | 58 to 60 in | Apparel fabrics, knits, fleece, and wider dress materials |
 | 90 to 118 in | Extra-wide backings and seamless event decor fabrics, such as wide quilt backings or flame-retardant voile |
 
-### Web app and mobile use
+### Data protection (add-on)
 
 | ID | Requirement | Priority |
 |---|---|---|
-| MOB-1 | The app shall be a web app. Users shall be able to complete fast capture, voice entry, search, matching, and project lookup in a phone browser. | P1 |
-| MOB-2 | The app shall let users take photos directly from the phone camera. | P1 |
-| MOB-3 | Phone screens shall support one-handed use for capture and lookup. | P2 |
-| MOB-4 | Stash, wishlist, project, and measurement data shall stay in sync across the user's phone and computer. | P1 |
-| MOB-5 | Search shall work offline on a phone, using the most recently synced stash data. It shall show the date of that sync. | P1 |
-| MOB-6 | Offline, the app shall show saved search results and the photo grid, including saved photos where available. Capture, voice entry, matching, and edits require a connection. | P1 |
-| MOB-7 | The app shall let users record spoken descriptions with the phone's microphone, with a clear control to start and stop recording. | P1 |
-
-### Architecture
-
-| ID | Requirement | Priority |
-|---|---|---|
-| ARCH-1 | The data model shall separate shared item attributes from craft-specific attributes. | P1 |
-| ARCH-2 | Item types, attributes, measurement types, starting lists, and display labels shall be configurable. | P1 |
-| ARCH-3 | Matching and size rules shall be stored separately from the core app logic, so a new craft can define its own rules. | P1 |
-| ARCH-4 | The matching service shall allow AI matching to be added later alongside rule-based matching. | P2 |
-| ARCH-5 | Item, project, person, and measurement data shall be associated with a user, so accounts can be added later. | P1 |
-| ARCH-6 | The photo reading and voice processing services shall be separate from the core app logic, so the AI providers can change later. | P2 |
-| ARCH-7 | Voice entry shall use the same attribute definitions as the rest of the app, so a new craft's attributes work with voice entry without separate setup. | P2 |
-| ARCH-8 | Each item shall belong to a craft, so one user's stash can hold items from several crafts. | P1 |
-| ARCH-9 | People and body measurements shall be shared across crafts, so the same measurements can serve sewing and knitting projects. | P2 |
-| ARCH-10 | The app shall let users view their stash by craft or across all crafts. | Later |
-
-### Data protection
-
-| ID | Requirement | Priority |
-|---|---|---|
-| DATA-1 | The app shall back up stash data, wishlist data, project data, measurements, and photos. | P1 |
-| DATA-2 | The app shall ask the user to confirm before permanently deleting an item, project, person, or measurement. | P1 |
 | DATA-3 | The app shall leave people and body measurements out of data sent to the photo reading and voice processing services. | P1 |
 | DATA-4 | People and body measurements, including those of children, shall be private to the account that entered them. | Beta |
-| DATA-5 | The app shall let a user export their data and delete their account and data. | Beta |
-| DATA-6 | The app shall ask for microphone permission only when the user first starts a recording. | P1 |
-
-### Beta
-
-| ID | Requirement | Priority |
-|---|---|---|
-| BETA-1 | The app shall support multiple user accounts with sign-in. Each user's data shall stay separate. | Beta |
-| BETA-2 | The app shall guide a new user through adding their first items, starting with fast capture. | Beta |
-| BETA-3 | The app shall let testers send feedback from within the app. | Beta |
-| BETA-4 | With the tester's consent, the app shall record the time and steps to add an item, the number of items added, the share added by voice, and the number of photo reads and voice recordings per user. | Beta |
-
-### Commercial release
-
-| ID | Requirement | Priority |
-|---|---|---|
-| GA-1 | The app shall offer a free plan with a limit and a paid plan with full features. | GA |
-| GA-2 | The free plan shall include fast capture, so a new user can see how quick and easy it is to add items. | GA |
-| GA-3 | Plan limits shall be configurable without a code change. | GA |
-| GA-4 | When a user reaches a limit, the app shall keep their existing data viewable and exportable and shall explain the options. | GA |
-| GA-5 | The app shall let users pay for, change, and cancel a paid plan. | GA |
 
 ## 8. Acceptance examples
+
+### Core
+
+| Scenario | Expected result |
+|---|---|
+| User enters two cuts of the same fabric. | The app keeps two records, each with its own yardage and status. |
+| User has no connection in a store. | Search and the photo grid work on the last synced data and show the sync date. |
+| User saves a fabric photo with no other details. | Rough record is saved with status set to available. |
+| User photographs a fabric and says, "About two and a half yards of navy cotton lawn, 44 inches wide. Bought it in 2023. It's in the blue bin in the closet." | The app proposes fiber cotton, fabric type lawn, color navy, yardage 2.5 yd, width 44 in, date acquired 2023, and storage location "blue bin in the closet." Values are saved only after review. |
+| User says a fabric is "about two meters." | Yardage is proposed as 2 m and displays as 2 m. |
+| User says, "I bought this for a summer dress." | The detail is proposed as a note. |
+| Sleeve photos show sizes 6 to 22. The spoken description says sizes 6 to 24. | The app shows both values and asks the user to choose. |
+| A recording can't be processed, such as in a noisy store. | The photo is saved as a rough record. The user can try again, record a new description, or type the details. |
+| User searches for "summer dress" after saying it in a spoken description. | The item appears in results. |
+| User searches for items acquired more than 5 years ago. | Results include items with a matching date. Items with no date appear only when the user chooses to include them. |
+| User photographs 20 pattern sleeves in bulk capture. | The app saves 20 rough records. Proposed values wait in a review list and are saved only after review. |
+| User checks for similar fabric in a store. Some fabrics have only a photo. | The photo grid includes those fabrics. |
+| User saves a pattern to the wishlist, then buys it. | The pattern stays out of stash results until moved. Its details carry over, and its status becomes available. |
+| User uses up a fabric with the add-on off. | The user sets the fabric to used, and it leaves active stash results. |
+| Account has the add-on off. | Projects, people, measurements, matching, and the allocated status are hidden. Capture, voice entry, search, wishlist, and CSV export all work. |
+
+### Projects and Matching add-on
 
 | Scenario | Expected result |
 |---|---|
@@ -528,22 +640,9 @@ Common fabric widths, for reference:
 | Fabric has no width recorded. | Possible match, with width listed as missing. |
 | Pattern spans sizes 6 to 30. Project selects sizes 12 and 14. | The app stores the whole chart on the pattern and uses the 12 and 14 entries for the project. Match uses the larger amount. |
 | User completes a project that used a pattern and a fabric. | The pattern stays available. The app offers to mark the fabric as used or update its remaining amount. |
-| User enters two cuts of the same fabric. | The app keeps two records, each with its own yardage and status. |
 | Fabric weight is 200 gsm. Pattern recommends 6 oz fabric. | Weight matches, since 6 oz per square yard is about 203 gsm. Saved values stay as entered. |
 | Fabric weight is medium. Pattern recommends 6 oz fabric. | Possible match, with both values shown. |
-| User has no connection in a store. | Search and the photo grid work on the last synced data and show the sync date. |
-| User saves a fabric photo with no other details. | Rough record is saved with status set to available. |
-| User photographs a fabric and says, "About two and a half yards of navy cotton lawn, 44 inches wide. Bought it in 2023. It's in the blue bin in the closet." | The app proposes fiber cotton, fabric type lawn, color navy, yardage 2.5 yd, width 44 in, date acquired 2023, and storage location "blue bin in the closet." Values are saved only after review. |
-| User says a fabric is "about two meters." | Yardage is proposed as 2 m and displays as 2 m. |
-| User says, "I bought this for a summer dress." | The detail is proposed as a note. |
-| Sleeve photos show sizes 6 to 22. The spoken description says sizes 6 to 24. | The app shows both values and asks the user to choose. |
-| A recording can't be processed, such as in a noisy store. | The photo is saved as a rough record. The user can try again, record a new description, or type the details. |
-| User searches for "summer dress" after saying it in a spoken description. | The item appears in results. |
-| User searches for items acquired more than 5 years ago. | Results include items with a matching date. Items with no date appear only when the user chooses to include them. |
 | User donates an item used in a completed project. | Item leaves active stash results and stays in the project history. |
-| User photographs 20 pattern sleeves in bulk capture. | The app saves 20 rough records. Proposed values wait in a review list and are saved only after review. |
-| User checks for similar fabric in a store. Some fabrics have only a photo. | The photo grid includes those fabrics. |
-| User saves a pattern to the wishlist, then buys it. | The pattern stays out of stash and match results until moved. Its details carry over, and its status becomes available. |
 | Chart lists hip 44 in for size 18 and hip 46 in for size 20. Last year's project used a 44 in hip. User's hip is now 45 in. | A new project suggests size 20 from the 45 in hip. Last year's project still shows the 44 in hip and size 18. |
 | Same pattern is used for two people. | Each project keeps its own person, snapshot, size, and yardage. |
 | User's hip is recorded as 112 cm. Chart lists hip 44 in for a size. | That size fits, since 44 in is about 111.8 cm and the difference is within tolerance. The record still displays 112 cm. |
@@ -553,29 +652,34 @@ Common fabric widths, for reference:
 | Draft project has a hip measurement dated 8 months ago, using the default age. | The project shows an alert with the measurement's date. |
 | User records a newer hip measurement while a draft project uses an older one. | The app offers to update the snapshot and shows any change in size and yardage first. |
 | Project is completed, and the person's measurements change later. | The project's snapshot and sizes stay unchanged. |
+| User turns the add-on off while a fabric is allocated, then back on. | The fabric shows as available while the add-on is off. Turning it back on restores the project and the allocated status. |
 
 ## 9. Use case coverage
 
-| Use case | Requirements |
-|---|---|
-| Fabric for a pattern | MATCH-1, MATCH-4 to MATCH-8 |
-| Enough fabric | MATCH rules, SIZE-1 to SIZE-4, PROJ-12, UNIT-4 |
-| Notions for a pattern | MATCH-3, PROJ-11 |
-| Patterns for a fabric | MATCH-2, MATCH-4 to MATCH-7 |
-| Supplies from past projects | PROJ-1, PROJ-10 |
-| Choose a size for a person | MEAS-1 to MEAS-3, SIZE-1 to SIZE-4, PROJ-13, PROJ-14 |
-| Check for old measurements | PROJ-16, PROJ-17 |
-| Keep sizes for each project and person | PROJ-12 to PROJ-15 |
-| Check an item while shopping | MOB-1, MOB-5, MOB-6, SRCH-4, MATCH-4, MATCH-8 |
-| Save an item to buy later | WISH-1 to WISH-5 |
-| Clean out older items | SRCH-2, SRCH-5, INV-1 to INV-3 |
-| Add items quickly | CAP-1 to CAP-10, VOICE-1 to VOICE-10, MOB-7 |
-| Import a list | CSV-1 to CSV-4 |
-| Test adding items with sewists | BETA-2 to BETA-4 |
+| Use case | Part | Requirements |
+|---|---|---|
+| Check an item while shopping | Core | MOB-1, MOB-5, MOB-6, SRCH-4 |
+| Save an item to buy later | Core | WISH-1 to WISH-3 |
+| Clean out older items | Core | SRCH-2, SRCH-5, INV-1 to INV-3 |
+| Add items quickly | Core | CAP-1 to CAP-10, VOICE-1 to VOICE-10, MOB-7 |
+| Import a list | Core | CSV-1 to CSV-4 |
+| Test adding items with sewists | Core | BETA-2 to BETA-4 |
+| Fabric for a pattern | Add-on | MATCH-1, MATCH-4 to MATCH-8 |
+| Enough fabric | Add-on | MATCH rules, SIZE-1 to SIZE-4, PROJ-12, UNIT-4 |
+| Notions for a pattern | Add-on | MATCH-3, PROJ-11 |
+| Patterns for a fabric | Add-on | MATCH-2, MATCH-4 to MATCH-7 |
+| Can I make a new pattern from my stash | Add-on | MATCH-4, MATCH-8, WISH-5 |
+| Supplies from past projects | Add-on | PROJ-1, PROJ-10 |
+| Choose a size for a person | Add-on | MEAS-1 to MEAS-3, SIZE-1 to SIZE-4, PROJ-13, PROJ-14 |
+| Check for old measurements | Add-on | PROJ-16, PROJ-17 |
+| Keep sizes for each project and person | Add-on | PROJ-12 to PROJ-15 |
 
 ## 10. Open questions
 
 - **Free plan limit:** Should it limit item count, photo reads, voice recordings, features, or a mix? Beta data on photo reads, voice recordings, and items added per user should inform this.
+- **Add-on pricing:** Is the Projects and Matching add-on paid only, or included with a limit on the free plan?
+- **Other markets:** Which non-maker inventory use comes first after makers, if any? Small shops need quantity counts, SKUs, pricing, and store integrations, which the maker model doesn't cover.
+- **User-facing label:** What do users call a collection type in the app? For makers, "craft" may read best.
 - **Capture testing:** Should a few sewists try adding items on the alpha before the multi-user beta is built?
 - **PDF patterns:** Should the app keep links only, or store PDF files?
 - **Default values:** Are the 6-month measurement age and the 1/4 in size tolerance right?
