@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "email-templates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/email-templates.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

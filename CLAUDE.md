@@ -21,7 +21,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [x] Add the PWA manifest, built from `brand.ts`, plus app icons.
 - [x] Add a service worker that caches the app's screens. Offline data comes in M6.
 - [x] Set up Supabase: a dev project and a live project. Add the Supabase client for browser and server.
-- [ ] Add email sign-in with Supabase Auth. Sign-in emails read the name from `brand.ts` and the address from the current domain.
+- [x] Add email sign-in with Supabase Auth. Sign-in emails read the name from `brand.ts` and the address from the current domain.
 - [ ] Create the first migration with the configuration tables (`crafts`, `item_types`, `attribute_definitions`, `list_values`, `rule_sets`) and seed sewing. Every user-owned table gets `user_id` and row-level security.
 - [ ] Set up Vitest. Add one passing test so the test command works.
 - [ ] Deploy to Vercel at the free Vercel address. Add environment variables in Vercel.
