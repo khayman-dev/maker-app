@@ -1,0 +1,31 @@
+# Decision records
+
+One short record per major choice. Number them in order. Never edit an accepted record's decision. To change it, add a new record that replaces it and set the old one's status to "Replaced by 00XX."
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-naming-and-code-name.md) | Product name in one brand config file, internal code name `stash` | Accepted |
+| [0002](0002-speech-to-text-provider.md) | OpenAI for speech to text, Claude for reading photos and text | Accepted |
+| [0003](0003-web-address.md) | Free Vercel address for the alpha, own domain before the beta | Accepted |
+| [0004](0004-photo-resizing.md) | Resize photos on the phone before upload | Accepted |
+
+## Template
+
+```markdown
+# 00XX. Title
+
+**Status:** Proposed, Accepted, or Replaced by 00XX
+**Date:** YYYY-MM-DD
+
+## Context
+What problem or question led to this choice.
+
+## Decision
+What we chose.
+
+## Why
+The main reasons.
+
+## Consequences
+What this makes easier, what it costs, and what to watch.
+```
