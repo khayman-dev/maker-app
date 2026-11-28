@@ -14,30 +14,21 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 ## Current milestone
 
-**M0 Setup.** Goal: an empty app that signs in, runs on Vercel, and installs on the iPhone home screen.
+**M1 Fast capture (core).** Goal: add rough records from a photo on the iPhone, edit them, and find them again with search and the photo grid. Covers STASH-1 to STASH-3, STASH-5, CAP-1 to CAP-3, SRCH-1 to SRCH-5, MOB-2, and UNIT-1 to UNIT-3 (`docs/architecture.md` Section 11).
 
-- [x] Scaffold Next.js (App Router) with TypeScript, Tailwind CSS, and ESLint. `create-next-app` refuses a folder that holds `CLAUDE.md` and `README.md`, so scaffold into a temporary folder and move the files in. Keep the existing `README.md`, `CLAUDE.md`, and `docs/`.
-- [x] Add `src/config/brand.ts` with the display name, short name, and tagline.
-- [x] Add the PWA manifest, built from `brand.ts`, plus app icons.
-- [x] Add a service worker that caches the app's screens. Offline data comes in M6.
-- [x] Set up Supabase: a dev project and a live project. Add the Supabase client for browser and server.
-- [x] Add email sign-in with Supabase Auth. Sign-in emails read the name from `brand.ts` and the address from the current domain.
-- [x] Create the first migration with the configuration tables (`crafts`, `item_types`, `attribute_definitions`, `list_values`, `rule_sets`) and seed sewing. Every user-owned table gets `user_id` and row-level security.
-- [x] Set up Vitest. Add one passing test so the test command works.
-- [ ] Deploy to Vercel at the free Vercel address. Add environment variables in Vercel.
-- [ ] Confirm the app installs on the iPhone home screen and signs in from there.
+- [ ] Rough records from a photo: take or choose a photo, pick an item type, and save (CAP-1, CAP-2, MOB-2).
+- [ ] Several photos per item, such as the front and back of a pattern sleeve (CAP-3).
+- [ ] Item edit: shared fields and the item type's attributes, with starting lists and the user's own values (STASH-1 to STASH-3, STASH-5).
+- [ ] Core units parsing: amount, unit, and original text, with decimals and fractions (UNIT-1 to UNIT-3).
+- [ ] Photo grid by item type, including rough records with only a photo (SRCH-4).
+- [ ] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5).
 
-M0 follow-up from architecture Draft 3, Section 11. Finish before M1 starts:
+Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M1 is done, replace this section with M2 from `docs/architecture.md` Section 11.
 
-- [x] Rename `crafts` to `collection_types`, add `kind`, and rename the foreign keys. Run on stash-dev.
-- [x] Move `rule_sets` and its sewing seed data into the add-on. Run on stash-dev.
-- [x] Add `account_addons` with row-level security, and turn the add-on on for the alpha account. Run on stash-dev.
-- [x] Create `src/core`, `src/modules/projects`, and the extension registry, with no add-on features yet.
-- [x] Add the ESLint `no-restricted-imports` rule for the dependency rule.
-- [x] Add the module rules to this file.
-- [x] Copy Requirements Draft 7 and architecture Draft 3 into `docs/`, and add decision record 0008 for the module split.
+Notes:
 
-Update this checklist as items finish. When M0 is done, replace this section with M1 from `docs/architecture.md` Section 11.
+- Start using the app on the real stash after M1 (architecture Section 11). Before that, move stash-live to the Supabase Pro plan for backups (architecture Section 10, DATA-1).
+- M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.
 
 ## Stack
 

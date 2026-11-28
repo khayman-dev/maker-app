@@ -9,10 +9,13 @@ The product name is not final. `stash` is the internal code name.
 - [Requirements](docs/requirements.md)
 - [Architecture](docs/architecture.md)
 - [Decision records](docs/decisions/)
+- [Vercel hosting](docs/vercel.md)
 
 ## Status
 
-Alpha in progress. Current milestone: M0 Setup. See `CLAUDE.md` for the checklist.
+Alpha in progress. M0 Setup is done. Current milestone: M1 Fast capture. See `CLAUDE.md` for the checklist.
+
+Live app: https://maker-app-khayman.vercel.app. Hosting settings are in [docs/vercel.md](docs/vercel.md).
 
 ## Stack
 

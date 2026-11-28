@@ -33,6 +33,6 @@ Both templates are needed. Supabase uses "Confirm signup" the first time an emai
 In each project, open Authentication, then URL Configuration:
 
 - **stash-dev:** Site URL `http://localhost:3000`. Redirect URLs: `http://localhost:3000/**`.
-- **stash-live:** Site URL is the Vercel address. Redirect URLs: the Vercel address followed by `/**`.
+- **stash-live:** Site URL `https://maker-app-khayman.vercel.app`. Redirect URLs: `https://maker-app-khayman.vercel.app/**`.
 
 `{{ .RedirectTo }}` in the email is the address the app was running on. Supabase only uses it when it matches a Redirect URL. Otherwise it uses the Site URL.
