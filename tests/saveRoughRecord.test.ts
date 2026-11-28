@@ -2,19 +2,24 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { photoPaths, saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
 
-const fabric: ItemTypeOption = { id: "type-fabric", key: "fabric", label: "Fabric", collectionTypeId: "sewing" };
-const photo = {
+const pattern: ItemTypeOption = { id: "type-pattern", key: "pattern", label: "Pattern", collectionTypeId: "sewing" };
+const prepared = (width: number, height: number) => ({
   photo: new Blob(["photo"], { type: "image/jpeg" }),
   thumbnail: new Blob(["thumb"], { type: "image/jpeg" }),
-  width: 1600,
-  height: 1200,
-};
+  width,
+  height,
+});
+const front = prepared(1200, 1600);
+const back = prepared(1201, 1600);
 
-type Fail = Partial<Record<"upload" | "items" | "photos", boolean>>;
+type Fail = Partial<Record<"upload" | "items" | "photos", boolean | number>>;
 
 // A stand-in for the Supabase client that records what was saved and removed.
+// fail.upload can be a number: the upload that fails (1 = first).
 function fakeSupabase(fail: Fail = {}, userId: string | null = "user-1") {
   const log: string[] = [];
+  const inserted: Record<string, unknown> = {};
+  let uploads = 0;
   const err = (what: string) => ({ error: { message: `${what} failed` } });
   const client = {
     auth: {
@@ -23,7 +28,8 @@ function fakeSupabase(fail: Fail = {}, userId: string | null = "user-1") {
     storage: {
       from: (bucket: string) => ({
         upload: async (path: string) => {
-          if (fail.upload) return err("upload");
+          uploads++;
+          if (fail.upload === true || fail.upload === uploads) return err("upload");
           log.push(`upload ${bucket}/${path}`);
           return { error: null };
         },
@@ -34,9 +40,10 @@ function fakeSupabase(fail: Fail = {}, userId: string | null = "user-1") {
       }),
     },
     from: (table: "items" | "photos") => ({
-      insert: async (row: Record<string, unknown>) => {
+      insert: async (row: unknown) => {
         if (fail[table]) return err(table);
-        log.push(`insert ${table} ${JSON.stringify(row)}`);
+        inserted[table] = row;
+        log.push(`insert ${table}`);
         return { error: null };
       },
       delete: () => ({
@@ -47,7 +54,7 @@ function fakeSupabase(fail: Fail = {}, userId: string | null = "user-1") {
       }),
     }),
   };
-  return { client: client as unknown as SupabaseClient, log };
+  return { client: client as unknown as SupabaseClient, log, inserted };
 }
 
 describe("photoPaths", () => {
@@ -56,43 +63,61 @@ describe("photoPaths", () => {
   });
 });
 
-describe("saveRoughRecord (CAP-1, CAP-2)", () => {
-  it("uploads the photo and thumbnail, then saves the item and its photo", async () => {
-    const { client, log } = fakeSupabase();
-    const { itemId } = await saveRoughRecord(client, fabric, photo);
+describe("saveRoughRecord (CAP-1 to CAP-3)", () => {
+  it("saves one photo as a rough record", async () => {
+    const { client, log, inserted } = fakeSupabase();
+    const { itemId } = await saveRoughRecord(client, pattern, [front]);
 
-    expect(log).toHaveLength(4);
     expect(log[0]).toMatch(new RegExp(`^upload photos/user-1/${itemId}/[^/]+\\.jpg$`));
     expect(log[1]).toMatch(/-thumb\.jpg$/);
-    const item = JSON.parse(log[2].replace("insert items ", ""));
+    expect(log.slice(2)).toEqual(["insert items", "insert photos"]);
     // Only the type: a rough record. The database sets status to available.
-    expect(item).toEqual({ id: itemId, collection_type_id: "sewing", item_type_id: "type-fabric" });
-    const photoRow = JSON.parse(log[3].replace("insert photos ", ""));
-    expect(photoRow).toMatchObject({ item_id: itemId, position: 0, width: 1600, height: 1200 });
+    expect(inserted.items).toEqual({ id: itemId, collection_type_id: "sewing", item_type_id: "type-pattern" });
+    expect(inserted.photos).toEqual([expect.objectContaining({ item_id: itemId, position: 0, width: 1200 })]);
+  });
+
+  it("saves a sleeve's front and back on one item, in order", async () => {
+    const { client, log, inserted } = fakeSupabase();
+    const { itemId } = await saveRoughRecord(client, pattern, [front, back]);
+
+    expect(log.filter((l) => l.startsWith("upload"))).toHaveLength(4);
+    const rows = inserted.photos as Array<Record<string, unknown>>;
+    expect(rows.map((r) => [r.position, r.width, r.item_id])).toEqual([
+      [0, 1200, itemId],
+      [1, 1201, itemId],
+    ]);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(2);
   });
 
   it("removes the uploaded files when the item can't be saved", async () => {
     const { client, log } = fakeSupabase({ items: true });
-    await expect(saveRoughRecord(client, fabric, photo)).rejects.toThrow(/item wasn't saved/);
-    expect(log.at(-1)).toBe("remove 2 files");
+    await expect(saveRoughRecord(client, pattern, [front, back])).rejects.toThrow(/item wasn't saved/);
+    expect(log.at(-1)).toBe("remove 4 files");
     expect(log.some((l) => l.startsWith("delete"))).toBe(false);
   });
 
-  it("removes the item and files when the photo row can't be saved", async () => {
+  it("removes the item and files when the photo rows can't be saved", async () => {
     const { client, log } = fakeSupabase({ photos: true });
-    await expect(saveRoughRecord(client, fabric, photo)).rejects.toThrow(/photo wasn't saved/);
+    await expect(saveRoughRecord(client, pattern, [front])).rejects.toThrow(/photos weren't saved/);
     expect(log.slice(-2)).toEqual([expect.stringMatching(/^delete items /), "remove 2 files"]);
   });
 
-  it("saves nothing when the upload fails", async () => {
-    const { client, log } = fakeSupabase({ upload: true });
-    await expect(saveRoughRecord(client, fabric, photo)).rejects.toThrow(/didn't upload/);
+  it("removes the first photo's files when the second photo fails to upload", async () => {
+    const { client, log } = fakeSupabase({ upload: 3 });
+    await expect(saveRoughRecord(client, pattern, [front, back])).rejects.toThrow(/didn't upload/);
+    expect(log.at(-1)).toBe("remove 2 files");
+    expect(log.some((l) => l.startsWith("insert"))).toBe(false);
+  });
+
+  it("needs at least one photo", async () => {
+    const { client, log } = fakeSupabase();
+    await expect(saveRoughRecord(client, pattern, [])).rejects.toThrow(/Add a photo/);
     expect(log).toEqual([]);
   });
 
   it("asks the user to sign in again when signed out", async () => {
     const { client, log } = fakeSupabase({}, null);
-    await expect(saveRoughRecord(client, fabric, photo)).rejects.toThrow(/signed out/);
+    await expect(saveRoughRecord(client, pattern, [front])).rejects.toThrow(/signed out/);
     expect(log).toEqual([]);
   });
 });

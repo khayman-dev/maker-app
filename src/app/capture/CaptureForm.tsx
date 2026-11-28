@@ -10,7 +10,10 @@ import { createClient } from "@/lib/supabase/client";
 // the same type is one tap fewer.
 const LAST_TYPE_KEY = "stash-capture-last-item-type";
 
-type Step = "pick" | "preparing" | "ready" | "saving" | "saved";
+type Step = "edit" | "saving" | "saved";
+
+/** A photo on the capture screen: the resized files and a preview address. */
+type CapturedPhoto = { key: string; prepared: PreparedPhoto; preview: string };
 
 function readLastType(): string | null {
   try {
@@ -26,13 +29,14 @@ function subscribeToStorage(onChange: () => void) {
 }
 
 /**
- * Fast capture (CAP-1, CAP-2, MOB-2): take or choose a photo, pick an item
- * type, and save a rough record. Details can be added later (STASH-2).
+ * Fast capture (CAP-1 to CAP-3, MOB-2): take or choose one or more photos,
+ * pick an item type, and save a rough record. A pattern's front and back
+ * sleeve photos go on one item. Details can be added later (STASH-2).
  */
 export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
-  const [step, setStep] = useState<Step>("pick");
-  const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>("edit");
+  const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
+  const [preparing, setPreparing] = useState(0);
   const [pickedTypeId, setTypeId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
@@ -43,52 +47,68 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const typeId =
     pickedTypeId ?? (lastTypeId && itemTypes.some((t) => t.id === lastTypeId) ? lastTypeId : null);
 
-  // Free the preview image when it changes or the screen closes.
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
-  }, [preview]);
+  // Free preview images when the screen closes.
+  const photosRef = useRef(photos);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+  useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.preview)), []);
 
-  async function onPhotoChosen(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  async function onPhotosChosen(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
     event.target.value = ""; // Lets the same photo be chosen again.
-    if (!file) return;
+    if (files.length === 0) return;
     setMessage(null);
-    setStep("preparing");
-    try {
-      const prepared = await preparePhoto(file);
-      setPhoto(prepared);
-      setPreview(URL.createObjectURL(prepared.photo));
-      setStep("ready");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "This photo couldn't be opened.");
-      setStep(photo ? "ready" : "pick");
+    setPreparing(files.length);
+    // One at a time, in the order chosen, to keep phone memory low.
+    for (const file of files) {
+      try {
+        const prepared = await preparePhoto(file);
+        const added = { key: crypto.randomUUID(), prepared, preview: URL.createObjectURL(prepared.photo) };
+        setPhotos((current) => [...current, added]);
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "A photo couldn't be opened.");
+      }
+      setPreparing((n) => n - 1);
     }
+  }
+
+  function removePhoto(key: string) {
+    setPhotos((current) => {
+      const gone = current.find((p) => p.key === key);
+      if (gone) URL.revokeObjectURL(gone.preview);
+      return current.filter((p) => p.key !== key);
+    });
   }
 
   async function onSave() {
     const itemType = itemTypes.find((t) => t.id === typeId);
-    if (!photo || !itemType) return;
+    if (photos.length === 0 || !itemType) return;
     setMessage(null);
     setStep("saving");
     try {
-      await saveRoughRecord(createClient(), itemType, photo);
+      await saveRoughRecord(
+        createClient(),
+        itemType,
+        photos.map((p) => p.prepared),
+      );
       try {
         localStorage.setItem(LAST_TYPE_KEY, itemType.id);
       } catch {}
       setSavedCount((n) => n + 1);
       setStep("saved");
     } catch (error) {
-      // Keep the photo, so the user can try again (CAP-7).
+      // Keep the photos, so the user can try again (CAP-7).
       setMessage(error instanceof Error ? error.message : "The item wasn't saved. Try again.");
-      setStep("ready");
+      setStep("edit");
     }
   }
 
   function addAnother() {
-    setPhoto(null);
-    setPreview(null);
+    photos.forEach((p) => URL.revokeObjectURL(p.preview));
+    setPhotos([]);
     setMessage(null);
-    setStep("pick");
+    setStep("edit");
     input.current?.click();
   }
 
@@ -97,19 +117,24 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const secondary =
     "flex w-full items-center justify-center rounded-xl border border-zinc-300 px-4 py-4 text-lg font-medium dark:border-zinc-700";
   const savedType = itemTypes.find((t) => t.id === typeId)?.label.toLowerCase();
+  const busy = step === "saving" || preparing > 0;
 
   return (
     <div className="flex flex-col gap-6">
-      {/* No "capture" attribute, so iPhone offers both Camera and Photo Library (CAP-1, MOB-2). */}
-      <input ref={input} type="file" accept="image/*" className="hidden" onChange={onPhotoChosen} />
+      {/* No "capture" attribute, so iPhone offers both Camera and Photo Library (CAP-1, MOB-2).
+          "multiple" lets several photos be chosen from the library at once (CAP-3). */}
+      <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={onPhotosChosen} />
 
       {step === "saved" ? (
         <section className="flex flex-col items-center gap-4 text-center">
-          {preview && (
+          {photos[0] && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="" className="max-h-64 rounded-xl object-contain" />
+            <img src={photos[0].preview} alt="" className="max-h-64 rounded-xl object-contain" />
           )}
-          <p className="text-lg font-medium">Saved as a rough {savedType}.</p>
+          <p className="text-lg font-medium">
+            Saved as a rough {savedType}
+            {photos.length > 1 && ` with ${photos.length} photos`}.
+          </p>
           <p className="text-sm text-zinc-500">
             You can add details later.{savedCount > 1 && ` ${savedCount} items added this session.`}
           </p>
@@ -123,27 +148,51 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
       ) : (
         <>
           <section>
-            {preview ? (
-              <button
-                type="button"
-                className="block w-full"
-                onClick={() => input.current?.click()}
-                disabled={step === "saving"}
-                aria-label="Change photo"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="The chosen photo" className="max-h-60 w-full rounded-xl object-contain" />
-                <span className="mt-2 block text-sm text-zinc-500 underline">Change photo</span>
-              </button>
-            ) : (
+            {photos.length === 0 ? (
               <button
                 type="button"
                 className={primary}
                 onClick={() => input.current?.click()}
-                disabled={step === "preparing"}
+                disabled={busy}
               >
-                {step === "preparing" ? "Preparing photo…" : "Take or choose a photo"}
+                {preparing > 0 ? "Preparing photo…" : "Take or choose a photo"}
               </button>
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                {photos.map((p, index) => (
+                  <div key={p.key} className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.preview}
+                      alt={`Photo ${index + 1}`}
+                      className="aspect-square w-full rounded-xl bg-zinc-100 object-cover dark:bg-zinc-800"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removePhoto(p.key)}
+                      disabled={step === "saving"}
+                      aria-label={`Remove photo ${index + 1}`}
+                      className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-lg leading-none text-white"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => input.current?.click()}
+                  disabled={busy}
+                  className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-zinc-300 text-zinc-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-400"
+                >
+                  <span className="text-3xl leading-none">+</span>
+                  <span className="text-sm">{preparing > 0 ? "Preparing…" : "Add photo"}</span>
+                </button>
+              </div>
+            )}
+            {photos.length === 1 && itemTypes.find((t) => t.id === typeId)?.key === "pattern" && (
+              <p className="mt-2 text-sm text-zinc-500">
+                Add the back of the sleeve too, if you have it.
+              </p>
             )}
           </section>
 
@@ -175,9 +224,9 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             type="button"
             className={primary}
             onClick={onSave}
-            disabled={!photo || !typeId || step === "saving" || step === "preparing"}
+            disabled={photos.length === 0 || !typeId || busy}
           >
-            {step === "saving" ? "Saving…" : "Save"}
+            {step === "saving" ? "Saving…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
           </button>
         </>
       )}
