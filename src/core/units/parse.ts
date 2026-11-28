@@ -1,0 +1,110 @@
+import { unitFromSpelling, units, type UnitCode } from "./units";
+
+/**
+ * A measurement as stored: the amount, the unit, and exactly what the user
+ * entered (UNIT-1). The text is what the app shows; it is never rewritten.
+ * A measurement with no unit is still valid (UNIT-5).
+ */
+export type Measurement = {
+  amount: number;
+  unit: UnitCode | null;
+  text: string;
+};
+
+export type ParseResult =
+  | { ok: true; value: Measurement }
+  | { ok: true; value: null } // Blank input: nothing to store.
+  | { ok: false; error: string };
+
+const unicodeFractions: Record<string, number> = {
+  "½": 1 / 2, "⅓": 1 / 3, "⅔": 2 / 3, "¼": 1 / 4, "¾": 3 / 4,
+  "⅕": 1 / 5, "⅖": 2 / 5, "⅗": 3 / 5, "⅘": 4 / 5, "⅙": 1 / 6, "⅚": 5 / 6,
+  "⅛": 1 / 8, "⅜": 3 / 8, "⅝": 5 / 8, "⅞": 7 / 8,
+};
+const unicodeFractionClass = `[${Object.keys(unicodeFractions).join("")}]`;
+
+// Words people put in front of an amount. Dropped for parsing; kept in the text.
+const hedges = /^(?:about|approx\.?|approximately|around|roughly|~|ca\.?)\s*/i;
+
+// Amount forms: "2 1/2", "2-1/2", "2½", "½", "3/8", "1.5", ".5", "2".
+const amountPattern = new RegExp(
+  "^(" +
+    `\\d+(?:\\s+|-)\\d+\\s*/\\s*\\d+` + // whole and fraction: 2 1/2, 2-1/2
+    `|\\d+\\s*${unicodeFractionClass}` + // whole and unicode fraction: 2½
+    `|${unicodeFractionClass}` + // unicode fraction: ½
+    `|\\d+\\s*/\\s*\\d+` + // fraction: 3/8
+    `|\\d*\\.\\d+|\\d+\\.?` + // decimal or whole: 1.5, .5, 2
+  ")\\s*(.*)$",
+);
+
+/**
+ * Reads a measurement typed by the user, such as "2 1/2 yd", "45 in",
+ * "1.5 m", "3/8 in", or "200 gsm" (UNIT-1 to UNIT-3).
+ *
+ * `allowedUnits` comes from the attribute's definition. Null or empty
+ * means any known unit, or none.
+ */
+export function parseMeasurement(input: string, allowedUnits?: readonly string[] | null): ParseResult {
+  const text = input.trim();
+  if (text === "") return { ok: true, value: null };
+
+  const body = text.replace(hedges, "").trim();
+  const match = amountPattern.exec(body);
+  if (!match) {
+    return { ok: false, error: `Start with a number, such as "2 1/2 yd" or "1.5 m".` };
+  }
+
+  const amount = readAmount(match[1]);
+  if (amount === null) return { ok: false, error: "That fraction can't be read. Check the bottom number." };
+
+  const unitText = match[2].trim();
+  let unit: UnitCode | null = null;
+  if (unitText !== "") {
+    const found = unitFromSpelling(unitText);
+    if (!found) {
+      if (/\d/.test(unitText)) {
+        return { ok: false, error: "Enter one amount and one unit, such as \"1.5 yd\"." };
+      }
+      return { ok: false, error: `"${unitText}" isn't a unit the app knows. Try ${listUnits(allowedUnits)}.` };
+    }
+    unit = found;
+  }
+
+  if (unit && allowedUnits && allowedUnits.length > 0 && !allowedUnits.includes(unit)) {
+    return { ok: false, error: `Use ${listUnits(allowedUnits)} here.` };
+  }
+
+  return { ok: true, value: { amount, unit, text } };
+}
+
+function readAmount(raw: string): number | null {
+  const s = raw.replace(/\s+/g, " ").trim();
+
+  // Whole number and fraction, with a space or hyphen: "2 1/2", "2-1/2".
+  let m = /^(\d+)[ -](\d+) ?\/ ?(\d+)$/.exec(s);
+  if (m) return fraction(Number(m[2]), Number(m[3]), Number(m[1]));
+
+  // Whole number and unicode fraction: "2½", "2 ½".
+  m = new RegExp(`^(\\d+) ?(${unicodeFractionClass})$`).exec(s);
+  if (m) return Number(m[1]) + unicodeFractions[m[2]];
+
+  if (s in unicodeFractions) return unicodeFractions[s];
+
+  // Fraction: "3/8".
+  m = /^(\d+) ?\/ ?(\d+)$/.exec(s);
+  if (m) return fraction(Number(m[1]), Number(m[2]), 0);
+
+  const n = Number(s.endsWith(".") ? s.slice(0, -1) : s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fraction(top: number, bottom: number, whole: number): number | null {
+  if (bottom === 0) return null;
+  return whole + top / bottom;
+}
+
+function listUnits(allowed?: readonly string[] | null): string {
+  const codes = allowed && allowed.length > 0 ? allowed : Object.keys(units);
+  const labels = codes.map((c) => (c in units ? units[c as UnitCode].label : c));
+  return labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(", ")} or ${labels.at(-1)}`;
+}
