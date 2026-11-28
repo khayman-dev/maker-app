@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { brand } from "@/config/brand";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +11,6 @@ export default function Home() {
       <Suspense>
         <SignedInAs />
       </Suspense>
-      <p className="mt-4 text-sm text-zinc-500">Setup in progress.</p>
     </main>
   );
 }
@@ -22,7 +22,13 @@ async function SignedInAs() {
   if (!email) return null;
 
   return (
-    <div className="mt-6 flex flex-col items-center gap-3">
+    <div className="mt-6 flex w-full max-w-sm flex-col items-center gap-3">
+      <Link
+        href="/capture"
+        className="mb-4 flex w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-4 text-lg font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+      >
+        Add an item
+      </Link>
       <p className="text-sm">Signed in as {email}</p>
       <form action="/auth/sign-out" method="post">
         <button type="submit" className="text-sm text-zinc-600 underline dark:text-zinc-400">
