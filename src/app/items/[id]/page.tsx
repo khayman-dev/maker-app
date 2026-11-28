@@ -6,6 +6,7 @@ import { loadRegistry } from "@/app/addons";
 import { brand } from "@/config/brand";
 import { getItemTypes } from "@/core/capture/itemTypes";
 import { getItem } from "@/core/items/browse";
+import { formatDateAcquired } from "@/core/items/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -49,14 +50,43 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
     day: "numeric",
   });
 
+  const acquired = formatDateAcquired(item.dateAcquired, item.dateAcquiredPrecision);
+  const details: [string, string | null][] = [
+    ["Location", item.storageLocation],
+    ["Acquired", acquired],
+    ["Remaining", item.remainingText],
+  ];
+
   return (
     <article className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold">{title}</h1>
-        <p className="text-sm text-zinc-500">
-          {type?.label} · {status.label} · Added {added}
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold">{title}</h1>
+          <p className="text-sm text-zinc-500">
+            {type?.label} · {status.label} · Added {added}
+          </p>
+        </div>
+        <Link
+          href={`/items/${item.id}/edit`}
+          className="shrink-0 rounded-xl border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700"
+        >
+          Edit
+        </Link>
       </div>
+
+      {details.some(([, v]) => v) && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          {details.map(([label, value]) =>
+            value ? (
+              <div key={label} className="contents">
+                <dt className="text-sm text-zinc-500">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
+      )}
+      {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
 
       {item.photos.length > 0 ? (
         <div className="flex flex-col gap-2">
@@ -78,15 +108,6 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
         <p className="text-zinc-500">No photos.</p>
       )}
 
-      {item.storageLocation && (
-        <p>
-          <span className="text-sm text-zinc-500">Location: </span>
-          {item.storageLocation}
-        </p>
-      )}
-      {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
-
-      <p className="text-sm text-zinc-500">Editing details comes next.</p>
     </article>
   );
 }

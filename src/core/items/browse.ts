@@ -84,6 +84,9 @@ export type ItemDetail = {
   itemTypeId: string;
   status: string;
   storageLocation: string | null;
+  dateAcquired: string | null;
+  dateAcquiredPrecision: string | null;
+  remainingText: string | null;
   notes: string | null;
   createdAt: string;
   photos: { id: string; url: string | null; width: number | null; height: number | null }[];
@@ -93,7 +96,9 @@ export type ItemDetail = {
 export async function getItem(supabase: SupabaseClient, id: string): Promise<ItemDetail | null> {
   const { data, error } = await supabase
     .from("items")
-    .select("id, name, item_type_id, status, storage_location, notes, created_at, photos(id, storage_path, position, width, height)")
+    .select(
+      "id, name, item_type_id, status, storage_location, date_acquired, date_acquired_precision, remaining_text, notes, created_at, photos(id, storage_path, position, width, height)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (error) {
@@ -111,6 +116,9 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
     itemTypeId: data.item_type_id,
     status: data.status,
     storageLocation: data.storage_location,
+    dateAcquired: data.date_acquired,
+    dateAcquiredPrecision: data.date_acquired_precision,
+    remainingText: data.remaining_text,
     notes: data.notes,
     createdAt: data.created_at,
     photos: photos.map((p) => ({ id: p.id, url: urls.get(p.storage_path) ?? null, width: p.width, height: p.height })),

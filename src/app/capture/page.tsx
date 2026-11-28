@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { brand } from "@/config/brand";
 import { getItemTypes } from "@/core/capture/itemTypes";
@@ -27,6 +28,10 @@ export default function CapturePage() {
 }
 
 async function CaptureWithItemTypes() {
+  await connection();
   const itemTypes = await getItemTypes(await createClient());
-  return <CaptureForm itemTypes={itemTypes} />;
+  // A new key on every visit gives a fresh form. Next.js keeps screens you
+  // leave and shows them as they were, which would bring back the last
+  // "Saved" screen and its photos.
+  return <CaptureForm key={crypto.randomUUID()} itemTypes={itemTypes} />;
 }
