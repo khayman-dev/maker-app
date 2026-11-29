@@ -18,7 +18,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 - [x] Rough records from a photo: take or choose a photo, pick an item type, and save (CAP-1, CAP-2, MOB-2).
 - [x] Several photos per item, such as the front and back of a pattern sleeve (CAP-3). Adding photos to a saved item comes with item edit.
-- [ ] Item edit: shared fields and the item type's attributes, with starting lists and the user's own values (STASH-1 to STASH-3, STASH-5). Includes adding photos to a saved item, which the product owner needs for the alpha.
+- [x] Item edit: shared fields and the item type's attributes, with starting lists and the user's own values (STASH-1 to STASH-3, STASH-5). Includes adding photos to a saved item, which the product owner needs for the alpha. Pattern views and charts (yardage, body measurements, fabric recommendations, notions required) are left for M3, where they're read from sleeve photos.
 - [x] Core units parsing: amount, unit, and original text, with decimals and fractions (UNIT-1 to UNIT-3).
 - [x] Photo grid by item type, including rough records with only a photo (SRCH-4).
 - [ ] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5).

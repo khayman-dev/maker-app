@@ -2,9 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { addOwnListValue } from "@/core/attributes/ownValues";
+import type { AttributeDefinition, ListValue, Lists } from "@/core/attributes/types";
+import {
+  mergeAttributes,
+  validateAttributes,
+  type AttributeForm,
+  type Attributes,
+  type FormValue,
+} from "@/core/attributes/values";
 import type { DatePrecision } from "@/core/items/dates";
 import { deleteItem, updateItem, validateItemForm, type FormErrors, type ItemForm } from "@/core/items/editItem";
 import { createClient } from "@/lib/supabase/client";
+import { AttributeFields } from "./AttributeFields";
 import { ItemPhotos, type EditablePhoto } from "./ItemPhotos";
 
 type Props = {
@@ -17,6 +27,12 @@ type Props = {
   statusOptions: { value: string; label: string }[];
   isConsumable: boolean;
   locations: string[];
+  collectionTypeId: string;
+  /** The item type's editable attributes, from attribute_definitions. */
+  definitions: AttributeDefinition[];
+  initialLists: Lists;
+  initialAttributes: AttributeForm;
+  savedAttributes: Attributes;
 };
 
 const precisions: { value: DatePrecision; label: string }[] = [
@@ -26,7 +42,21 @@ const precisions: { value: DatePrecision; label: string }[] = [
 ];
 
 /** The edit form for an item's shared fields. Every field may be blank (STASH-2). */
-export function EditItemForm({ itemId, typeLabel, initial, savedName, initialPhotos, statusOptions, isConsumable, locations }: Props) {
+export function EditItemForm({
+  itemId,
+  typeLabel,
+  initial,
+  savedName,
+  initialPhotos,
+  statusOptions,
+  isConsumable,
+  locations,
+  collectionTypeId,
+  definitions,
+  initialLists,
+  initialAttributes,
+  savedAttributes,
+}: Props) {
   const router = useRouter();
   const [form, setForm] = useState<ItemForm>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -34,6 +64,21 @@ export function EditItemForm({ itemId, typeLabel, initial, savedName, initialPho
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [photos, setPhotos] = useState<EditablePhoto[]>(initialPhotos);
   const photoCount = photos.length;
+  const [attributes, setAttributes] = useState<AttributeForm>(initialAttributes);
+  const [attributeErrors, setAttributeErrors] = useState<Record<string, string>>({});
+  const [lists, setLists] = useState<Lists>(initialLists);
+
+  const setAttribute = (key: string, value: FormValue) => setAttributes((a) => ({ ...a, [key]: value }));
+
+  // Adds the user's own list value straight away (STASH-3), then offers it.
+  async function addOwn(listKey: string, label: string): Promise<ListValue> {
+    const added = await addOwnListValue(createClient(), listKey, label, collectionTypeId, lists[listKey] ?? []);
+    setLists((current) => {
+      const list = current[listKey] ?? [];
+      return list.some((v) => v.id === added.id) ? current : { ...current, [listKey]: [...list, added] };
+    });
+    return added;
+  }
 
   const set = <K extends keyof ItemForm>(key: K, value: ItemForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -44,14 +89,18 @@ export function EditItemForm({ itemId, typeLabel, initial, savedName, initialPho
       statusOptions: statusOptions.map((s) => s.value),
       isConsumable,
     });
-    if (!result.ok) {
-      setErrors(result.errors);
+    const attrs = validateAttributes(definitions, attributes, initialAttributes, lists);
+    setErrors(result.ok ? {} : result.errors);
+    setAttributeErrors(attrs.ok ? {} : attrs.errors);
+    if (!result.ok || !attrs.ok) {
+      setErrors((e) => ({ ...e, form: "Check the fields marked above." }));
       return;
     }
-    setErrors({});
+    const update = { ...result.update };
+    if (Object.keys(attrs.changes).length > 0) update.attributes = mergeAttributes(savedAttributes, attrs.changes);
     setBusy("saving");
     try {
-      await updateItem(createClient(), itemId, result.update);
+      await updateItem(createClient(), itemId, update);
       router.replace(`/items/${itemId}`);
       router.refresh();
     } catch (error) {
@@ -98,6 +147,22 @@ export function EditItemForm({ itemId, typeLabel, initial, savedName, initialPho
         />
         {errors.name && <p className={errorText}>{errors.name}</p>}
       </div>
+
+      {definitions.length > 0 && (
+        <section className="flex flex-col gap-5" aria-label={`${typeLabel} details`}>
+          <h2 className="-mb-2 text-base font-semibold">{typeLabel} details</h2>
+          <AttributeFields
+            definitions={definitions}
+            lists={lists}
+            values={attributes}
+            errors={attributeErrors}
+            onChange={setAttribute}
+            onAddOwn={addOwn}
+          />
+        </section>
+      )}
+
+      <h2 className="-mb-2 text-base font-semibold">Where and when</h2>
 
       <div>
         <label htmlFor="location" className={label}>

@@ -24,6 +24,7 @@ export type ItemUpdate = Partial<{
   remaining_unit: string | null;
   remaining_text: string | null;
   notes: string | null;
+  attributes: Record<string, unknown>;
 }>;
 
 export type FormErrors = Partial<Record<keyof ItemForm | "form", string>>;
