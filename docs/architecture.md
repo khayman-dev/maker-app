@@ -228,7 +228,7 @@ The match module has a simple interface, so AI matching can be added beside it l
 | Item | Monthly cost | Notes |
 |---|---|---|
 | Vercel | $0 | Hobby plan covers personal, non-commercial use, which this app stays. |
-| Supabase | $0 while building, then $25 | Free plan pauses after a week without use and has no backups. Move stash-live to Pro before entering the real stash. |
+| Supabase | $0 while building, then $25 | Free plan pauses after a week without use and has no backups. Supabase sets the plan per organization, not per project, and each extra project in a Pro organization adds about $10. So stash-live gets its own organization on Pro, and stash-dev stays in a free organization. Do this before entering the real stash. |
 | Resend | $0 | Free tier covers sign-in emails for the alpha. |
 | Claude API | About $2 to $15 | Roughly a few cents per sleeve read. A first bulk capture of 200 to 300 patterns costs the most. |
 | OpenAI transcription | Under $1 | About 0.3 cents per minute of audio. |
