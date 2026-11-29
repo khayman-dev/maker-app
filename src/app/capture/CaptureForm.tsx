@@ -12,6 +12,7 @@ import type { ListValue } from "@/core/attributes/types";
 import { addOwnListValue } from "@/core/attributes/ownValues";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
+import { discardPendingAudio, keepPendingAudio } from "@/core/voice/pendingAudio";
 import { readReview, type Review } from "@/core/voice/review";
 import { createClient } from "@/lib/supabase/client";
 import { VoiceDescription } from "./VoiceDescription";
@@ -55,6 +56,9 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const [review, setReview] = useState<Review | null>(null);
   const [savedDetails, setSavedDetails] = useState(0);
   const [describing, setDescribing] = useState(false);
+  // A recording that couldn't be processed. Saved on the phone with the photo (VOICE-8).
+  const [failedAudio, setFailedAudio] = useState<File | null>(null);
+  const [kept, setKept] = useState<"none" | "kept" | "not_kept" | "discarded">("none");
   const input = useRef<HTMLInputElement>(null);
 
   // Preselect the last item type used on this device, until the user picks one.
@@ -128,6 +132,18 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
         details,
       );
       setSavedItemId(itemId);
+      // Keep a recording that couldn't be processed, until the user tries again
+      // or discards it (VOICE-8). The photo is saved either way.
+      let keptAudio: typeof kept = "none";
+      if (failedAudio && !details) {
+        try {
+          await keepPendingAudio({ itemId, itemTypeId: itemType.id }, failedAudio);
+          keptAudio = "kept";
+        } catch {
+          keptAudio = "not_kept";
+        }
+      }
+      setKept(keptAudio);
       setSavedDetails(details ? Object.keys(details.attributes).length : 0);
       try {
         localStorage.setItem(LAST_TYPE_KEY, itemType.id);
@@ -145,6 +161,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     photos.forEach((p) => URL.revokeObjectURL(p.preview));
     setPhotos([]);
     setReview(null);
+    setFailedAudio(null);
+    setKept("none");
     setMessage(null);
     setStep("edit");
     input.current?.click();
@@ -177,6 +195,28 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               {savedDetails > 0 ? "You can change or add details later." : "You can add details later."}
               {savedCount > 1 && ` ${savedCount} items added this session.`}
             </p>
+            {kept === "kept" && savedItemId && (
+              <div className="flex flex-col items-center gap-1 rounded-xl bg-surface p-4">
+                <p className="text-body">
+                  Your description couldn&apos;t be read, so it&apos;s kept on this phone. Open the item to try it again.
+                </p>
+                <Button
+                  variant="quietDanger"
+                  onClick={async () => {
+                    await discardPendingAudio(savedItemId).catch(() => {});
+                    setKept("discarded");
+                  }}
+                >
+                  Discard recording
+                </Button>
+              </div>
+            )}
+            {kept === "discarded" && <p className="text-small text-subtle">Recording discarded.</p>}
+            {kept === "not_kept" && (
+              <p className="text-small text-subtle">
+                Your description couldn&apos;t be read or kept on this phone. You can type the details on the item instead.
+              </p>
+            )}
             {savedItemId && (
               <ButtonLink href={`/items/${savedItemId}`} variant="quiet">
                 View item
@@ -233,7 +273,15 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
                 onReview={onReview}
                 onAddOwn={addOwn}
                 onWorking={setDescribing}
+                onFailedAudio={setFailedAudio}
               />
+              {failedAudio && (
+                <p className="mt-2 text-small text-subtle">
+                  {photos.length > 0
+                    ? "If you save now, the photo is saved and your recording stays on this phone, so you can try again later."
+                    : "Add a photo to save the item now, or try again."}
+                </p>
+              )}
             </section>
           )}
 

@@ -10,7 +10,7 @@ const subscribeNever = () => () => {};
 
 /** How the recording is used and kept (VOICE-6, VOICE-8), shown before and after recording. */
 const audioUseNote =
-  "Your recording is only used to fill in this item's details. It's sent to a speech-to-text service and turned into text, which is kept with the item. The audio is deleted once the text is saved, and can't be played back.";
+  "Your recording is only used to fill in this item's details. It's sent to a speech-to-text service and turned into text, which is kept with the item. The audio is deleted once the text is saved, and can't be played back. If it can't be turned into text, it stays on this phone until you try again or discard it.";
 
 /**
  * Record a spoken description of the item, with or without a photo, for any
