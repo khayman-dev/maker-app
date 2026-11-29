@@ -79,3 +79,42 @@ export async function withAiJob<T>(supabase: SupabaseClient, kind: AiJobKind, ca
     throw error;
   }
 }
+
+/** A failure saved with a job, so a screen that checks back later can say what went wrong. */
+export type AiJobFailure = { kind: string; message: string };
+
+/** Saves a finished job's result for whoever checks back later (CAP-10). */
+export async function saveAiJobResult(supabase: SupabaseClient, id: string, result: unknown): Promise<void> {
+  const { error } = await supabase
+    .from("ai_jobs")
+    .update({ status: "done", result, error: null, finished_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) console.error("AI job result couldn't be saved:", error.message);
+}
+
+/** Saves why a job failed, in words a screen can show. */
+export async function saveAiJobFailure(supabase: SupabaseClient, id: string, failure: AiJobFailure): Promise<void> {
+  const { error } = await supabase
+    .from("ai_jobs")
+    .update({ status: "failed", result: { failure }, error: failure.message, finished_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) console.error("AI job failure couldn't be saved:", error.message);
+}
+
+/** A job as a screen sees it while waiting: still running, done with a result, or failed. */
+export type AiJobState =
+  | { status: "running" }
+  | { status: "done"; result: unknown }
+  | { status: "failed"; failure: AiJobFailure }
+  | { status: "missing" };
+
+export async function getAiJob(supabase: SupabaseClient, id: string): Promise<AiJobState> {
+  const { data, error } = await supabase.from("ai_jobs").select("status, result, error").eq("id", id).maybeSingle();
+  if (error || !data) return { status: "missing" };
+  if (data.status === "done") return { status: "done", result: data.result };
+  if (data.status === "failed") {
+    const saved = (data.result as { failure?: AiJobFailure } | null)?.failure;
+    return { status: "failed", failure: saved ?? { kind: "unavailable", message: data.error ?? "Something went wrong. Try again." } };
+  }
+  return { status: "running" };
+}

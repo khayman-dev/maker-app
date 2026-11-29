@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { ErrorText } from "@/components/Field";
 import { PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
@@ -9,10 +9,21 @@ import type { SleeveProposal } from "@/core/ai";
 import { maxSleevePhotos } from "@/core/ai/readPatternSleeve";
 import { gridRows, sizeOrder } from "@/core/attributes/chartGrid";
 import { viewCaption } from "@/core/attributes/patternViews";
-import type { AttributeDefinition, Lists } from "@/core/attributes/types";
+import type { Lists } from "@/core/attributes/types";
 import { preparePhoto } from "@/core/capture/preparePhoto";
+import { startPatternRead, waitForPatternRead, type PatternReadOutcome } from "@/core/capture/readPattern";
+import { keepScreenOn } from "@/core/capture/wakeLock";
 
-type Result = { proposal: SleeveProposal; definitions: AttributeDefinition[]; lists: Lists; seconds: number };
+type Result = { proposal: SleeveProposal; lists: Lists; seconds: number };
+
+// The read in progress, so a page the phone reloaded after sleeping picks it up again.
+const JOB_KEY = "stash-sleeve-test-job";
+const remember = (job: string | null) => {
+  try {
+    if (job) sessionStorage.setItem(JOB_KEY, job);
+    else sessionStorage.removeItem(JOB_KEY);
+  } catch {}
+};
 type Photo = { key: string; photo: Blob; preview: string };
 
 /** Photos of the sleeve and/or instructions in, everything read out. Nothing is saved. */
@@ -37,21 +48,55 @@ export function SleeveTest() {
     }
   }
 
+  // Keeps the screen on while reading. The phone drops the lock when the
+  // screen is hidden, so it's asked for again on coming back.
+  const releaseLock = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (state !== "reading") return;
+    const take = () => {
+      if (document.visibilityState === "visible") {
+        void keepScreenOn().then((release) => {
+          releaseLock.current?.();
+          releaseLock.current = release;
+        });
+      }
+    };
+    take();
+    document.addEventListener("visibilitychange", take);
+    return () => {
+      document.removeEventListener("visibilitychange", take);
+      releaseLock.current?.();
+      releaseLock.current = null;
+    };
+  }, [state]);
+
+  function finish(outcome: PatternReadOutcome) {
+    remember(null);
+    if (outcome.ok) setResult(outcome.read);
+    else setMessage(outcome.failure.message);
+    setState("idle");
+  }
+
+  // A read started before the phone reloaded the page is picked up again.
+  useEffect(() => {
+    let job: string | null = null;
+    try {
+      job = sessionStorage.getItem(JOB_KEY);
+    } catch {}
+    if (!job) return;
+    let cancelled = false;
+    queueMicrotask(() => !cancelled && setState("reading"));
+    void waitForPatternRead(job).then((outcome) => !cancelled && finish(outcome));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   async function read() {
     setState("reading");
     setMessage(null);
     setResult(null);
-    const body = new FormData();
-    photos.forEach((p, i) => body.append("photos", p.photo, `page-${i + 1}.jpg`));
-    try {
-      const response = await fetch("/api/sleeve/read", { method: "POST", body });
-      const data = await response.json().catch(() => null);
-      if (response.ok && data?.proposal) setResult(data as Result);
-      else setMessage(data?.error?.message ?? "Something went wrong. Try again.");
-    } catch {
-      setMessage("No connection. Try again when you're back online.");
-    }
-    setState("idle");
+    finish(await startPatternRead(photos.map((p) => p.photo), { onStarted: remember }));
   }
 
   return (
@@ -76,6 +121,11 @@ export function SleeveTest() {
         <Button onClick={read} disabled={photos.length === 0 || state === "reading"}>
           {state === "reading" ? "Reading… this can take a minute" : "Read the pattern"}
         </Button>
+        {state === "reading" && (
+          <p className="text-small text-subtle" role="status">
+            The read keeps going even if your phone sleeps. Come back here and it will show up.
+          </p>
+        )}
         <ErrorText>{message}</ErrorText>
       </section>
       {result && <SleeveResult result={result} />}
