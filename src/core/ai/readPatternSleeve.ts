@@ -1,13 +1,13 @@
 import type { AttributeDefinition, Lists } from "@/core/attributes/types";
 import { editableDefinitions } from "@/core/attributes/values";
-import { parseMeasurement, type Measurement } from "@/core/units/parse";
+import { parseChartAmount, parseMeasurement, type Measurement } from "@/core/units/parse";
 import { answerSchema, checkAnswer, type ProposedValue } from "./extractAttributes";
 import type { JsonRequest } from "./claude";
 
 /**
- * Reads a paper pattern sleeve from its photos, front and back, and proposes
- * the pattern's details, including the whole yardage chart and body
- * measurement chart (CAP-4). Provider-neutral: the caller passes in the
+ * Reads a pattern from photos of its sleeve and/or instructions, up to six,
+ * and proposes the pattern's details, including the whole yardage chart,
+ * body measurement chart, and finished garment measurements (CAP-4). Provider-neutral: the caller passes in the
  * function that asks the model, so this file can be tested without a network.
  *
  * The result is only a proposal. Short details are reviewed one by one; the
@@ -33,9 +33,27 @@ export type YardageEntry = {
 
 export type BodyMeasurementEntry = {
   size: string;
-  /** A value from the measurement_type list, such as "hip", or the text printed if it isn't on the list. */
+  /**
+   * A value from the measurement_type list, such as "hip", when the printed
+   * name matches exactly. Otherwise the name as printed, such as "Seat",
+   * never matched to a similar measurement.
+   */
   measurement_type: string;
+  /** The single amount, or the top of a range such as "84-88 cm". */
   amount: number;
+  /** The bottom of a range. Null for a single amount. */
+  amount_min: number | null;
+  unit: string | null;
+  original_text: string;
+};
+
+export type FinishedMeasurementEntry = {
+  size: string;
+  view: string | null;
+  /** As printed, such as "Bust" or "Back length from base of neck". */
+  measurement: string;
+  amount: number;
+  amount_min: number | null;
   unit: string | null;
   original_text: string;
 };
@@ -44,6 +62,7 @@ export type SleeveCharts = {
   views: { label: string; name: string }[];
   yardage_chart: YardageEntry[];
   body_measurement_chart: BodyMeasurementEntry[];
+  finished_measurements: FinishedMeasurementEntry[];
   fabric_recommendations: { view: string | null; note: string }[];
   notions_required: { view: string | null; note: string }[];
 };
@@ -62,13 +81,23 @@ export type SleeveProposal = {
 };
 
 export type SleeveInput = {
-  /** JPEG photos of the sleeve, front first. */
+  /** JPEG photos of the sleeve and/or instructions, up to six. */
   photos: Uint8Array[];
   definitions: AttributeDefinition[];
   lists: Lists;
 };
 
-const chartKeys = ["views", "yardage_chart", "body_measurement_chart", "fabric_recommendations", "notions_required"] as const;
+const chartKeys = [
+  "views",
+  "yardage_chart",
+  "body_measurement_chart",
+  "finished_measurements",
+  "fabric_recommendations",
+  "notions_required",
+] as const;
+
+/** The most photos one read takes: the sleeve and/or instruction pages. */
+export const maxSleevePhotos = 6;
 
 export async function readPatternSleeveWith(
   readJson: (request: JsonRequest) => Promise<unknown>,
@@ -79,7 +108,7 @@ export async function readPatternSleeveWith(
     kind: "sleeve",
     images: input.photos,
     system: sleevePrompt(simple, input.lists),
-    input: "Read this pattern sleeve. The photos are its front, then its back.",
+    input: "Read this pattern. The photos show its sleeve and/or instruction pages.",
     schema: sleeveSchema(simple),
   });
   return checkSleeve(answer, input.definitions, input.lists);
@@ -98,6 +127,7 @@ export function sleeveSchema(simple: AttributeDefinition[]): Record<string, unkn
     views: entry({ label: text, name: text }),
     yardage_chart: entry({ material: text, view: text, fabric_width: text, nap: text, size: text, amount: text, unit: text }),
     body_measurement_chart: entry({ size: text, measurement: text, amount: text, unit: text }),
+    finished_measurements: entry({ size: text, view: text, measurement: text, amount: text, unit: text }),
     fabric_recommendations: entry({ view: text, note: text }),
     notions_required: entry({ view: text, note: text }),
   };
@@ -116,7 +146,7 @@ export function sleevePrompt(simple: AttributeDefinition[], lists: Lists): strin
     d.dataType === "list" ? `- ${d.key} (${d.label}): one of ${options(d.listKey)}` : `- ${d.key} (${d.label})`,
   );
   return [
-    "You are reading a paper sewing pattern sleeve from photos of its front and back.",
+    "You are reading a sewing pattern from photos. They may show the pattern's sleeve (front and back), its instruction pages, or both, in any order. Patterns vary a lot: read every chart wherever it appears.",
     "Copy what is printed. Don't guess, convert, or fill in anything that isn't printed. Leave out anything you can't read clearly.",
     "",
     "Short details (the values list), using only these keys:",
@@ -132,7 +162,9 @@ export function sleevePrompt(simple: AttributeDefinition[], lists: Lists): strin
     "  - view: only the view's label, such as \"A\" or \"A, B\". Never put the material in view. Use an empty string if the chart has no views.",
     "  - nap: if this row's width has a mark such as * or **, write only the short explanation for that one mark, such as \"with nap\" or \"without nap\". Never copy the whole legend. If the row has no mark, use an empty string.",
     "  - Write amount exactly as printed, such as \"2 3/8\" or \"1.6\", and unit as printed, such as \"yd\" or \"m\". Write fabric_width as printed without its marks, such as 45\" or 115 cm. Use an empty string for an empty cell.",
-    "- body_measurement_chart: one entry per size and measurement, such as bust, waist, and hip. Write amount and unit as printed. If the chart gives both inches and centimeters, use inches.",
+    "- body_measurement_chart: one entry per size and measurement, such as bust, waist, and hip. Write the measurement name exactly as printed, such as \"Seat\" or \"Hip - 9 in below waist\". Never change it to a similar measurement. Write amount and unit as printed, including a range such as \"84-88\". If the chart gives the unit once, such as \"(cm)\" in a heading, use it for every entry. If the chart gives both inches and centimeters, use inches.",
+    "- finished_measurements: the finished garment measurements, one entry per size, view, and measurement, such as finished bust or back length. Write the view label, or an empty string if it applies to all views. Write measurement, amount, and unit as printed. Put these here, not in notes.",
+    "- Skip size conversion tables, such as EUR, UK, and US size equivalents. Don't put them in notes either.",
     "- fabric_recommendations: the suggested fabrics, with the view they're for, or an empty string.",
     "- notions_required: the notions listed, such as \"7 in zipper\", with the view, or an empty string.",
     "",
@@ -160,10 +192,23 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
     return null;
   };
 
+  // Matched only when the printed name is exactly a list value or label,
+  // ignoring case. "Seat" or "Hip - 9\" below waist" stay as printed.
   const measurementTypes = lists[measurementListKey(definitions)] ?? [];
   const measurementType = (printed: string) => {
     const lower = printed.toLowerCase();
-    return measurementTypes.find((v) => v.value === lower || v.label.toLowerCase() === lower)?.value ?? lower;
+    return measurementTypes.find((v) => v.value === lower || v.label.toLowerCase() === lower)?.value ?? printed;
+  };
+  const unknownNames: string[] = [];
+
+  // Like amountOf, but also takes a range, such as "84-88 cm".
+  const chartAmountOf = (amount: string, unit: string, where: string) => {
+    if (/^[-–—]?$/.test(amount)) return null;
+    const original = [amount, unit].filter((s) => s !== "").join(" ");
+    const parsed = parseChartAmount(original);
+    if (parsed) return parsed;
+    toCheck.push(`${where}: "${original}" couldn't be read as an amount.`);
+    return null;
   };
 
   const yardage: YardageEntry[] = [];
@@ -191,9 +236,24 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
   for (const r of rows("body_measurement_chart")) {
     const size = str(r.size);
     const printed = str(r.measurement);
-    const m = amountOf(str(r.amount), str(r.unit), `Body ${printed || "measurement"}, size ${size}`);
+    const m = chartAmountOf(str(r.amount), str(r.unit), `Body ${printed || "measurement"}, size ${size}`);
     if (!size || !printed || !m) continue;
-    body.push({ size, measurement_type: measurementType(printed), amount: m.amount, unit: m.unit, original_text: m.text });
+    const type = measurementType(printed);
+    if (type === printed && !unknownNames.includes(printed)) unknownNames.push(printed);
+    body.push({ size, measurement_type: type, amount: m.amount, amount_min: m.amount_min, unit: m.unit, original_text: m.text });
+  }
+  for (const name of unknownNames) {
+    toCheck.push(`Body measurement "${name}" isn't one the app knows. Check what this pattern means by it.`);
+  }
+
+  const finished: FinishedMeasurementEntry[] = [];
+  for (const r of rows("finished_measurements")) {
+    const size = str(r.size);
+    const view = orNull(str(r.view));
+    const measurement = str(r.measurement);
+    const m = chartAmountOf(str(r.amount), str(r.unit), `Finished ${measurement || "measurement"}, size ${size}`);
+    if (!size || !measurement || !m) continue;
+    finished.push({ size, view, measurement, amount: m.amount, amount_min: m.amount_min, unit: m.unit, original_text: m.text });
   }
 
   const charts: SleeveCharts = {
@@ -202,6 +262,7 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
       .filter((v) => v.label !== "" || v.name !== ""),
     yardage_chart: yardage,
     body_measurement_chart: body,
+    finished_measurements: finished,
     fabric_recommendations: rows("fabric_recommendations")
       .map((r) => ({ view: orNull(str(r.view)), note: str(r.note) }))
       .filter((f) => f.note !== ""),

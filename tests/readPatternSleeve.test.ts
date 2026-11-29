@@ -90,13 +90,40 @@ describe("checkSleeve (CAP-4, UNIT-1)", () => {
     expect(result.charts.yardage_chart).toHaveLength(5);
     expect(result.toCheck).toEqual([
       `Fabric, size 12, view A: "2 3/4? yd" couldn't be read as an amount.`,
+      `Body measurement "Back waist length" isn't one the app knows. Check what this pattern means by it.`,
       "Fabric, size 8, view E: 2 amounts but no fabric width.",
     ]);
   });
 
-  it("matches measurement names to the list, keeping others as printed", () => {
-    expect(result.charts.body_measurement_chart.map((e) => e.measurement_type)).toEqual(["hip", "high_bust", "back waist length"]);
-    expect(result.charts.body_measurement_chart[0]).toMatchObject({ amount: 33.5, unit: "in", original_text: "33 1/2 in" });
+  it("matches only exact measurement names to the list, keeping others as printed", () => {
+    expect(result.charts.body_measurement_chart.map((e) => e.measurement_type)).toEqual(["hip", "high_bust", "Back waist length"]);
+    expect(result.charts.body_measurement_chart[0]).toMatchObject({ amount: 33.5, amount_min: null, unit: "in", original_text: "33 1/2 in" });
+  });
+
+  it("never matches a similar name, such as Seat for hip", () => {
+    const seat = checkSleeve(
+      { body_measurement_chart: [{ size: "S", measurement: "Seat", amount: "95-99", unit: "cm" }] },
+      definitions,
+      lists,
+    );
+    expect(seat.charts.body_measurement_chart).toEqual([
+      { size: "S", measurement_type: "Seat", amount: 99, amount_min: 95, unit: "cm", original_text: "95-99 cm" },
+    ]);
+    expect(seat.toCheck).toEqual([`Body measurement "Seat" isn't one the app knows. Check what this pattern means by it.`]);
+  });
+
+  it("reads finished garment measurements, including ranges, when the pattern has them", () => {
+    const withFinished = [...definitions, def({ key: "finished_measurements", label: "Finished garment measurements", dataType: "structured", isMultiValue: true })];
+    const read = checkSleeve(
+      { finished_measurements: [{ size: "14", view: "A", measurement: "Bust", amount: "38", unit: "in" }, { size: "16", view: "", measurement: "Back length", amount: "45-46", unit: "in" }] },
+      withFinished,
+      lists,
+    );
+    expect(read.charts.finished_measurements).toEqual([
+      { size: "14", view: "A", measurement: "Bust", amount: 38, amount_min: null, unit: "in", original_text: "38 in" },
+      { size: "16", view: null, measurement: "Back length", amount: 46, amount_min: 45, unit: "in", original_text: "45-46 in" },
+    ]);
+    expect(checkSleeve({ finished_measurements: [{ size: "14", view: "A", measurement: "Bust", amount: "38", unit: "in" }] }, definitions, lists).charts.finished_measurements).toEqual([]);
   });
 
   it("keeps views, fabric recommendations, and notions", () => {
@@ -122,12 +149,25 @@ describe("readPatternSleeveWith", () => {
     expect(sent?.kind).toBe("sleeve");
     expect(sent?.images).toEqual([front, back]);
     const props = (sent?.schema as { properties: Record<string, unknown> }).properties;
-    expect(Object.keys(props)).toEqual(["values", "notes", "views", "yardage_chart", "body_measurement_chart", "fabric_recommendations", "notions_required"]);
+    expect(Object.keys(props)).toEqual([
+      "values",
+      "notes",
+      "views",
+      "yardage_chart",
+      "body_measurement_chart",
+      "finished_measurements",
+      "fabric_recommendations",
+      "notions_required",
+    ]);
   });
 
   it("asks for every size and the amounts as printed, and lists only short details as keys", () => {
     const simple = definitions.filter((d) => d.dataType !== "structured");
-    expect(sleevePrompt(simple, lists)).toContain("Read every row and every column, for every size");
+    const prompt = sleevePrompt(simple, lists);
+    expect(prompt).toContain("Read every row and every column, for every size");
+    expect(prompt).toContain("sleeve (front and back), its instruction pages, or both");
+    expect(prompt).toContain("Skip size conversion tables");
+    expect(prompt).toContain("Never change it to a similar measurement");
     const keys = (sleeveSchema(simple) as { properties: { values: { items: { properties: { key: { enum: string[] } } } } } }).properties.values.items.properties.key.enum;
     expect(keys).toEqual(["brand", "pattern_number", "garment_type", "sizes"]);
   });

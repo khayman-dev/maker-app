@@ -177,7 +177,7 @@ The match module has a simple interface, so AI matching can be added beside it l
 | Function | Input | Output | Provider to start |
 |---|---|---|---|
 | transcribe | Audio recording | Text | OpenAI gpt-4o-mini-transcribe |
-| readPatternSleeve | Front and back photos | Proposed pattern attributes, including whole charts | Claude API |
+| readPatternSleeve | Up to six photos of the sleeve and/or instructions | Proposed pattern attributes, including whole charts | Claude API |
 | extractAttributes | Transcript and item type | Proposed attribute values and notes | Claude API |
 
 - Each function returns proposed values in a fixed format built from `attribute_definitions`. The review screen shows them before anything is saved (CAP-6, VOICE-3).
@@ -254,7 +254,7 @@ Each milestone ends with something usable on the iPhone.
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
 | M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on on for new accounts, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
-| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-6 |
+| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-7 |
 
 VOICE-7 (show both values when a spoken description and a photo read disagree) moved from M2 to M3 on 2026-11-29, by the product owner: photo reading arrives in M3, so there is nothing to disagree with before then.
 
@@ -304,7 +304,7 @@ The product name is not final. The code is built so a rename needs no code chang
 
 ## 13. Open-source release
 
-The repo goes public so technical makers can run their own copy and adapt it to their craft (OSS-1 to OSS-6). Most of this is already how the app is built. The release adds the pieces a stranger needs.
+The repo goes public so technical makers can run their own copy and adapt it to their craft (OSS-1 to OSS-7). Most of this is already how the app is built. The release adds the pieces a stranger needs.
 
 **Keep true from now on:**
 
@@ -319,6 +319,15 @@ The repo goes public so technical makers can run their own copy and adapt it to 
 - README (OSS-4, OSS-6): what the app does, screenshots, the outside accounts needed (Supabase, Vercel, Resend, Anthropic, OpenAI), setup steps in order (migrations from both folders, seeds, email settings, environment variables), and a note that it's a personal project shared as is.
 - Build-your-own guide (OSS-5): how to add a collection type, item types, attributes, and starting lists, and optionally rules, using Claude Code with `CLAUDE.md` and `/docs`.
 - A last check of the repo and its history for secrets and personal data before it goes public.
+
+**Reading is tuned per craft (noted 2026-11-29, during M3):**
+
+Each craft's documents have their own layouts and quirks. Sewing patterns have yardage rows by fabric width, nap marks, and size guides with ranges or unusual measurement names such as "Seat". Knitting patterns have gauge, needle sizes, yarn weights, and stitch counts per size. Getting AI reading right for a craft takes a loop of testing with real documents and tuning the reading rules, as the M3 early sleeve test did for sewing. A fork for another craft should expect to do the same.
+
+- **Today:** the sewing reading rules are written into the code, in the instructions in `src/core/ai/readPatternSleeve.ts`. They mix general rules, such as copying what's printed and never converting, with sewing-specific ones, such as fabric widths starting each yardage row. The chart shapes come from `attribute_definitions` (ARCH-2).
+- **How to test a craft's reading:** run a preview with the preview-only test page (`/test/sleeve` for sewing). Read a handful of real documents, compare each read with the original, note whole-chart mistakes and single wrong entries, and adjust the rules until they hold up. Keep the documents themselves out of the repo (OSS-3).
+- **Planned, once the sewing reader stops changing (end of M3 or M8):** move the craft-specific reading rules out of the code and into the collection type's data, next to its attribute definitions. A fork then mostly adds data and runs its own tests. This follows the rule above that craft-specific details stay in data. Until then, the reader is still being tuned after each test, which is easier in one file.
+- **Build-your-own guide (OSS-7):** add a section on tuning reading for a new craft, using these steps.
 
 ## 14. Ways of working
 

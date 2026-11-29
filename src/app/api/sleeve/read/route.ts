@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { AiServiceError, readPatternSleeve, withAiJob } from "@/core/ai";
+import { maxSleevePhotos } from "@/core/ai/readPatternSleeve";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { getItemTypes } from "@/core/capture/itemTypes";
 import { createClient } from "@/lib/supabase/server";
@@ -7,11 +8,14 @@ import { createClient } from "@/lib/supabase/server";
 // Reading whole charts can take a minute or more.
 export const maxDuration = 300;
 
-/** The server accepts up to two photos, front and back, each up to this size. Phone photos are resized to about 1600 px first. */
-const maxPhotoBytes = 4 * 1024 * 1024;
+/**
+ * All photos together must fit in one upload: Vercel accepts about 4.5 MB.
+ * Phone photos are resized to about 1600 px first, so six fit.
+ */
+const maxTotalBytes = 4.4 * 1024 * 1024;
 
 /**
- * POST photos of a pattern sleeve ("photos": front, then back) and get back
+ * POST photos of a pattern's sleeve and/or instructions ("photos", up to six) and get back
  * proposed pattern details, including whole charts (CAP-4). Nothing is saved
  * (CAP-6). Photos go to the AI provider once and aren't kept here.
  */
@@ -28,9 +32,14 @@ export async function POST(request: Request) {
     return problem(400, "bad_request", "The photos didn't arrive. Try again.");
   }
   const photos = form.getAll("photos").filter((p): p is File => p instanceof File);
-  if (photos.length === 0 || photos.length > 2) return problem(400, "bad_request", "Send the front of the sleeve, and the back if you have it.");
-  if (photos.some((p) => p.size === 0 || p.size > maxPhotoBytes || (p.type !== "" && p.type !== "image/jpeg"))) {
+  if (photos.length === 0 || photos.length > maxSleevePhotos) {
+    return problem(400, "bad_request", `Send between 1 and ${maxSleevePhotos} photos of the sleeve or instructions.`);
+  }
+  if (photos.some((p) => p.size === 0 || (p.type !== "" && p.type !== "image/jpeg"))) {
     return problem(400, "bad_request", "Those photos can't be read. Take them again.");
+  }
+  if (photos.reduce((sum, p) => sum + p.size, 0) > maxTotalBytes) {
+    return problem(400, "bad_request", "Those photos are too large together. Try fewer pages.");
   }
 
   const pattern = (await getItemTypes(supabase)).find((t) => t.key === "pattern");

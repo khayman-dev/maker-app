@@ -108,3 +108,37 @@ function listUnits(allowed?: readonly string[] | null): string {
   const labels = codes.map((c) => (c in units ? units[c as UnitCode].label : c));
   return labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(", ")} or ${labels.at(-1)}`;
 }
+
+/** A chart value that may be one amount or a range, such as "84-88 cm" (UNIT-1). */
+export type ChartAmount = {
+  /** The single amount, or the top of a range. */
+  amount: number;
+  /** The bottom of a range. Null for a single amount. */
+  amount_min: number | null;
+  unit: UnitCode | null;
+  text: string;
+};
+
+// "84-88 cm", "84 – 88cm", "32 1/2-33 in". A hyphen inside "2-1/2" is a
+// whole number and fraction, so a range needs a fraction or whole number on
+// both sides of a dash that isn't followed by a fraction.
+const rangePattern = /^(.+?\d)\s*[-–—]\s*(\d[^/]*?)(?:\s*([A-Za-z"”″].*))?$/;
+
+/**
+ * Reads a chart value: one amount, such as "36 in", or a range, such as
+ * "84-88 cm". The unit after a range applies to both ends.
+ */
+export function parseChartAmount(input: string): ChartAmount | null {
+  const text = input.trim();
+  const single = parseMeasurement(text);
+  if (single.ok && single.value) return { ...single.value, amount_min: null };
+
+  const m = rangePattern.exec(text);
+  if (!m) return null;
+  const unit = m[3]?.trim() ?? "";
+  const low = parseMeasurement(`${m[1]} ${unit}`.trim());
+  const high = parseMeasurement(`${m[2]} ${unit}`.trim());
+  if (!low.ok || !low.value || !high.ok || !high.value) return null;
+  if (low.value.amount > high.value.amount) return null;
+  return { amount: high.value.amount, amount_min: low.value.amount, unit: high.value.unit, text };
+}
