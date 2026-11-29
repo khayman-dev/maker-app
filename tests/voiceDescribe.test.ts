@@ -69,6 +69,23 @@ describe("describeItem", () => {
   });
 });
 
+describe("describeItem records AI use (BETA-5)", () => {
+  it("records a new recording as voice, and a re-read as voice_text", async () => {
+    const kinds: string[] = [];
+    const { d } = deps({ recordUse: (kind, call) => (kinds.push(kind), call()) });
+    await describeItem(d, { itemTypeId: "fabric", audio });
+    await describeItem(d, { itemTypeId: "fabric", transcript: "Three meters." });
+    expect(kinds).toEqual(["voice", "voice_text"]);
+  });
+
+  it("doesn't count requests refused before any AI call", async () => {
+    const kinds: string[] = [];
+    const { d } = deps({ recordUse: (kind, call) => (kinds.push(kind), call()) });
+    await expect(describeItem(d, { itemTypeId: "someone-elses", audio })).rejects.toBeInstanceOf(DescribeRequestError);
+    expect(kinds).toEqual([]);
+  });
+});
+
 describe("requestDescription", () => {
   const ok = { transcript: "Navy lawn.", proposal: { values: [], notes: "" }, definitions, lists: {} };
 

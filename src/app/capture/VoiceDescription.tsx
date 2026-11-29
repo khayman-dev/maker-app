@@ -105,7 +105,7 @@ export function VoiceDescription({
       {failure && (
         <div className="flex flex-col gap-2">
           <ErrorText>{failure.message}</ErrorText>
-          {failure.kind !== "not_configured" && failure.kind !== "bad_request" && (
+          {failure.kind !== "not_configured" && failure.kind !== "bad_request" && failure.kind !== "limit" && (
             // Clearing the answer asks the server again.
             <Button variant="secondary" onClick={() => setOutcome(null)} disabled={disabled}>
               Try again

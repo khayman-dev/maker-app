@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { AiServiceError, readPatternSleeve } from "@/core/ai";
+import { AiServiceError, readPatternSleeve, withAiJob } from "@/core/ai";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { getItemTypes } from "@/core/capture/itemTypes";
 import { createClient } from "@/lib/supabase/server";
@@ -44,11 +44,8 @@ export async function POST(request: Request) {
 
   try {
     const started = Date.now();
-    const proposal = await readPatternSleeve({
-      photos: await Promise.all(photos.map(async (p) => new Uint8Array(await p.arrayBuffer()))),
-      definitions,
-      lists,
-    });
+    const bytes = await Promise.all(photos.map(async (p) => new Uint8Array(await p.arrayBuffer())));
+    const proposal = await withAiJob(supabase, "sleeve", () => readPatternSleeve({ photos: bytes, definitions, lists }));
     return Response.json(
       { proposal, definitions, lists, seconds: Math.round((Date.now() - started) / 1000) },
       { headers: { "Cache-Control": "no-store" } },
@@ -61,6 +58,8 @@ export async function POST(request: Request) {
           return problem(422, "unreadable", "The sleeve couldn't be read. Try clearer photos, or type the details.");
         case "not_configured":
           return problem(503, "not_configured", "Photo reading isn't set up on this server yet.");
+        case "limit":
+          return problem(429, "limit", error.message);
         default:
           return problem(503, "unavailable", "The service is busy or unreachable. Try again in a moment.");
       }

@@ -40,6 +40,11 @@ export type DescribeDeps = {
   extractAttributes: (input: ExtractInput) => Promise<AttributeProposal>;
   /** The item type's attributes and lists, or null if the user can't see that type. */
   loadItemType: (itemTypeId: string) => Promise<ItemTypeForVoice | null>;
+  /**
+   * Runs the AI calls with their use recorded (BETA-5). Only requests that
+   * get this far are counted, not ones refused above.
+   */
+  recordUse?: <T>(kind: "voice" | "voice_text", call: () => Promise<T>) => Promise<T>;
 };
 
 /** A request the server won't process. The message is shown to the user. */
@@ -63,15 +68,18 @@ export async function describeItem(deps: DescribeDeps, request: DescribeRequest)
   const itemType = await deps.loadItemType(request.itemTypeId);
   if (!itemType) throw new DescribeRequestError("Choose an item type, then try again.");
 
-  const transcript = audio ? await deps.transcribe(audio) : earlier;
-  const fields = { definitions: itemType.definitions, lists: itemType.lists };
-  if (transcript === "") return { transcript, proposal: { values: [], notes: "" }, ...fields };
+  const recordUse = deps.recordUse ?? (<T,>(_kind: string, call: () => Promise<T>) => call());
+  return recordUse(audio ? "voice" : "voice_text", async () => {
+    const transcript = audio ? await deps.transcribe(audio) : earlier;
+    const fields = { definitions: itemType.definitions, lists: itemType.lists };
+    if (transcript === "") return { transcript, proposal: { values: [], notes: "" }, ...fields };
 
-  const proposal = await deps.extractAttributes({
-    transcript,
-    itemTypeLabel: itemType.label,
-    definitions: itemType.definitions,
-    lists: itemType.lists,
+    const proposal = await deps.extractAttributes({
+      transcript,
+      itemTypeLabel: itemType.label,
+      definitions: itemType.definitions,
+      lists: itemType.lists,
+    });
+    return { transcript, proposal, ...fields };
   });
-  return { transcript, proposal, ...fields };
 }

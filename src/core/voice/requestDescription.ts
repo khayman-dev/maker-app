@@ -2,7 +2,7 @@ import type { DescribeResult } from "./describe";
 
 /** Why a description couldn't be processed, for the screen to offer the right next step (VOICE-8). */
 export type DescribeFailure = {
-  kind: "unreadable" | "unavailable" | "not_configured" | "signed_out" | "bad_request" | "offline";
+  kind: "unreadable" | "unavailable" | "not_configured" | "limit" | "signed_out" | "bad_request" | "offline";
   message: string;
 };
 
