@@ -107,9 +107,19 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
             {status.label} · Added {added}
           </p>
         </div>
-        <ButtonLink href={`/items/${item.id}/edit`} variant="secondary" className="shrink-0">
-          Edit
-        </ButtonLink>
+        <div className="flex shrink-0 gap-2">
+          {/* Whole charts are edited on a computer only (product owner, 2026-11-29). */}
+          {patternCharts && Object.keys(patternCharts.marks).length > 0 && (
+            <div className="hidden md:block">
+              <ButtonLink href={`/items/${item.id}/charts`} variant="secondary">
+                Edit charts
+              </ButtonLink>
+            </div>
+          )}
+          <ButtonLink href={`/items/${item.id}/edit`} variant="secondary">
+            Edit
+          </ButtonLink>
+        </div>
       </div>
 
       {/* A recording that couldn't be processed when the item was saved (VOICE-8). */}
@@ -163,15 +173,7 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
             )}
           />
           {Object.keys(patternCharts.marks).length > 0 && (
-            <>
-              {/* Whole charts are edited on a computer only (product owner, 2026-11-29). */}
-              <div className="hidden md:block">
-                <ButtonLink href={`/items/${item.id}/charts`} variant="secondary">
-                  Edit charts
-                </ButtonLink>
-              </div>
-              <p className="text-small text-subtle md:hidden">To edit the whole charts, open this pattern on a computer.</p>
-            </>
+            <p className="text-small text-subtle md:hidden">To edit the whole charts, open this pattern on a computer.</p>
           )}
         </>
       )}
