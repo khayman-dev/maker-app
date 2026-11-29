@@ -100,6 +100,13 @@ ESLint enforces the import rules, so `npm run lint` fails on a wrong import.
 - Provider keys keep the names their SDKs expect, such as `NEXT_PUBLIC_SUPABASE_URL`, `ANTHROPIC_API_KEY`, and `OPENAI_API_KEY`.
 - Keep the brand name out of tables, columns, folders, environment variables, and Supabase and Vercel project names.
 
+### Open source
+
+The repo will go public (architecture Section 13, decision 0009). Keep these true from now on:
+
+- Every key and setting the app reads is an environment variable listed in `.env.example` with a placeholder value (OSS-2).
+- Only sample data goes in the repo. No real stash items, personal photos, or tester data in seeds, tests, fixtures, docs, or screenshots (OSS-3).
+
 ### Data model
 
 - Shared item fields are columns. Collection-type-specific attributes go in the `attributes` JSONB field and are checked against `attribute_definitions` (ARCH-1, ARCH-2).
