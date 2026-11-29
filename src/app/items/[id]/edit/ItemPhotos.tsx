@@ -1,6 +1,9 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import { Button } from "@/components/Button";
+import { ErrorText } from "@/components/Field";
+import { AddPhotoTile, PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { addPhotosToItem, canRemovePhoto, removePhoto } from "@/core/items/photos";
 import { createClient } from "@/lib/supabase/client";
@@ -90,59 +93,34 @@ export function ItemPhotos({ itemId, savedName, photos, onChange }: Props) {
       <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={onPhotosChosen} />
       <div className="grid grid-cols-3 gap-2">
         {photos.map((photo, index) => (
-          <div key={photo.id} className="relative">
-            {photo.src ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={photo.src}
-                alt={`Photo ${index + 1}`}
-                className="aspect-square w-full rounded-xl bg-zinc-100 object-cover dark:bg-zinc-800"
-              />
-            ) : (
-              <div className="aspect-square w-full rounded-xl bg-zinc-100 dark:bg-zinc-800" />
-            )}
+          <PhotoTile key={photo.id} src={photo.src} alt={`Photo ${index + 1}`}>
             {confirming === photo.id ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-xl bg-black/70 p-1">
-                <button
-                  type="button"
-                  onClick={() => onRemove(photo)}
-                  className="w-full rounded-lg bg-red-700 px-2 py-1.5 text-sm font-medium text-white"
-                >
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/70 p-1">
+                <Button variant="danger" size="small" fullWidth onClick={() => onRemove(photo)}>
                   Remove
-                </button>
+                </Button>
+                {/* Light on the dark overlay in both modes, like the × button. */}
                 <button
                   type="button"
                   onClick={() => setConfirming(null)}
-                  className="w-full rounded-lg bg-white/90 px-2 py-1.5 text-sm font-medium text-zinc-900"
+                  className="min-h-tap w-full rounded-lg bg-white/90 px-2 text-small font-medium text-black"
                 >
                   Keep
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
+              <RemovePhotoButton
                 onClick={() => askRemove(photo)}
                 disabled={busy !== null}
                 aria-label={`Remove photo ${index + 1}`}
-                className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-lg leading-none text-white"
-              >
-                ×
-              </button>
+              />
             )}
-          </div>
+          </PhotoTile>
         ))}
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          disabled={busy !== null}
-          className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-zinc-300 text-zinc-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-400"
-        >
-          <span className="text-3xl leading-none">+</span>
-          <span className="text-sm">{busy ?? "Add photo"}</span>
-        </button>
+        <AddPhotoTile onClick={() => input.current?.click()} disabled={busy !== null} label={busy ?? "Add photo"} />
       </div>
-      <p className="mt-2 text-xs text-zinc-500">Photo changes save straight away.</p>
-      {message && <p className="mt-1 text-sm text-red-700 dark:text-red-400">{message}</p>}
+      <p className="mt-2 text-caption text-subtle">Photo changes save straight away.</p>
+      <ErrorText className="mt-1">{message}</ErrorText>
     </section>
   );
 }

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadRegistry } from "@/app/addons";
+import { ButtonLink } from "@/components/Button";
+import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { editableDefinitions, toFormValue } from "@/core/attributes/values";
@@ -21,11 +22,11 @@ export const metadata: Metadata = {
 /** Edit an item's shared fields, or delete it (STASH-1, STASH-2). */
 export default function EditItemPage({ params }: PageProps<"/items/[id]/edit">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4 pb-10">
-      <Suspense fallback={<p className="pt-2 text-zinc-500">Loading…</p>}>
+    <Screen>
+      <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <Editor params={params} />
       </Suspense>
-    </main>
+    </Screen>
   );
 }
 
@@ -70,12 +71,14 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
 
   return (
     <>
-      <header className="flex items-center justify-between pt-2">
-        <h1 className="text-xl font-semibold">Edit {type.label.toLowerCase()}</h1>
-        <Link href={`/items/${item.id}`} className="text-sm text-zinc-600 underline dark:text-zinc-400">
-          Cancel
-        </Link>
-      </header>
+      <ScreenHeader
+        title={`Edit ${type.label.toLowerCase()}`}
+        actions={
+          <ButtonLink href={`/items/${item.id}`} variant="quiet">
+            Cancel
+          </ButtonLink>
+        }
+      />
       {/* A new key on every visit gives a fresh form with the saved values.
           Next.js keeps screens you leave and shows them as they were, which
           left the button on "Saving…" when coming back. */}

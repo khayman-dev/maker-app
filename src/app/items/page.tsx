@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
+import { ButtonLink } from "@/components/Button";
+import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
 import { getItemTypes } from "@/core/capture/itemTypes";
 import { loadRegistry } from "@/app/addons";
@@ -16,22 +17,24 @@ export const metadata: Metadata = {
 /** The stash: search, filters, and the photo grid or list (SRCH-1 to SRCH-5). */
 export default function ItemsPage({ searchParams }: PageProps<"/items">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 pb-10">
-      <header className="flex items-center justify-between pt-2">
-        <h1 className="text-xl font-semibold">Stash</h1>
-        <div className="flex items-center gap-4 text-sm">
-          <Link href="/capture" className="font-medium underline">
-            Add an item
-          </Link>
-          <Link href="/" className="text-zinc-600 underline dark:text-zinc-400">
-            Home
-          </Link>
-        </div>
-      </header>
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+    <Screen width="wide">
+      <ScreenHeader
+        title="Stash"
+        actions={
+          <>
+            <ButtonLink href="/capture" variant="secondary" size="small">
+              Add an item
+            </ButtonLink>
+            <ButtonLink href="/" variant="quiet">
+              Home
+            </ButtonLink>
+          </>
+        }
+      />
+      <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <Browser searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Screen>
   );
 }
 

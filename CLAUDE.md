@@ -24,7 +24,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [x] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5). Search runs on the phone over the loaded stash, ready for the offline copy in M6. Spoken description text joins search in M2.
 - [ ] Design foundation, before real use: colors, text sizes, and spacing in `src/config/theme.ts`; shared buttons, filter chips, photo tiles, and form fields in `src/components/`; existing screens moved onto them; dark mode and one-handed use checked (MOB-3). Added by the product owner on 2026-11-28.
   - [x] Theme values and shared components, with the home, sign-in, and capture screens moved onto them (decision 0010).
-  - [ ] Stash, item, and item edit screens moved onto the components.
+  - [x] Stash, item, and item edit screens moved onto the components. A test keeps raw colors off screens.
   - [ ] Dark mode and one-handed use checked on the iPhone (MOB-3).
 
 Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M1 is done, replace this section with M2 from `docs/architecture.md` Section 11.
