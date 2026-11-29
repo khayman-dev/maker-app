@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Attributes } from "@/core/attributes/values";
 import type { PreparedPhoto } from "./preparePhoto";
 
 /** An item type the user can pick when capturing. */
@@ -22,6 +23,9 @@ const BUCKET = "photos";
  * the order given, such as a sleeve's front then back (CAP-1 to CAP-3,
  * STASH-2). Status starts as available.
  *
+ * Details reviewed from a spoken description, if any, are saved with it
+ * (VOICE-3). With details, photos are optional (VOICE-1).
+ *
  * Uploads the files first, then adds the item and photo rows. If any step
  * fails, it removes what was already saved, so no half-saved item is left.
  */
@@ -29,8 +33,9 @@ export async function saveRoughRecord(
   supabase: SupabaseClient,
   itemType: ItemTypeOption,
   photos: readonly PreparedPhoto[],
+  details?: { attributes: Attributes; notes: string | null },
 ): Promise<{ itemId: string }> {
-  if (photos.length === 0) throw new Error("Add a photo first.");
+  if (photos.length === 0 && !details) throw new Error("Add a photo first.");
 
   const { data: userData, error: userError } = await supabase.auth.getUser();
   const userId = userData?.user?.id;
@@ -69,12 +74,15 @@ export async function saveRoughRecord(
       id: itemId,
       collection_type_id: itemType.collectionTypeId,
       item_type_id: itemType.id,
+      ...(details && { attributes: details.attributes, notes: details.notes }),
     });
     if (itemError) throw new Error(`The item wasn't saved: ${itemError.message}`);
     itemSaved = true;
 
-    const { error: photoError } = await supabase.from("photos").insert(rows);
-    if (photoError) throw new Error(`The photos weren't saved: ${photoError.message}`);
+    if (rows.length > 0) {
+      const { error: photoError } = await supabase.from("photos").insert(rows);
+      if (photoError) throw new Error(`The photos weren't saved: ${photoError.message}`);
+    }
 
     return { itemId };
   } catch (error) {

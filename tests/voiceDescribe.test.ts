@@ -33,6 +33,7 @@ describe("describeItem", () => {
     const result = await describeItem(d, { itemTypeId: "fabric", audio });
     expect(result.transcript).toBe("Two and a half yards of navy lawn.");
     expect(result.proposal.values[0].text).toBe("2.5 yd");
+    expect(result.definitions).toBe(definitions); // For the review screen.
     expect(calls.transcribe).toBe(1);
     expect(calls.extract[0]).toMatchObject({ transcript: "Two and a half yards of navy lawn.", itemTypeLabel: "Fabric" });
   });
@@ -47,7 +48,7 @@ describe("describeItem", () => {
   it("skips reading when nothing was heard", async () => {
     const { d, calls } = deps({ transcribe: async () => "" });
     const result = await describeItem(d, { itemTypeId: "fabric", audio });
-    expect(result).toEqual({ transcript: "", proposal: { values: [], notes: "" } });
+    expect(result).toEqual({ transcript: "", proposal: { values: [], notes: "" }, definitions, lists: {} });
     expect(calls.extract).toHaveLength(0);
   });
 
@@ -69,7 +70,7 @@ describe("describeItem", () => {
 });
 
 describe("requestDescription", () => {
-  const ok = { transcript: "Navy lawn.", proposal: { values: [], notes: "" } };
+  const ok = { transcript: "Navy lawn.", proposal: { values: [], notes: "" }, definitions, lists: {} };
 
   it("sends the recording and item type as a form", async () => {
     let sent: FormData | undefined;
