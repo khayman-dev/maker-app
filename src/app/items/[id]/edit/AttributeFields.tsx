@@ -37,7 +37,7 @@ function placeholder(def: AttributeDefinition, lists: Lists): string {
     case "number":
       return "Such as 25";
     case "url":
-      return "Such as example.com/fabric";
+      return "A web address";
     default:
       return several ? `Separate with commas` : "";
   }

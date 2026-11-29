@@ -65,10 +65,11 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
   });
 
   const acquired = formatDateAcquired(item.dateAcquired, item.dateAcquiredPrecision);
-  const details: [string, string | null][] = [
-    ["Location", item.storageLocation],
-    ["Acquired", acquired],
-    ["Remaining", item.remainingText],
+  const rows: [string, string | null, string | null][] = [
+    ...attributeRows,
+    ["Location", item.storageLocation, null],
+    ["Acquired", acquired, null],
+    ["Remaining", item.remainingText, null],
   ];
 
   return (
@@ -88,12 +89,13 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
         </Link>
       </div>
 
-      {attributeRows.some(([, v]) => v) && (
+      {/* One list, so every row lines up: the type's details, then where and when. */}
+      {rows.some(([, v]) => v) && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          {attributeRows.map(([label, value, href]) =>
+          {rows.map(([label, value, href]) =>
             value ? (
               <div key={label} className="contents">
-                <dt className="text-sm text-zinc-500">{label}</dt>
+                <dt className="text-sm leading-6 text-zinc-500">{label}</dt>
                 <dd className="min-w-0 break-words">
                   {href ? (
                     <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
@@ -103,19 +105,6 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
                     value
                   )}
                 </dd>
-              </div>
-            ) : null,
-          )}
-        </dl>
-      )}
-
-      {details.some(([, v]) => v) && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          {details.map(([label, value]) =>
-            value ? (
-              <div key={label} className="contents">
-                <dt className="text-sm text-zinc-500">{label}</dt>
-                <dd>{value}</dd>
               </div>
             ) : null,
           )}
