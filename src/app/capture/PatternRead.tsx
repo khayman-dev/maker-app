@@ -45,6 +45,8 @@ export function PatternRead({
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [readPhotoCount, setReadPhotoCount] = useState(0);
+  // Charts aren't checked or edited here yet, so they start folded away.
+  const [showCharts, setShowCharts] = useState(false);
 
   useEffect(() => onWorking(reading), [reading, onWorking]);
 
@@ -116,14 +118,30 @@ export function PatternRead({
             </div>
           )}
           <ReviewPanel review={review} onChange={onReview} onAddOwn={onAddOwn} disabled={disabled} />
-          <PatternCharts
-            charts={read.proposal.charts}
-            lists={read.lists}
-            headingLevel="h3"
-            chartNote="Saved as read, not checked yet. You can check and edit charts on a computer later."
-          />
+          {/* Fabric advice stays in view; the charts fold away until wanted. */}
+          <PatternCharts charts={read.proposal.charts} lists={read.lists} headingLevel="h3" parts="lists" />
+          {countCharts(read) > 0 && (
+            <Button variant="secondary" onClick={() => setShowCharts((v) => !v)} aria-expanded={showCharts}>
+              {showCharts ? "Hide charts" : `Show charts (${countCharts(read)})`}
+            </Button>
+          )}
+          {showCharts && (
+            <PatternCharts
+              charts={read.proposal.charts}
+              lists={read.lists}
+              headingLevel="h3"
+              parts="charts"
+              chartNote="Saved as read, not checked yet. You can check and edit charts on a computer later."
+            />
+          )}
         </>
       )}
     </div>
   );
+}
+
+/** How many of the three charts have entries. */
+function countCharts(read: PatternReadResult): number {
+  const c = read.proposal.charts;
+  return [c.yardage_chart, c.body_measurement_chart, c.finished_measurements].filter((e) => e.length > 0).length;
 }

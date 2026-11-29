@@ -286,23 +286,6 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             )}
           </section>
 
-          {isPattern && photos.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-label text-muted">Pattern details</h2>
-              <PatternRead
-                photos={photos.map((p) => p.prepared.photo)}
-                read={patternRead}
-                onRead={setPatternRead}
-                review={photoReview}
-                onReview={onPhotoReview}
-                voiceReview={review}
-                onAddOwn={addOwn}
-                onWorking={setReadingPattern}
-                disabled={step === "saving"}
-              />
-            </section>
-          )}
-
           <section>
             <h2 className="mb-3 text-label text-muted">Description (optional)</h2>
             <VoiceDescription
@@ -322,6 +305,23 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               </p>
             )}
           </section>
+
+          {isPattern && photos.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-label text-muted">Pattern details</h2>
+              <PatternRead
+                photos={photos.map((p) => p.prepared.photo)}
+                read={patternRead}
+                onRead={setPatternRead}
+                review={photoReview}
+                onReview={onPhotoReview}
+                voiceReview={review}
+                onAddOwn={addOwn}
+                onWorking={setReadingPattern}
+                disabled={step === "saving"}
+              />
+            </section>
+          )}
 
           <section>
             <h2 className="mb-3 text-label text-muted">Item type</h2>

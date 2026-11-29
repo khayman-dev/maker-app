@@ -16,20 +16,25 @@ export function PatternCharts({
   lists,
   chartNote,
   headingLevel = "h2",
+  parts = "all",
 }: {
   charts: SleeveCharts;
   lists: Lists;
   /** Shown under each chart's heading, such as "Not checked yet". */
   chartNote?: string | null;
   headingLevel?: "h2" | "h3";
+  /** "lists" for views, fabric advice, and notions only; "charts" for the three charts only. */
+  parts?: "all" | "lists" | "charts";
 }) {
+  const lists_ = parts !== "charts";
+  const charts_ = parts !== "lists";
   const measurementName = (value: string) => (lists.measurement_type ?? []).find((v) => v.value === value)?.label ?? value;
   // Every chart shares one set of size columns, in the sleeve's order.
   const sizes = sizeOrder(charts.body_measurement_chart, charts.yardage_chart, charts.finished_measurements);
   const view = (v: string | null) => viewCaption(v, charts.views, { maxNameLength: 24 });
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      {charts.views.length > 0 && (
+      {lists_ && charts.views.length > 0 && (
         <Section title="Views" headingLevel={headingLevel}>
           <ul>
             {charts.views.map((v) => (
@@ -41,7 +46,7 @@ export function PatternCharts({
         </Section>
       )}
 
-      {charts.fabric_recommendations.length > 0 && (
+      {lists_ && charts.fabric_recommendations.length > 0 && (
         <Section title="Fabric recommendations" headingLevel={headingLevel}>
           <ul>
             {charts.fabric_recommendations.map((f, i) => (
@@ -54,7 +59,7 @@ export function PatternCharts({
         </Section>
       )}
 
-      {charts.notions_required.length > 0 && (
+      {lists_ && charts.notions_required.length > 0 && (
         <Section title="Notions" headingLevel={headingLevel}>
           <ul>
             {charts.notions_required.map((n, i) => (
@@ -67,7 +72,7 @@ export function PatternCharts({
         </Section>
       )}
 
-      {charts.yardage_chart.length > 0 && (
+      {charts_ && charts.yardage_chart.length > 0 && (
         <Section title="Yardage chart" note={chartNote} headingLevel={headingLevel}>
           {groupsOf(charts.yardage_chart, (e) => `${e.material}|${e.view ?? ""}`).map((rows) => {
             // A nap note every row shares goes in the title, so rows just name the width.
@@ -87,13 +92,13 @@ export function PatternCharts({
         </Section>
       )}
 
-      {charts.body_measurement_chart.length > 0 && (
+      {charts_ && charts.body_measurement_chart.length > 0 && (
         <Section title="Body measurements" note={chartNote} headingLevel={headingLevel}>
           <SizeChart sizes={sizes} rows={gridRows(charts.body_measurement_chart, sizes, (e) => measurementName(e.measurement_type))} />
         </Section>
       )}
 
-      {charts.finished_measurements.length > 0 && (
+      {charts_ && charts.finished_measurements.length > 0 && (
         <Section title="Finished garment measurements" note={chartNote} headingLevel={headingLevel}>
           <SizeChart
             sizes={sizes}
