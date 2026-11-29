@@ -1,6 +1,6 @@
 # 0002. OpenAI for speech to text, Claude for reading photos and text
 
-**Status:** Accepted
+**Status:** Accepted. The folder is replaced by 0012 (`src/core/ai/`).
 **Date:** 2026-11-27
 
 ## Context
