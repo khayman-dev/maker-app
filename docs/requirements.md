@@ -18,6 +18,7 @@
 - Added OSS-7 (2026-11-29): the build-your-own guide explains how to tune AI reading for a new craft, using the sleeve-reading test as the template. Testing showed sewing patterns need craft-specific reading rules, and knitting and 3D printing patterns will too, so each person adapting the app should test and tune it for their own craft.
 - Pattern reading takes up to six photos of the sleeve and/or instructions, and reads finished garment measurements as their own chart. Body and finished measurements can be ranges. Measurement names the app doesn't know are kept as printed (CAP-4, Section 6, 2026-11-29).
 - Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-29).
+- Changed CAP-7 (2026-11-29): when pattern photos can't be read, the app asks the user to retake them, with tips. Charts aren't typed in by hand (product owner).
 - Changed CAP-6 (2026-11-29): pattern charts are spot-checked, not reviewed entry by entry. The user confirms one entry per chart plus any entries the app flags. Added two Section 8 examples.
 - Changed what a saved item needs (Section 6, 2026-11-29): a name, photo, attribute value, notes, or spoken description text, not only a name or photo, so an item described by voice can be saved without a photo. Items with no name show a title built from their attributes.
 
@@ -345,7 +346,7 @@ Pattern attributes are core. The charts and recommendations are stored with or w
 | CAP-4 | From photos of a paper pattern's sleeve and/or instructions, up to six, the app shall use AI to propose values for available attributes, including brand, pattern name, number, garment type, sizes, fabric recommendations, the whole yardage chart, the body measurement chart, finished garment measurements, and notions. | P1 |
 | CAP-5 | From a pattern web address, the app shall propose available attribute values and save the pattern link. | P2 |
 | CAP-6 | The app shall ask the user to review proposed values before saving them. For a pattern's yardage chart, body measurement chart, and finished garment measurements, the review is a spot check: the user confirms or corrects one entry per chart, chosen by the app, plus any entries the app's consistency checks flag. The chart is then saved marked as spot-checked, and the user can view and edit the whole chart later. | P1 |
-| CAP-7 | When the app can't read a photo or website, it shall keep the available content and let the user continue manually. | P1 |
+| CAP-7 | When the app can't read a photo or website, it shall keep the available content and let the user continue manually. For pattern photos, the app asks the user to retake them, with tips on background and lighting. Charts aren't typed in by hand. | P1 |
 | CAP-8 | The app shall offer a bulk capture mode. The user selects an item type and takes photos one after another, and the app saves each item as a rough record with no other required steps. | P1 |
 | CAP-9 | In bulk capture for patterns, the app shall let the user take the front and back of each sleeve as one item. | P1 |
 | CAP-10 | The app shall read bulk-captured sleeve photos in the background and hold the proposed values in a review list. The user can review them later, and the photos stay saved until then. | P1 |

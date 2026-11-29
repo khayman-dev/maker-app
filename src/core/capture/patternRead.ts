@@ -125,3 +125,15 @@ export function withSpotCheck(
   }
   return next;
 }
+
+/**
+ * How much a read found, to tell the user when retaking the photos may help
+ * (CAP-7): "nothing" when it found no details and no charts, "no_charts" when
+ * it found details but none of the three charts, and "ok" otherwise.
+ */
+export function readFound(proposal: { values: unknown[]; charts: SleeveCharts }): "nothing" | "no_charts" | "ok" {
+  const c = proposal.charts;
+  const charts = c.yardage_chart.length + c.body_measurement_chart.length + c.finished_measurements.length;
+  if (charts > 0) return "ok";
+  return proposal.values.length === 0 ? "nothing" : "no_charts";
+}

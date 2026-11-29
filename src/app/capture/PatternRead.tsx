@@ -5,11 +5,12 @@ import { Button } from "@/components/Button";
 import { ErrorText } from "@/components/Field";
 import { PatternCharts } from "@/components/PatternCharts";
 import type { ListValue } from "@/core/attributes/types";
-import { disagreements } from "@/core/capture/patternRead";
-import { startPatternRead, type PatternRead as PatternReadResult } from "@/core/capture/readPattern";
+import { disagreements, readFound } from "@/core/capture/patternRead";
+import { startPatternRead, type PatternRead as PatternReadResult, type PatternReadFailure } from "@/core/capture/readPattern";
 import { keepScreenOn } from "@/core/capture/wakeLock";
 import { startPhotoReview, type Review } from "@/core/voice/review";
 import type { SpotCheck } from "@/core/capture/spotCheck";
+import { RetakeTips } from "./RetakeTips";
 import { ReviewPanel } from "./ReviewPanel";
 import { SpotCheckPanel } from "./SpotCheckPanel";
 
@@ -56,8 +57,9 @@ export function PatternRead({
   disabled: boolean;
 }) {
   const [reading, setReading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [readPhotoCount, setReadPhotoCount] = useState(0);
+  const [failure, setFailure] = useState<PatternReadFailure | null>(null);
+  // The photos the read was from, so swapping one for a retake offers a new read.
+  const [readPhotos, setReadPhotos] = useState<Blob[]>([]);
   // Charts aren't checked or edited here yet, so they start folded away.
   const [showCharts, setShowCharts] = useState(false);
 
@@ -86,16 +88,21 @@ export function PatternRead({
 
   async function readPattern() {
     setReading(true);
-    setMessage(null);
+    setFailure(null);
     const outcome = await startPatternRead(photos);
     setReading(false);
-    if (outcome.ok) {
-      setReadPhotoCount(photos.length);
+    if (outcome.ok && readFound(outcome.read.proposal) === "nothing") {
+      // Nothing found is a photo that couldn't be read: ask for new photos (CAP-7).
+      onRead(null);
+      onReview(null);
+      setFailure({ kind: "unreadable", message: "Nothing could be read from these photos." });
+    } else if (outcome.ok) {
+      setReadPhotos(photos);
       onRead(outcome.read);
       onReview(startPhotoReview(outcome.read));
     } else {
-      // The photos stay, so the item can still be saved and filled in by hand (CAP-7).
-      setMessage(`${outcome.failure.message} You can still save the photos and add details later.`);
+      // The photos stay either way, so the item can still be saved (CAP-7).
+      setFailure(outcome.failure);
     }
   }
 
@@ -104,7 +111,7 @@ export function PatternRead({
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {!read || readPhotoCount !== photos.length ? (
+      {!read || readPhotos.length !== photos.length || photos.some((p, i) => p !== readPhotos[i]) ? (
         <>
           <Button variant="secondary" size="large" fullWidth onClick={readPattern} disabled={disabled || reading}>
             {reading ? "Reading the pattern…" : read ? "Read again with these photos" : "Read the pattern"}
@@ -116,7 +123,19 @@ export function PatternRead({
           </p>
         </>
       ) : null}
-      <ErrorText>{message}</ErrorText>
+      {failure?.kind === "unreadable" ? (
+        // Retaking the photos is the way forward: charts aren't typed in by hand (CAP-7).
+        <div className="flex flex-col gap-2 rounded-xl border border-line p-4" role="alert">
+          <h3 className="text-body font-medium">Retake the photos</h3>
+          <p className="text-small">
+            {failure.message} Remove the photos that didn&apos;t work with ×, add new ones, then tap Read the pattern.
+          </p>
+          <RetakeTips />
+          <p className="text-small text-subtle">Or save the photos now, and type the short details on the item later.</p>
+        </div>
+      ) : (
+        failure && <ErrorText>{`${failure.message} You can still save the photos now.`}</ErrorText>
+      )}
 
       {read && review && (
         <>
@@ -141,6 +160,16 @@ export function PatternRead({
               photos={photoPreviews}
               disabled={disabled}
             />
+          )}
+          {readFound(read.proposal) === "no_charts" && (
+            <div className="flex flex-col gap-2 rounded-xl border border-line p-4">
+              <h3 className="text-body font-medium">No charts found</h3>
+              <p className="text-small">
+                If the yardage or measurement charts are in these photos, retaking them may help. Remove those photos
+                with ×, add new ones, then read again.
+              </p>
+              <RetakeTips />
+            </div>
           )}
           {/* Fabric advice stays in view; the charts fold away until wanted. */}
           <PatternCharts charts={read.proposal.charts} lists={read.lists} headingLevel="h3" parts="lists" />
