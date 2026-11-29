@@ -25,6 +25,8 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [ ] Background reads and a review list: bulk-captured sleeves are read in the background, and the proposed values wait in a review list. The photos stay saved until then (CAP-10).
 - [ ] When a spoken description and a photo read propose different values for the same detail, show both and let the user choose (VOICE-7).
 
+- [ ] Before M3 is done: decide whether to move the sewing-specific reading rules out of `readPatternSleeve.ts` into the collection type's data, so a fork for another craft changes data, not code (architecture Section 13, "Reading is tuned per craft"). Otherwise plan it for M8.
+
 Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M3 is done, replace this section with M4 from `docs/architecture.md` Section 11.
 
 Notes:

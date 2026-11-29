@@ -320,6 +320,15 @@ The repo goes public so technical makers can run their own copy and adapt it to 
 - Build-your-own guide (OSS-5): how to add a collection type, item types, attributes, and starting lists, and optionally rules, using Claude Code with `CLAUDE.md` and `/docs`.
 - A last check of the repo and its history for secrets and personal data before it goes public.
 
+**Reading is tuned per craft (noted 2026-11-29, during M3):**
+
+Each craft's documents have their own layouts and quirks. Sewing patterns have yardage rows by fabric width, nap marks, and size guides with ranges or unusual measurement names such as "Seat". Knitting patterns have gauge, needle sizes, yarn weights, and stitch counts per size. Getting AI reading right for a craft takes a loop of testing with real documents and tuning the reading rules, as the M3 early sleeve test did for sewing. A fork for another craft should expect to do the same.
+
+- **Today:** the sewing reading rules are written into the code, in the instructions in `src/core/ai/readPatternSleeve.ts`. They mix general rules, such as copying what's printed and never converting, with sewing-specific ones, such as fabric widths starting each yardage row. The chart shapes come from `attribute_definitions` (ARCH-2).
+- **How to test a craft's reading:** run a preview with the preview-only test page (`/test/sleeve` for sewing). Read a handful of real documents, compare each read with the original, note whole-chart mistakes and single wrong entries, and adjust the rules until they hold up. Keep the documents themselves out of the repo (OSS-3).
+- **Planned, once the sewing reader stops changing (end of M3 or M8):** move the craft-specific reading rules out of the code and into the collection type's data, next to its attribute definitions. A fork then mostly adds data and runs its own tests. This follows the rule above that craft-specific details stay in data. Until then, the reader is still being tuned after each test, which is easier in one file.
+- **Build-your-own guide (OSS-5):** add a section on tuning reading for a new craft, using these steps.
+
 ## 14. Ways of working
 
 - **Repo:** `/docs/requirements.md`, `/docs/architecture.md`, and `/docs/decisions/`, with one short decision record per major choice.
