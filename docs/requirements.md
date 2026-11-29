@@ -18,6 +18,7 @@
 - Added OSS-7 (2026-11-29): the build-your-own guide explains how to tune AI reading for a new craft, using the sleeve-reading test as the template. Testing showed sewing patterns need craft-specific reading rules, and knitting and 3D printing patterns will too, so each person adapting the app should test and tune it for their own craft.
 - Pattern reading takes up to six photos of the sleeve and/or instructions, and reads finished garment measurements as their own chart. Body and finished measurements can be ranges. Measurement names the app doesn't know are kept as printed (CAP-4, Section 6, 2026-11-29).
 - Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-29).
+- Moved bulk capture to Later (2026-11-29, product owner, decision 0016): CAP-8, CAP-9, CAP-10, and VOICE-10. Each pattern's charts are spot-checked as it's added, so capturing many sleeves first and checking them all afterwards would undo the time saved. Adding items one at a time is enough for the alpha.
 - Changed CAP-7 (2026-11-29): when pattern photos can't be read, the app asks the user to retake them, with tips. Charts aren't typed in by hand (product owner).
 - Changed CAP-6 (2026-11-29): pattern charts are spot-checked, not reviewed entry by entry. The user confirms one entry per chart plus any entries the app flags. Added two Section 8 examples.
 - Changed what a saved item needs (Section 6, 2026-11-29): a name, photo, attribute value, notes, or spoken description text, not only a name or photo, so an item described by voice can be saved without a photo. Items with no name show a title built from their attributes.
@@ -107,7 +108,7 @@ Version 1 supports sewing, released in three phases:
 
 - Stash records for fabric, patterns, interfacing, and notions
 - Configurable collection types, item types, and attributes
-- Photo capture, voice entry, bulk capture, and pattern import
+- Photo capture, voice entry, and pattern import
 - AI reading of pattern sleeve photos and spoken descriptions
 - Search, photo browsing, inventory status, and cleanup lists
 - Wishlists
@@ -128,6 +129,7 @@ Version 1 supports sewing, released in three phases:
 ### Planned for later
 
 - AI matching and project suggestions
+- Bulk capture: many items photographed in a row, read in the background, and reviewed later (CAP-8 to CAP-10, VOICE-10)
 - Voice entry beyond stash items, such as body measurements
 - Native iPhone and Android apps
 - Other crafts: knitting, crochet, quilting, 3D printing, woodworking, and ceramics
@@ -347,9 +349,9 @@ Pattern attributes are core. The charts and recommendations are stored with or w
 | CAP-5 | From a pattern web address, the app shall propose available attribute values and save the pattern link. | P2 |
 | CAP-6 | The app shall ask the user to review proposed values before saving them. For a pattern's yardage chart, body measurement chart, and finished garment measurements, the review is a spot check: the user confirms or corrects one entry per chart, chosen by the app, plus any entries the app's consistency checks flag. The chart is then saved marked as spot-checked, and the user can view and edit the whole chart later. | P1 |
 | CAP-7 | When the app can't read a photo or website, it shall keep the available content and let the user continue manually. For pattern photos, the app asks the user to retake them, with tips on background and lighting. Charts aren't typed in by hand. | P1 |
-| CAP-8 | The app shall offer a bulk capture mode. The user selects an item type and takes photos one after another, and the app saves each item as a rough record with no other required steps. | P1 |
-| CAP-9 | In bulk capture for patterns, the app shall let the user take the front and back of each sleeve as one item. | P1 |
-| CAP-10 | The app shall read bulk-captured sleeve photos in the background and hold the proposed values in a review list. The user can review them later, and the photos stay saved until then. | P1 |
+| CAP-8 | The app shall offer a bulk capture mode. The user selects an item type and takes photos one after another, and the app saves each item as a rough record with no other required steps. | Later |
+| CAP-9 | In bulk capture for patterns, the app shall let the user take the front and back of each sleeve as one item. | Later |
+| CAP-10 | The app shall read bulk-captured sleeve photos in the background and hold the proposed values in a review list. The user can review them later, and the photos stay saved until then. | Later |
 
 ### Voice entry
 
@@ -364,7 +366,7 @@ Pattern attributes are core. The charts and recommendations are stored with or w
 | VOICE-7 | When a spoken description and a photo read propose different values for the same attribute, the app shall show both and ask the user to choose. | P1 |
 | VOICE-8 | If the app can't process a recording, it shall save the photo as a rough record and keep the audio only until the user retries or discards it. The user can try again, record a new description, or type the details. | P1 |
 | VOICE-9 | The app shall let users add details to an existing item by voice. Proposed changes are shown for review, and saved values change only after the user accepts. | P2 |
-| VOICE-10 | In bulk capture, the app shall let the user record a spoken description after each photo. Proposed values wait in the review list, following CAP-10. | P2 |
+| VOICE-10 | In bulk capture, the app shall let the user record a spoken description after each photo. Proposed values wait in the review list, following CAP-10. | Later |
 
 ### CSV import and export
 
@@ -647,7 +649,7 @@ Common fabric widths, for reference:
 | A recording can't be processed, such as in a noisy store. | The photo is saved as a rough record. The user can try again, record a new description, or type the details. |
 | User searches for "summer dress" after saying it in a spoken description. | The item appears in results. |
 | User searches for items acquired more than 5 years ago. | Results include items with a matching date. Items with no date appear only when the user chooses to include them. |
-| User photographs 20 pattern sleeves in bulk capture. | The app saves 20 rough records. Proposed values wait in a review list and are saved only after review. |
+| User photographs 20 pattern sleeves in bulk capture (Later, CAP-8 to CAP-10). | The app saves 20 rough records. Proposed values wait in a review list and are saved only after review. |
 | A sleeve's yardage chart is read with 12 sizes and 3 views. | The user confirms one entry chosen by the app, such as size 14, view A, 45 in fabric. The chart is saved marked as spot-checked. |
 | A read yardage chart has an amount that drops as sizes go up. | The app flags that entry for the user to check, along with its one chosen entry. |
 | A size guide gives bust 84-88 cm for size S. | The entry keeps the range 84 to 88 cm and the text printed. |
@@ -692,7 +694,7 @@ Common fabric widths, for reference:
 | Check an item while shopping | Core | MOB-1, MOB-5, MOB-6, SRCH-4 |
 | Save an item to buy later | Core | WISH-1 to WISH-3 |
 | Clean out older items | Core | SRCH-2, SRCH-5, INV-1 to INV-3 |
-| Add items quickly | Core | CAP-1 to CAP-10, VOICE-1 to VOICE-10, MOB-7 |
+| Add items quickly | Core | CAP-1 to CAP-7, VOICE-1 to VOICE-9, MOB-7. Bulk capture (CAP-8 to CAP-10, VOICE-10) is Later. |
 | Import a list | Core | CSV-1 to CSV-4 |
 | Test adding items with sewists | Core | BETA-1 to BETA-5 |
 | Run and adapt your own copy | Open source | OSS-1 to OSS-7, ARCH-2, ARCH-3, ARCH-6 |

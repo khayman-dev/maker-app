@@ -20,8 +20,8 @@ import { createClient } from "@/lib/supabase/client";
 import { PatternRead } from "./PatternRead";
 import { VoiceDescription } from "./VoiceDescription";
 
-// Per-device convenience only: the last item type picked, so bulk adding
-// the same type is one tap fewer.
+// Per-device convenience only: the last item type picked, so adding several
+// of the same type is one tap fewer each time.
 const LAST_TYPE_KEY = "stash-capture-last-item-type";
 
 type Step = "edit" | "saving" | "saved";

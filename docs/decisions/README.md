@@ -19,6 +19,7 @@ One short record per major choice. Number them in order. Never edit an accepted 
 | [0013](0013-item-titles-from-details.md) | Unnamed items show a title built from details chosen in data | Accepted |
 | [0014](0014-spot-check-pattern-charts.md) | Pattern charts are spot-checked, with automatic consistency checks | Accepted, extended by 0015 |
 | [0015](0015-finished-measurements-and-chart-ranges.md) | Finished garment measurements chart, chart ranges, and printed measurement names | Accepted |
+| [0016](0016-bulk-capture-later.md) | Bulk capture moves to Later | Accepted |
 
 ## Template
 
