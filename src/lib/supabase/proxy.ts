@@ -2,8 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabasePublishableKey, supabaseUrl } from "./env";
 
-/** Screens and routes a signed-out visitor may open. */
-const PUBLIC_PATHS = ["/sign-in", "/auth/"];
+/**
+ * Screens and routes a signed-out visitor may open. /api/version only
+ * says which build is live, so the sign-in screen can update too.
+ */
+const PUBLIC_PATHS = ["/sign-in", "/auth/", "/api/version"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(path));

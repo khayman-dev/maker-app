@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
+/**
+ * Names this build. The app compares the copy running on the phone with
+ * the one on the server, and reloads when they differ (UpdateCheck).
+ * Vercel sets VERCEL_DEPLOYMENT_ID; a local build uses the time instead.
+ */
+const buildId = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? `local-${Date.now()}`;
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  env: { STASH_BUILD_ID: buildId },
   cacheComponents: true,
   partialPrefetching: true,
   // The service worker must never be cached, so phones always get the latest copy.

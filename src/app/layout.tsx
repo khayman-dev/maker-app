@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
+import { UpdateCheck } from "@/components/UpdateCheck";
 import { brand } from "@/config/brand";
 import { theme, themeCss } from "@/config/theme";
 import "./globals.css";
@@ -45,6 +47,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
       </head>
       <body className="min-h-full flex flex-col">
+        {/* Reads the screen's address, so it waits for the page like any other part. */}
+        <Suspense>
+          <UpdateCheck />
+        </Suspense>
         {children}
         <ServiceWorkerRegistration />
       </body>
