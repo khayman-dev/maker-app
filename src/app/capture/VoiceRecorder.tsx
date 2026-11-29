@@ -59,7 +59,7 @@ export function VoiceRecorder({
           <p className="flex-1 text-body" role="status">
             Recorded <span className="tabular-nums text-muted">{formatDuration(state.seconds)}</span>
           </p>
-          <Button variant="secondary" onClick={start} disabled={disabled} aria-describedby="replace-hint">
+          <Button variant="secondary" onClick={start} disabled={disabled}>
             Replace
           </Button>
           <Button variant="quietDanger" onClick={discard} disabled={disabled}>
@@ -77,11 +77,7 @@ export function VoiceRecorder({
           <MicIcon /> {state.status === "starting" ? "Starting…" : "Describe it out loud"}
         </Button>
       )}
-      {state.status === "recorded" && (
-        <p id="replace-hint" className="text-small text-subtle">
-          {state.note && `${state.note} `}Replace deletes this recording and starts a new one.
-        </p>
-      )}
+      {state.status === "recorded" && state.note && <p className="text-small text-subtle">{state.note}</p>}
       {(state.status === "idle" || state.status === "error") && (
         <p className="text-small text-subtle">
           Say what it is, such as &ldquo;two and a half yards of navy cotton lawn&rdquo;. Tap Stop when you&apos;re done.
