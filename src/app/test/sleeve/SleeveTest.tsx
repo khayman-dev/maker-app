@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { ErrorText } from "@/components/Field";
 import { PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
 import type { SleeveProposal } from "@/core/ai";
+import { viewCaption } from "@/core/attributes/patternViews";
 import type { AttributeDefinition, Lists } from "@/core/attributes/types";
 import { preparePhoto } from "@/core/capture/preparePhoto";
 
@@ -113,7 +114,7 @@ function SleeveResult({ result }: { result: Result }) {
           const first = rows[0];
           const caption = [
             first.material,
-            first.view ? `view ${first.view}` : null,
+            viewCaption(first.view, charts.views),
             first.fabric_width ? `${first.fabric_width.text} wide` : "no width",
             first.nap,
           ]
@@ -141,12 +142,12 @@ function SleeveResult({ result }: { result: Result }) {
 
       {charts.fabric_recommendations.length > 0 && (
         <Block title="Fabric recommendations">
-          <ul>{charts.fabric_recommendations.map((f, i) => <li key={i}>{f.view ? `${f.view}: ` : ""}{f.note}</li>)}</ul>
+          <ul>{charts.fabric_recommendations.map((f, i) => <li key={i}>{f.view ? `${viewCaption(f.view, charts.views)}: ` : ""}{f.note}</li>)}</ul>
         </Block>
       )}
       {charts.notions_required.length > 0 && (
         <Block title="Notions">
-          <ul>{charts.notions_required.map((n, i) => <li key={i}>{n.view ? `${n.view}: ` : ""}{n.note}</li>)}</ul>
+          <ul>{charts.notions_required.map((n, i) => <li key={i}>{n.view ? `${viewCaption(n.view, charts.views)}: ` : ""}{n.note}</li>)}</ul>
         </Block>
       )}
       {proposal.toCheck.length > 0 && (
