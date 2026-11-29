@@ -27,7 +27,7 @@ Update this checklist as items finish. Split an item into smaller pull requests 
 
 Notes:
 
-- M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). First, move stash-live to the Supabase Pro plan for backups (architecture Section 10, DATA-1). Not done yet.
+- M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). First, put stash-live in its own Supabase organization on the Pro plan for backups, with stash-dev in a free organization (architecture Section 10, DATA-1). Not done yet.
 - Before the beta, after the product name is chosen: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
 - M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.
 
