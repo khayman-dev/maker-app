@@ -78,6 +78,17 @@ export async function signedUrls(supabase: SupabaseClient, paths: string[]): Pro
   return urls;
 }
 
+export type ItemPhoto = {
+  id: string;
+  position: number;
+  storagePath: string;
+  thumbnailPath: string;
+  url: string | null;
+  thumbnailUrl: string | null;
+  width: number | null;
+  height: number | null;
+};
+
 export type ItemDetail = {
   id: string;
   name: string | null;
@@ -89,7 +100,7 @@ export type ItemDetail = {
   remainingText: string | null;
   notes: string | null;
   createdAt: string;
-  photos: { id: string; url: string | null; width: number | null; height: number | null }[];
+  photos: ItemPhoto[];
 };
 
 /** One item with all its photos, in order. Null if it doesn't exist or isn't the user's. */
@@ -97,7 +108,7 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
   const { data, error } = await supabase
     .from("items")
     .select(
-      "id, name, item_type_id, status, storage_location, date_acquired, date_acquired_precision, remaining_text, notes, created_at, photos(id, storage_path, position, width, height)",
+      "id, name, item_type_id, status, storage_location, date_acquired, date_acquired_precision, remaining_text, notes, created_at, photos(id, storage_path, thumbnail_path, position, width, height)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -109,7 +120,7 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
   if (!data) return null;
 
   const photos = [...(data.photos ?? [])].sort((a, b) => a.position - b.position);
-  const urls = await signedUrls(supabase, photos.map((p) => p.storage_path));
+  const urls = await signedUrls(supabase, photos.flatMap((p) => [p.storage_path, p.thumbnail_path]));
   return {
     id: data.id,
     name: data.name,
@@ -121,6 +132,15 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
     remainingText: data.remaining_text,
     notes: data.notes,
     createdAt: data.created_at,
-    photos: photos.map((p) => ({ id: p.id, url: urls.get(p.storage_path) ?? null, width: p.width, height: p.height })),
+    photos: photos.map((p) => ({
+      id: p.id,
+      position: p.position,
+      storagePath: p.storage_path,
+      thumbnailPath: p.thumbnail_path,
+      url: urls.get(p.storage_path) ?? null,
+      thumbnailUrl: urls.get(p.thumbnail_path) ?? null,
+      width: p.width,
+      height: p.height,
+    })),
   };
 }
