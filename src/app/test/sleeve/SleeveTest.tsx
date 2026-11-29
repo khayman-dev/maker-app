@@ -4,12 +4,13 @@ import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { ErrorText } from "@/components/Field";
 import { PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
+import { SizeChart } from "@/components/SizeChart";
 import type { SleeveProposal } from "@/core/ai";
 import { maxSleevePhotos } from "@/core/ai/readPatternSleeve";
+import { gridRows, sizeOrder } from "@/core/attributes/chartGrid";
 import { viewCaption } from "@/core/attributes/patternViews";
 import type { AttributeDefinition, Lists } from "@/core/attributes/types";
 import { preparePhoto } from "@/core/capture/preparePhoto";
-import { units, type UnitCode } from "@/core/units/units";
 
 type Result = { proposal: SleeveProposal; definitions: AttributeDefinition[]; lists: Lists; seconds: number };
 type Photo = { key: string; photo: Blob; preview: string };
@@ -54,7 +55,7 @@ export function SleeveTest() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={onChosen} />
       <section className="flex flex-col gap-3">
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -90,18 +91,12 @@ function SleeveResult({ result }: { result: Result }) {
   const { proposal, lists } = result;
   const { charts } = proposal;
   const measurementName = (value: string) => (lists.measurement_type ?? []).find((v) => v.value === value)?.label ?? value;
-  const sizes = [
-    ...new Set([
-      ...charts.yardage_chart.map((e) => e.size),
-      ...charts.body_measurement_chart.map((e) => e.size),
-      ...charts.finished_measurements.map((e) => e.size),
-    ]),
-  ];
-  const measures = [...new Set(charts.body_measurement_chart.map((e) => e.measurement_type))];
+  // Every chart shares one set of size columns, in the sleeve's order.
+  const sizes = sizeOrder(charts.body_measurement_chart, charts.yardage_chart, charts.finished_measurements);
   const view = (v: string | null) => viewCaption(v, charts.views, { maxNameLength: 24 });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <p className="text-small text-subtle">Read in {result.seconds} seconds.</p>
 
       {proposal.toCheck.length > 0 && (
@@ -142,17 +137,18 @@ function SleeveResult({ result }: { result: Result }) {
 
       {charts.yardage_chart.length > 0 && (
         <Block title="Yardage chart">
-          {groupsOf(charts.yardage_chart, (e) => [e.material, e.view ?? "", e.fabric_width?.text ?? "", e.nap ?? ""].join("|")).map((rows) => {
-            const first = rows[0];
-            const caption = [first.material, view(first.view), first.fabric_width ? `${shown(first.fabric_width)} wide` : "no width", first.nap]
-              .filter(Boolean)
-              .join(", ");
+          {groupsOf(charts.yardage_chart, (e) => `${e.material}|${e.view ?? ""}`).map((rows) => {
+            // A nap note every row shares goes in the title, so rows just name the width.
+            const naps = new Set(rows.map((e) => e.nap ?? ""));
+            const sharedNap = naps.size === 1 ? [...naps][0] : null;
+            const width = (e: (typeof rows)[number]) =>
+              e.fabric_width ? `${e.fabric_width.amount}${e.fabric_width.unit === "in" ? '"' : ` ${e.fabric_width.unit ?? ""}`}` : "No width";
             return (
-              <Table
-                key={caption}
-                caption={caption}
-                head={["Size", "Amount"]}
-                rows={sizes.flatMap((s) => rows.filter((r) => r.size === s).map((r) => [s, shown(r)]))}
+              <SizeChart
+                key={`${rows[0].material}|${rows[0].view ?? ""}`}
+                title={[rows[0].material, view(rows[0].view), sharedNap].filter(Boolean).join(", ")}
+                sizes={sizes}
+                rows={gridRows(rows, sizes, (e) => (sharedNap !== null ? width(e) : [width(e), e.nap].filter(Boolean).join(", ")))}
               />
             );
           })}
@@ -160,43 +156,17 @@ function SleeveResult({ result }: { result: Result }) {
       )}
 
       {charts.body_measurement_chart.length > 0 && (
-        <Block title="Body measurement chart">
-          <Table
-            head={["Size", ...measures.map(measurementName)]}
-            rows={sizes
-              .filter((s) => charts.body_measurement_chart.some((e) => e.size === s))
-              .map((s) => [
-                s,
-                ...measures.map((m) => {
-                  const e = charts.body_measurement_chart.find((x) => x.size === s && x.measurement_type === m);
-                  return e ? shown(e) : "";
-                }),
-              ])}
-          />
+        <Block title="Body measurements">
+          <SizeChart sizes={sizes} rows={gridRows(charts.body_measurement_chart, sizes, (e) => measurementName(e.measurement_type))} />
         </Block>
       )}
 
       {charts.finished_measurements.length > 0 && (
         <Block title="Finished garment measurements">
-          {groupsOf(charts.finished_measurements, (e) => e.view ?? "").map((rows) => {
-            const names = [...new Set(rows.map((e) => e.measurement))];
-            return (
-              <Table
-                key={rows[0].view ?? ""}
-                caption={view(rows[0].view) ?? "All views"}
-                head={["Size", ...names]}
-                rows={sizes
-                  .filter((s) => rows.some((e) => e.size === s))
-                  .map((s) => [
-                    s,
-                    ...names.map((n) => {
-                      const e = rows.find((x) => x.size === s && x.measurement === n);
-                      return e ? shown(e) : "";
-                    }),
-                  ])}
-              />
-            );
-          })}
+          <SizeChart
+            sizes={sizes}
+            rows={gridRows(charts.finished_measurements, sizes, (e) => (e.view ? `${e.view} ${e.measurement}` : e.measurement))}
+          />
         </Block>
       )}
     </div>
@@ -210,57 +180,11 @@ function groupsOf<T>(rows: T[], key: (row: T) => string): T[][] {
   return [...groups.values()];
 }
 
-/**
- * An amount for display, with the app's own unit name, such as "2 5/8 yd"
- * for "2 5/8 Yd". The text as printed is still what's stored (UNIT-1).
- */
-function shown(m: { text?: string; original_text?: string; unit: string | null }): string {
-  const text = (m.original_text ?? m.text ?? "").trim();
-  if (!m.unit || !(m.unit in units)) return text;
-  const label = units[m.unit as UnitCode].label;
-  const match = /^(.*?\d[^A-Za-z"”″]*?)\s*[A-Za-z"”″][^\d]*$/.exec(text);
-  return match ? `${match[1].trim()} ${label}` : text;
-}
-
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex min-w-0 flex-col gap-2">
       <h2 className="text-section">{title}</h2>
       {children}
     </section>
-  );
-}
-
-function Table({ caption, head, rows }: { caption?: string; head: string[]; rows: string[][] }) {
-  return (
-    <div>
-      {/* Above the table, so a long caption wraps instead of widening the table. */}
-      {caption && <p className="mb-1 text-small text-muted">{caption}</p>}
-      <div className="overflow-x-auto">
-        <table className="text-small">
-          <thead>
-            <tr>
-              {head.map((h) => (
-                <th key={h} className="border-b border-line-soft px-2 py-1 text-left align-bottom font-medium">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={i}>
-                {r.map((c, j) => (
-                  // Values stay on one line, such as "30 1/2 in".
-                  <td key={j} className="whitespace-nowrap border-b border-line-soft px-2 py-1 tabular-nums">
-                    {c}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
   );
 }
