@@ -1,7 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { Button, ButtonLink } from "@/components/Button";
+import { Chip } from "@/components/Chip";
+import { ErrorText } from "@/components/Field";
+import { AddPhotoTile, PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
 import { createClient } from "@/lib/supabase/client";
@@ -112,10 +115,6 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     input.current?.click();
   }
 
-  const primary =
-    "flex w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-4 text-lg font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900";
-  const secondary =
-    "flex w-full items-center justify-center rounded-xl border border-zinc-300 px-4 py-4 text-lg font-medium dark:border-zinc-700";
   const savedType = itemTypes.find((t) => t.id === typeId)?.label.toLowerCase();
   const busy = step === "saving" || preparing > 0;
 
@@ -135,99 +134,68 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             Saved as a rough {savedType}
             {photos.length > 1 && ` with ${photos.length} photos`}.
           </p>
-          <p className="text-sm text-zinc-500">
+          <p className="text-small text-subtle">
             You can add details later.{savedCount > 1 && ` ${savedCount} items added this session.`}
           </p>
-          <button type="button" className={primary} onClick={addAnother}>
+          <Button size="large" fullWidth onClick={addAnother}>
             Add another
-          </button>
-          <Link href="/" className={secondary}>
+          </Button>
+          <ButtonLink href="/" variant="secondary" size="large" fullWidth>
             Done
-          </Link>
+          </ButtonLink>
         </section>
       ) : (
         <>
           <section>
             {photos.length === 0 ? (
-              <button
-                type="button"
-                className={primary}
-                onClick={() => input.current?.click()}
-                disabled={busy}
-              >
+              <Button size="large" fullWidth onClick={() => input.current?.click()} disabled={busy}>
                 {preparing > 0 ? "Preparing photo…" : "Take or choose a photo"}
-              </button>
+              </Button>
             ) : (
               <div className="grid grid-cols-3 gap-2">
                 {photos.map((p, index) => (
-                  <div key={p.key} className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.preview}
-                      alt={`Photo ${index + 1}`}
-                      className="aspect-square w-full rounded-xl bg-zinc-100 object-cover dark:bg-zinc-800"
-                    />
-                    <button
-                      type="button"
+                  <PhotoTile key={p.key} src={p.preview} alt={`Photo ${index + 1}`}>
+                    <RemovePhotoButton
                       onClick={() => removePhoto(p.key)}
                       disabled={step === "saving"}
                       aria-label={`Remove photo ${index + 1}`}
-                      className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-lg leading-none text-white"
-                    >
-                      ×
-                    </button>
-                  </div>
+                    />
+                  </PhotoTile>
                 ))}
-                <button
-                  type="button"
+                <AddPhotoTile
                   onClick={() => input.current?.click()}
                   disabled={busy}
-                  className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-zinc-300 text-zinc-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-400"
-                >
-                  <span className="text-3xl leading-none">+</span>
-                  <span className="text-sm">{preparing > 0 ? "Preparing…" : "Add photo"}</span>
-                </button>
+                  label={preparing > 0 ? "Preparing…" : "Add photo"}
+                />
               </div>
             )}
             {photos.length === 1 && itemTypes.find((t) => t.id === typeId)?.key === "pattern" && (
-              <p className="mt-2 text-sm text-zinc-500">
-                Add the back of the sleeve too, if you have it.
-              </p>
+              <p className="mt-2 text-small text-subtle">Add the back of the sleeve too, if you have it.</p>
             )}
           </section>
 
           <section>
-            <h2 className="mb-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">Item type</h2>
+            <h2 className="mb-3 text-label text-muted">Item type</h2>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Item type">
               {itemTypes.map((t) => (
-                <button
+                <Chip
                   key={t.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={typeId === t.id}
+                  kind="radio"
+                  selected={typeId === t.id}
+                  size="large"
                   onClick={() => setTypeId(t.id)}
-                  className={`rounded-xl border px-3 py-3 text-base ${
-                    typeId === t.id
-                      ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                      : "border-zinc-300 dark:border-zinc-700"
-                  }`}
                 >
                   {t.label}
-                </button>
+                </Chip>
               ))}
             </div>
           </section>
 
-          {message && <p className="text-sm text-red-700 dark:text-red-400">{message}</p>}
+          <ErrorText>{message}</ErrorText>
 
-          <button
-            type="button"
-            className={primary}
-            onClick={onSave}
-            disabled={photos.length === 0 || !typeId || busy}
-          >
+          <Button size="large" fullWidth onClick={onSave} disabled={photos.length === 0 || !typeId || busy}>
             {step === "saving" ? "Saving…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
-          </button>
+          </Button>
         </>
       )}
     </div>

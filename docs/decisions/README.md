@@ -13,6 +13,7 @@ One short record per major choice. Number them in order. Never edit an accepted 
 | [0007](0007-configuration-tables.md) | Shared configuration tables, with per-user list values and rules | Accepted, partly replaced by 0008 |
 | [0008](0008-core-and-projects-add-on.md) | Core inventory app plus a Projects and Matching add-on | Accepted, partly replaced by 0009 |
 | [0009](0009-personal-and-open-source-project.md) | Personal tool and open-source project, with no paid plans | Accepted |
+| [0010](0010-design-values-in-theme-file.md) | Design values in one theme file, used through named Tailwind classes | Accepted |
 
 ## Template
 

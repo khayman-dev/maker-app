@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
+import { ErrorText, Field, TextInput } from "@/components/Field";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -52,70 +54,61 @@ export function SignInForm() {
     router.refresh();
   }
 
-  const input =
-    "w-full rounded-lg border border-zinc-300 bg-white px-3 py-3 text-base dark:border-zinc-700 dark:bg-zinc-900";
-  const button =
-    "w-full rounded-lg bg-zinc-900 px-3 py-3 font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900";
-
   if (step === "email") {
     return (
       <form onSubmit={sendCode} className="flex flex-col gap-3">
-        <label htmlFor="email" className="text-sm font-medium">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={input}
-        />
-        <button type="submit" disabled={busy} className={button}>
+        <Field label="Email" htmlFor="email">
+          <TextInput
+            id="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </Field>
+        <Button type="submit" disabled={busy} fullWidth>
           {busy ? "Sending…" : "Email me a sign-in code"}
-        </button>
-        {message && <p className="text-sm text-red-700 dark:text-red-400">{message}</p>}
+        </Button>
+        <ErrorText>{message}</ErrorText>
       </form>
     );
   }
 
   return (
     <form onSubmit={checkCode} className="flex flex-col gap-3">
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-small text-muted">
         We sent a code to <span className="font-medium">{email}</span>. Enter it here.
       </p>
-      <label htmlFor="code" className="text-sm font-medium">
-        Sign-in code
-      </label>
-      <input
-        id="code"
-        type="text"
-        autoComplete="one-time-code"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        maxLength={10}
-        required
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        className={`${input} tracking-widest`}
-      />
-      <button type="submit" disabled={busy} className={button}>
+      <Field label="Sign-in code" htmlFor="code">
+        <TextInput
+          id="code"
+          type="text"
+          autoComplete="one-time-code"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={10}
+          required
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          className="tracking-widest"
+        />
+      </Field>
+      <Button type="submit" disabled={busy} fullWidth>
         {busy ? "Checking…" : "Sign in"}
-      </button>
-      {message && <p className="text-sm text-red-700 dark:text-red-400">{message}</p>}
-      <button
-        type="button"
+      </Button>
+      <ErrorText>{message}</ErrorText>
+      <Button
+        variant="quiet"
         onClick={() => {
           setStep("email");
           setCode("");
           setMessage(null);
         }}
-        className="text-sm text-zinc-600 underline dark:text-zinc-400"
       >
         Use a different email or send a new code
-      </button>
+      </Button>
     </form>
   );
 }

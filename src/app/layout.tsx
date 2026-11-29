@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { brand } from "@/config/brand";
-import { theme } from "@/config/theme";
+import { theme, themeCss } from "@/config/theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,7 +28,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: theme.themeColor,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: theme.themeColor },
+    { media: "(prefers-color-scheme: dark)", color: theme.themeColorDark },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,6 +40,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* Colors, text sizes, and spacing from theme.ts, as CSS variables. */}
+        <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <ServiceWorkerRegistration />
