@@ -34,6 +34,10 @@ Always run on `stash-dev` first. Run on `stash-live` only after the change is me
 | `20261130010000_ai_jobs.sql` | 2026-11-29 | 2026-11-29 |
 | `20261130020000_finished_measurements.sql` (data only) | 2026-11-29 | 2026-11-29 |
 
+## Accounts
+
+The app doesn't create accounts (decision 0017). In each project, open Authentication, then Sign In / Providers, and turn off **Allow new users to sign up**. Add each person under Authentication, then Users, then **Add user**, with their email. They then sign in with an emailed code as usual.
+
 ## Email
 
 See `templates/README.md` for the sign-in email, custom SMTP, and sign-in addresses.

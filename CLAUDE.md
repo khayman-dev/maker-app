@@ -16,11 +16,11 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 **M8a Open-source release of the core.** Goal: make the repo public with the core inventory app, so others can run and adapt it, and the project can be shown (decision 0017). Covers OSS-1 to OSS-7 (`docs/architecture.md` Sections 11 and 13). The add-on's started code is included as work in progress. Target: 2026-11-30.
 
-- [ ] Re-arrange the plan: alpha, then the core goes public, then the add-on, then the beta, then the add-on goes public (decision 0017). In review.
-- [ ] `LICENSE`: MIT (OSS-1).
-- [ ] README: what the app does, screenshots with sample data only, features, stack, architecture highlights, how to run your own copy with the outside accounts needed, and that it's a personal project shared as is, forks welcome (OSS-2 to OSS-4, OSS-6). The live app is private, so no link to try it. The product owner takes the screenshots.
-- [ ] Build-your-own guide: adapting the app to another craft with Claude Code, and tuning AI reading using the sleeve test as the template (OSS-5, OSS-7).
-- [ ] Live app: refuse new sign-ups in code, so only existing accounts can sign in. The product owner sets `STASH_AI_MONTHLY_LIMIT` in Vercel for the live app.
+- [x] Re-arrange the plan: alpha, then the core goes public, then the add-on, then the beta, then the add-on goes public (decision 0017). Done 2026-11-29 (#58), with the name OnHand.
+- [ ] `LICENSE`: MIT (OSS-1). In review.
+- [ ] README: what the app does, screenshots with sample data only, features, stack, architecture highlights, how to run your own copy with the outside accounts needed, and that it's a personal project shared as is, forks welcome (OSS-2 to OSS-4, OSS-6). The live app is private, so no link to try it. In review; the product owner adds the screenshots to `docs/screenshots/`.
+- [ ] Build-your-own guide: adapting the app to another craft with Claude Code, and tuning AI reading using the sleeve test as the template (OSS-5, OSS-7). `docs/build-your-own.md`. In review.
+- [ ] Live app: no new sign-ups. The real lock is Supabase's "Allow new users to sign up" setting, off for stash-live and stash-dev (product owner). The sign-in screen also asks Supabase not to create accounts and explains why (in review). The product owner sets `STASH_AI_MONTHLY_LIMIT` in Vercel for the live app.
 - [ ] Last check of the repo for secrets and personal data. History checked 2026-11-29: no secrets or personal photos; it stays as is.
 - [ ] Product owner: make the repo public, protect `main` (Section 13), and check that Vercel doesn't build previews from forks.
 
