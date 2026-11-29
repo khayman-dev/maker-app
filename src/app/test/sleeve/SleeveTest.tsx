@@ -114,7 +114,7 @@ function SleeveResult({ result }: { result: Result }) {
           const first = rows[0];
           const caption = [
             first.material,
-            viewCaption(first.view, charts.views),
+            viewCaption(first.view, charts.views, { maxNameLength: 24 }),
             first.fabric_width ? `${first.fabric_width.text} wide` : "no width",
             first.nap,
           ]
@@ -173,9 +173,11 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 
 function Table({ caption, head, rows }: { caption?: string; head: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-x-auto">
+    <div>
+      {/* Above the table, so a long caption wraps instead of widening the table. */}
+      {caption && <p className="mb-1 text-small text-muted">{caption}</p>}
+      <div className="overflow-x-auto">
       <table className="text-small">
-        {caption && <caption className="mb-1 whitespace-nowrap text-left text-muted">{caption}</caption>}
         <thead>
           <tr>{head.map((h) => <th key={h} className="border-b border-line-soft px-2 py-1 text-left font-medium">{h}</th>)}</tr>
         </thead>
@@ -185,6 +187,7 @@ function Table({ caption, head, rows }: { caption?: string; head: string[]; rows
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

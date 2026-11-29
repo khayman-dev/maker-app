@@ -5,8 +5,9 @@
  * - "unavailable": the service couldn't be reached or is busy. Trying again may work.
  * - "unreadable": the service answered but couldn't use the input. Ask for a new recording or typed details.
  * - "not_configured": an API key is missing on the server.
+ * - "limit": the monthly AI limit is reached (BETA-5).
  */
-export type AiErrorKind = "unavailable" | "unreadable" | "not_configured";
+export type AiErrorKind = "unavailable" | "unreadable" | "not_configured" | "limit";
 
 export class AiServiceError extends Error {
   constructor(

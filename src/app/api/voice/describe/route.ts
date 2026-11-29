@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { AiServiceError, extractAttributes, transcribe } from "@/core/ai";
+import { AiServiceError, extractAttributes, transcribe, withAiJob } from "@/core/ai";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { editableDefinitions } from "@/core/attributes/values";
 import { getItemTypes } from "@/core/capture/itemTypes";
@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       {
         transcribe,
         extractAttributes,
+        recordUse: (kind, call) => withAiJob(supabase, kind, call),
         loadItemType: async (itemTypeId) => {
           const type = (await getItemTypes(supabase)).find((t) => t.id === itemTypeId);
           if (!type) return null;
@@ -58,6 +59,8 @@ export async function POST(request: Request) {
           return problem(422, "unreadable", "The recording couldn't be understood. Try again, or record it again.");
         case "not_configured":
           return problem(503, "not_configured", "Voice entry isn't set up on this server yet.");
+        case "limit":
+          return problem(429, "limit", error.message);
         default:
           return problem(503, "unavailable", "The service is busy or unreachable. Try again in a moment.");
       }

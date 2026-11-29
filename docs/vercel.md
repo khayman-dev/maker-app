@@ -17,6 +17,7 @@ Set up 2026-11-28 to finish M0.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | stash-live's publishable key | stash-dev's publishable key |
 | `ANTHROPIC_API_KEY` | Live key `stash-live`, Secret type (set 2026-11-29, expires after 1 year) | Development key `stash-dev`, Secret type (set 2026-11-29, expires after 1 year) |
 | `OPENAI_API_KEY` | Live key `stash-live`, Secret type (set 2026-11-29, expires after 1 year) | Development key `stash-dev`, Secret type (set 2026-11-29, expires after 1 year) |
+| `STASH_AI_MONTHLY_LIMIT` | Not set (no limit) for the alpha. Set before the beta (BETA-5) | Not set |
 
 - Previews use stash-dev, so trying out a change never touches the real stash.
 - The AI keys expire a year after they were made. Set a reminder a week before, make new keys, update them here and in Vercel, and redeploy. Until then, voice entry says it isn't set up, and everything else keeps working.
