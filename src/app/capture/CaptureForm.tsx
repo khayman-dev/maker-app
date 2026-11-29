@@ -13,6 +13,7 @@ import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
 import { discardPendingAudio, keepPendingAudio } from "@/core/voice/pendingAudio";
 import { chartAttributes, combineDetails } from "@/core/capture/patternRead";
+import { chartChecks, startSpotCheck, type SpotCheck } from "@/core/capture/spotCheck";
 import type { PatternRead as PatternReadResult } from "@/core/capture/readPattern";
 import { readReview, type Review } from "@/core/voice/review";
 import { createClient } from "@/lib/supabase/client";
@@ -63,6 +64,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const [kept, setKept] = useState<"none" | "kept" | "not_kept" | "discarded">("none");
   // A pattern read from the photos, and the review of its short details (CAP-4, CAP-6).
   const [patternRead, setPatternRead] = useState<PatternReadResult | null>(null);
+  // The spot check of the read's charts (CAP-6, decision 0014).
+  const [spotCheck, setSpotCheck] = useState<SpotCheck | null>(null);
   const [photoReview, setPhotoReview] = useState<Review | null>(null);
   const [readingPattern, setReadingPattern] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -108,6 +111,15 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
 
   const onReview = useCallback((next: Review | null) => setReview(next), []);
   const onPhotoReview = useCallback((next: Review | null) => setPhotoReview(next), []);
+  // A new read starts a new spot check.
+  const onPatternRead = useCallback((next: PatternReadResult | null) => {
+    setPatternRead(next);
+    setSpotCheck(next ? startSpotCheck(next.proposal.charts) : null);
+  }, []);
+  // A correction from the spot check changes the read's charts, keeping the check.
+  const onChartsCorrected = useCallback((charts: PatternReadResult["proposal"]["charts"]) => {
+    setPatternRead((read) => (read ? { ...read, proposal: { ...read.proposal, charts } } : read));
+  }, []);
   const isPattern = itemTypes.find((t) => t.id === typeId)?.key === "pattern";
 
   // Adds the user's own list value straight away (STASH-3), as the edit screen does.
@@ -133,7 +145,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     let details = combineDetails(photoRead?.ok ? photoRead.details : null, voiceRead?.ok ? voiceRead.details : null) ?? undefined;
     if (isPattern && patternRead) {
       // Charts are saved as read, marked not checked yet (decision 0014).
-      const charts = chartAttributes(patternRead.proposal.charts, "not_checked");
+      // Charts with every entry to check confirmed are saved spot-checked; the rest not checked yet.
+      const charts = chartAttributes(patternRead.proposal.charts, spotCheck ? chartChecks(spotCheck) : "not_checked");
       details = details
         ? { ...details, attributes: { ...charts, ...details.attributes } }
         : { attributes: charts, notes: null, spokenText: null };
@@ -178,6 +191,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     setPhotos([]);
     setReview(null);
     setPatternRead(null);
+    setSpotCheck(null);
     setPhotoReview(null);
     setFailedAudio(null);
     setKept("none");
@@ -312,7 +326,11 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               <PatternRead
                 photos={photos.map((p) => p.prepared.photo)}
                 read={patternRead}
-                onRead={setPatternRead}
+                onRead={onPatternRead}
+                onChartsCorrected={onChartsCorrected}
+                photoPreviews={photos.map((p) => p.preview)}
+                spotCheck={spotCheck}
+                onSpotCheck={setSpotCheck}
                 review={photoReview}
                 onReview={onPhotoReview}
                 voiceReview={review}
