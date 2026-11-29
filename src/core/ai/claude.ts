@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { aiModels, extractionEffort } from "./models";
+import { aiModels, extractionEffort, sleeveEffort } from "./models";
 import { AiServiceError, assertServer, requireKey } from "./errors";
 
 /**
@@ -21,25 +21,42 @@ export type JsonRequest = {
   input: string;
   /** The JSON schema the answer must follow. */
   schema: Record<string, unknown>;
+  /** Photos to read, such as a pattern sleeve's front and back, as JPEG bytes. */
+  images?: Uint8Array[];
+  /** "sleeve" thinks harder and allows a longer answer, for whole charts. */
+  kind?: "text" | "sleeve";
 };
 
 /** Asks Claude for an answer that follows the schema, and returns it parsed. */
 export async function jsonFromClaude(request: JsonRequest): Promise<unknown> {
+  const sleeve = request.kind === "sleeve";
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [
+    ...(request.images ?? []).map(
+      (bytes): Anthropic.Beta.BetaImageBlockParam => ({
+        type: "image",
+        source: { type: "base64", media_type: "image/jpeg", data: Buffer.from(bytes).toString("base64") },
+      }),
+    ),
+    { type: "text", text: request.input },
+  ];
   let response: Anthropic.Beta.BetaMessage;
   try {
-    response = await getClient().beta.messages.create({
-      model: aiModels.extraction,
-      max_tokens: 16000,
-      // If the model declines, the API retries on a fallback model in the same call.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: {
-        effort: extractionEffort,
-        format: { type: "json_schema", schema: request.schema },
-      },
-      system: request.system,
-      messages: [{ role: "user", content: request.input }],
-    });
+    // Streamed, so a long answer such as a whole chart doesn't hit a time limit.
+    response = await getClient()
+      .beta.messages.stream({
+        model: aiModels.extraction,
+        max_tokens: sleeve ? 64000 : 16000,
+        // If the model declines, the API retries on a fallback model in the same call.
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: {
+          effort: sleeve ? sleeveEffort : extractionEffort,
+          format: { type: "json_schema", schema: request.schema },
+        },
+        system: request.system,
+        messages: [{ role: "user", content }],
+      })
+      .finalMessage();
   } catch (error) {
     throw toAiError(error);
   }

@@ -10,9 +10,11 @@
 import { jsonFromClaude } from "./claude";
 import { transcribeWithOpenAI } from "./openai";
 import { extractAttributesWith, type AttributeProposal, type ExtractInput } from "./extractAttributes";
+import { readPatternSleeveWith, type SleeveInput, type SleeveProposal } from "./readPatternSleeve";
 
 export { AiServiceError, type AiErrorKind } from "./errors";
 export type { AttributeProposal, ExtractInput, ProposedValue } from "./extractAttributes";
+export type { BodyMeasurementEntry, SleeveCharts, SleeveInput, SleeveProposal, YardageEntry } from "./readPatternSleeve";
 
 /** Turns a spoken description into text (VOICE-2). */
 export function transcribe(audio: File): Promise<string> {
@@ -22,4 +24,9 @@ export function transcribe(audio: File): Promise<string> {
 /** Proposes attribute values and notes from a transcript (VOICE-2, VOICE-4, VOICE-5). */
 export function extractAttributes(input: ExtractInput): Promise<AttributeProposal> {
   return extractAttributesWith(jsonFromClaude, input);
+}
+
+/** Proposes a pattern's details, including whole charts, from photos of its sleeve (CAP-4). */
+export function readPatternSleeve(input: SleeveInput): Promise<SleeveProposal> {
+  return readPatternSleeveWith(jsonFromClaude, input);
 }

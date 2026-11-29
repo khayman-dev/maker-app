@@ -11,3 +11,6 @@ export const aiModels = {
 
 /** How hard the extraction model thinks. "medium" is the model's default; set here so it's visible. */
 export const extractionEffort = "medium" as const;
+
+/** Reading whole charts from photos is harder, so sleeve reads think more. */
+export const sleeveEffort = "high" as const;
