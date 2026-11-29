@@ -72,7 +72,7 @@ join (values
   ('pattern', 'fabric_recommendations', 'Fabric recommendations',    'structured', true,  null,           null,
      '{"shape": "fabric_recommendation", "fields": ["fiber", "construction", "fabric_type", "stretch_percent", "weight", "view", "note"], "uses_attributes_of": "fabric"}', 8),
   ('pattern', 'yardage_chart',          'Yardage chart',             'structured', true,  null,           null,
-     '{"shape": "yardage_entry", "fields": ["size", "view", "fabric_width", "amount", "unit", "original_text"]}', 9),
+     '{"shape": "yardage_entry", "fields": ["material", "size", "view", "fabric_width", "nap", "amount", "unit", "original_text"]}', 9),
   ('pattern', 'body_measurement_chart', 'Body measurement chart',    'structured', true,  null,           null,
      '{"shape": "body_measurement_entry", "fields": ["size", "measurement_type", "amount", "unit", "original_text"], "measurement_type_list": "measurement_type"}', 10),
   ('pattern', 'notions_required',       'Notions required',          'structured', true,  null,           null,

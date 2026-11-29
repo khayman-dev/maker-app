@@ -21,6 +21,10 @@ import type { JsonRequest } from "./claude";
 export type YardageEntry = {
   size: string;
   view: string | null;
+  /** What the amount is for, as printed, such as "Fabric", "Contrast", "Lining", or "Fusible interfacing". */
+  material: string;
+  /** A nap note for the row, such as "with nap", from the chart's asterisks. Null if none. */
+  nap: string | null;
   fabric_width: Measurement | null;
   amount: number;
   unit: string | null;
@@ -49,8 +53,12 @@ export type SleeveProposal = {
   values: ProposedValue[];
   notes: string;
   charts: SleeveCharts;
-  /** Chart entries that couldn't be read as an amount and unit, as printed. Shown for checking. */
-  unreadable: string[];
+  /**
+   * Chart entries to check: amounts that couldn't be read as an amount and
+   * unit, and rows the read couldn't place, such as two amounts for one size
+   * with no fabric width.
+   */
+  toCheck: string[];
 };
 
 export type SleeveInput = {
@@ -88,7 +96,7 @@ export function sleeveSchema(simple: AttributeDefinition[]): Record<string, unkn
   const base = answerSchema(simple) as { properties: Record<string, unknown>; required: string[] };
   const charts = {
     views: entry({ label: text, name: text }),
-    yardage_chart: entry({ size: text, view: text, fabric_width: text, amount: text, unit: text }),
+    yardage_chart: entry({ material: text, view: text, fabric_width: text, nap: text, size: text, amount: text, unit: text }),
     body_measurement_chart: entry({ size: text, measurement: text, amount: text, unit: text }),
     fabric_recommendations: entry({ view: text, note: text }),
     notions_required: entry({ view: text, note: text }),
@@ -117,7 +125,13 @@ export function sleevePrompt(simple: AttributeDefinition[], lists: Lists): strin
     "",
     "Charts. Read every row and every column, for every size:",
     "- views: each view or version, with its label (such as \"A\") and a short name or description.",
-    "- yardage_chart: one entry per size, view, and fabric width. Write amount exactly as printed, such as \"2 3/8\" or \"1.6\", and unit as printed, such as \"yd\" or \"m\". Write fabric_width as printed, such as \"45\\\"\" or \"115 cm\". Use an empty string for view if the chart has no views.",
+    "- yardage_chart: one entry per material, view, fabric width, and size.",
+    "  - How these charts are laid out: the sizes run across the top. Under each view there is one row of amounts per fabric width, and the width is printed once at the start of its row, such as 45\" or 60\". Every amount in that row belongs to that width. A view usually has two or more rows, one per width, so most sizes have two or more amounts. Give each its own entry with its row's width. Never leave fabric_width empty when the row starts with a width.",
+    "  - If a later view's rows have no width printed, they use the widths of the rows above, in the same order.",
+    "  - material: what the rows are for, as printed in the chart's headings, such as \"Fabric\", \"Contrast\", \"Lining\", or \"Fusible interfacing\". Use \"Fabric\" for the main fabric.",
+    "  - view: only the view's label, such as \"A\" or \"A, B\". Never put the material in view. Use an empty string if the chart has no views.",
+    "  - nap: if the width has a mark such as * or ** that the chart explains, such as \"with nap\" or \"without nap\", write that explanation. Otherwise an empty string.",
+    "  - Write amount exactly as printed, such as \"2 3/8\" or \"1.6\", and unit as printed, such as \"yd\" or \"m\". Write fabric_width as printed without its marks, such as 45\" or 115 cm. Use an empty string for an empty cell.",
     "- body_measurement_chart: one entry per size and measurement, such as bust, waist, and hip. Write amount and unit as printed. If the chart gives both inches and centimeters, use inches.",
     "- fabric_recommendations: the suggested fabrics, with the view they're for, or an empty string.",
     "- notions_required: the notions listed, such as \"7 in zipper\", with the view, or an empty string.",
@@ -133,7 +147,7 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
   const rows = (key: string) => (Array.isArray(a[key]) ? (a[key] as unknown[]) : []).filter(isRecord);
   const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const orNull = (s: string) => (s === "" ? null : s);
-  const unreadable: string[] = [];
+  const toCheck: string[] = [];
   const has = new Set(definitions.map((d) => d.key));
 
   const amountOf = (amount: string, unit: string, where: string) => {
@@ -142,7 +156,7 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
     const original = [amount, unit].filter((s) => s !== "").join(" ");
     const parsed = parseMeasurement(original);
     if (parsed.ok && parsed.value) return parsed.value;
-    if (original !== "") unreadable.push(`${where}: "${original}"`);
+    if (original !== "") toCheck.push(`${where}: "${original}" couldn't be read as an amount.`);
     return null;
   };
 
@@ -156,13 +170,16 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
   for (const r of rows("yardage_chart")) {
     const size = str(r.size);
     const view = orNull(str(r.view));
-    const where = `Yardage, size ${size}${view ? `, view ${view}` : ""}`;
+    const material = str(r.material) || "Fabric";
+    const where = `${material}, size ${size}${view ? `, view ${view}` : ""}`;
     const m = amountOf(str(r.amount), str(r.unit), where);
     if (!size || !m) continue;
-    const width = parseMeasurement(str(r.fabric_width).replace(/["”″]$/, " in"));
+    const width = parseMeasurement(str(r.fabric_width).replace(/[*]+/g, "").replace(/["”″]$/, " in"));
     yardage.push({
       size,
       view,
+      material,
+      nap: orNull(str(r.nap)),
       fabric_width: width.ok ? width.value : null,
       amount: m.amount,
       unit: m.unit,
@@ -195,7 +212,20 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
   // Only the charts this item type has.
   for (const key of chartKeys) if (!has.has(key)) charts[key] = [] as never;
 
-  return { values: short.values, notes: short.notes, charts, unreadable };
+  // Two amounts for the same size with no width to tell them apart can't be used.
+  const seen = new Map<string, number>();
+  for (const e of charts.yardage_chart) {
+    if (e.fabric_width) continue;
+    const key = `${e.material}|${e.view ?? ""}|${e.size}`;
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  for (const [key, count] of seen) {
+    if (count < 2) continue;
+    const [material, view, size] = key.split("|");
+    toCheck.push(`${material}, size ${size}${view ? `, view ${view}` : ""}: ${count} amounts but no fabric width.`);
+  }
+
+  return { values: short.values, notes: short.notes, charts, toCheck };
 }
 
 function measurementListKey(definitions: AttributeDefinition[]): string {

@@ -80,8 +80,8 @@ function SleeveResult({ result }: { result: Result }) {
   const { charts } = proposal;
   const measurementLabel = (value: string) =>
     (lists.measurement_type ?? []).find((v) => v.value === value)?.label ?? `${value} (not on the list)`;
-  const widths = [...new Set(charts.yardage_chart.map((e) => e.fabric_width?.text ?? "—"))];
-  const views = [...new Set(charts.yardage_chart.map((e) => e.view ?? "—"))];
+  // One table per material, view, and fabric width, in the order read.
+  const groups = [...new Set(charts.yardage_chart.map((e) => groupKey(e)))];
   const sizes = [...new Set([...charts.yardage_chart.map((e) => e.size), ...charts.body_measurement_chart.map((e) => e.size)])];
   const measures = [...new Set(charts.body_measurement_chart.map((e) => e.measurement_type))];
 
@@ -108,20 +108,26 @@ function SleeveResult({ result }: { result: Result }) {
       )}
 
       <Block title={`Yardage chart (${charts.yardage_chart.length} entries)`}>
-        {views.map((view) =>
-          widths.map((width) => {
-            const rows = charts.yardage_chart.filter((e) => (e.view ?? "—") === view && (e.fabric_width?.text ?? "—") === width);
-            if (rows.length === 0) return null;
-            return (
-              <Table
-                key={`${view}|${width}`}
-                caption={`View ${view}, fabric ${width}`}
-                head={["Size", "Amount"]}
-                rows={sizes.flatMap((s) => rows.filter((r) => r.size === s).map((r) => [s, r.original_text]))}
-              />
-            );
-          }),
-        )}
+        {groups.map((group) => {
+          const rows = charts.yardage_chart.filter((e) => groupKey(e) === group);
+          const first = rows[0];
+          const caption = [
+            first.material,
+            first.view ? `view ${first.view}` : null,
+            first.fabric_width ? `${first.fabric_width.text} wide` : "no width",
+            first.nap,
+          ]
+            .filter(Boolean)
+            .join(", ");
+          return (
+            <Table
+              key={group}
+              caption={caption}
+              head={["Size", "Amount"]}
+              rows={sizes.flatMap((s) => rows.filter((r) => r.size === s).map((r) => [s, r.original_text]))}
+            />
+          );
+        })}
       </Block>
 
       <Block title={`Body measurement chart (${charts.body_measurement_chart.length} entries)`}>
@@ -143,14 +149,17 @@ function SleeveResult({ result }: { result: Result }) {
           <ul>{charts.notions_required.map((n, i) => <li key={i}>{n.view ? `${n.view}: ` : ""}{n.note}</li>)}</ul>
         </Block>
       )}
-      {proposal.unreadable.length > 0 && (
-        <Block title="Couldn't be read as an amount">
-          <ul>{proposal.unreadable.map((u) => <li key={u}>{u}</li>)}</ul>
+      {proposal.toCheck.length > 0 && (
+        <Block title="Needs checking">
+          <ul>{proposal.toCheck.map((u) => <li key={u}>{u}</li>)}</ul>
         </Block>
       )}
     </div>
   );
 }
+
+const groupKey = (e: SleeveProposal["charts"]["yardage_chart"][number]) =>
+  [e.material, e.view ?? "", e.fabric_width?.text ?? "", e.nap ?? ""].join("|");
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (

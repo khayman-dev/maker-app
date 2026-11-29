@@ -38,10 +38,13 @@ const answer = {
   notes: "",
   views: [{ label: "A", name: "Midi dress" }],
   yardage_chart: [
-    { size: "8", view: "A", fabric_width: '45"', amount: "2 3/8", unit: "yd" },
-    { size: "10", view: "A", fabric_width: "115 cm", amount: "2.2", unit: "m" },
-    { size: "10", view: "A", fabric_width: '60"', amount: "—", unit: "" },
-    { size: "12", view: "A", fabric_width: '45"', amount: "2 3/4?", unit: "yd" },
+    { material: "", size: "8", view: "A", fabric_width: '45"', nap: "with nap", amount: "2 3/8", unit: "yd" },
+    { material: "Fabric", size: "10", view: "A", fabric_width: "115 cm", nap: "", amount: "2.2", unit: "m" },
+    { material: "Fabric", size: "10", view: "A", fabric_width: '60"', nap: "", amount: "—", unit: "" },
+    { material: "Fabric", size: "12", view: "A", fabric_width: '45"', nap: "", amount: "2 3/4?", unit: "yd" },
+    { material: "Fusible interfacing", size: "8", view: "E", fabric_width: '20"*', nap: "", amount: "1/4", unit: "yd" },
+    { material: "Fabric", size: "8", view: "E", fabric_width: "", nap: "", amount: "2 3/4", unit: "yd" },
+    { material: "Fabric", size: "8", view: "E", fabric_width: "", nap: "", amount: "1 1/2", unit: "yd" },
   ],
   body_measurement_chart: [
     { size: "8", measurement: "Hip", amount: "33 1/2", unit: "in" },
@@ -68,6 +71,8 @@ describe("checkSleeve (CAP-4, UNIT-1)", () => {
     expect(result.charts.yardage_chart[0]).toEqual({
       size: "8",
       view: "A",
+      material: "Fabric",
+      nap: "with nap",
       fabric_width: { amount: 45, unit: "in", text: "45 in" },
       amount: 2.375,
       unit: "yd",
@@ -76,9 +81,17 @@ describe("checkSleeve (CAP-4, UNIT-1)", () => {
     expect(result.charts.yardage_chart[1]).toMatchObject({ amount: 2.2, unit: "m", fabric_width: { amount: 115, unit: "cm" } });
   });
 
-  it("skips empty cells, and lists amounts it can't read for checking", () => {
-    expect(result.charts.yardage_chart).toHaveLength(2);
-    expect(result.unreadable).toEqual(['Yardage, size 12, view A: "2 3/4? yd"']);
+  it("keeps what each amount is for, apart from the view", () => {
+    const interfacing = result.charts.yardage_chart.find((e) => e.material === "Fusible interfacing");
+    expect(interfacing).toMatchObject({ view: "E", fabric_width: { amount: 20, unit: "in" }, amount: 0.25 });
+  });
+
+  it("skips empty cells, and lists entries to check", () => {
+    expect(result.charts.yardage_chart).toHaveLength(5);
+    expect(result.toCheck).toEqual([
+      `Fabric, size 12, view A: "2 3/4? yd" couldn't be read as an amount.`,
+      "Fabric, size 8, view E: 2 amounts but no fabric width.",
+    ]);
   });
 
   it("matches measurement names to the list, keeping others as printed", () => {
@@ -93,7 +106,7 @@ describe("checkSleeve (CAP-4, UNIT-1)", () => {
   });
 
   it("returns empty charts for a bad answer", () => {
-    expect(checkSleeve(null, definitions, lists)).toMatchObject({ values: [], charts: { yardage_chart: [], body_measurement_chart: [] }, unreadable: [] });
+    expect(checkSleeve(null, definitions, lists)).toMatchObject({ values: [], charts: { yardage_chart: [], body_measurement_chart: [] }, toCheck: [] });
   });
 });
 

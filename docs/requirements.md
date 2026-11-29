@@ -15,6 +15,7 @@
 - Updated open questions. Removed plan limits and add-on pricing. Added license, beta access, and AI costs for testers.
 - Beta testers get the Projects and Matching add-on. Updated the phases table and MOD-1.
 - Decided beta access: invited testers sign in with an emailed code, not an email link.
+- Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-30).
 - Changed CAP-6 (2026-11-29): pattern charts are spot-checked, not reviewed entry by entry. The user confirms one entry per chart plus any entries the app flags. Added two Section 8 examples.
 - Changed what a saved item needs (Section 6, 2026-11-29): a name, photo, attribute value, notes, or spoken description text, not only a name or photo, so an item described by voice can be saved without a photo. Items with no name show a title built from their attributes.
 
@@ -189,7 +190,7 @@ The add-on column shows use cases that need the Projects and Matching add-on.
 - **Rough record:** An item record with only some attributes completed.
 - **Spoken description:** A voice recording in which the user describes an item. The app turns it into text and proposed attribute values.
 - **View:** A variation included in a pattern, such as a top or a dress.
-- **Yardage chart:** The table on a pattern that lists the fabric amount needed by size, view, and fabric width.
+- **Yardage chart:** The table on a pattern that lists the amount needed by size, view, and fabric width, for the main fabric and for any contrast, lining, or interfacing.
 - **Body measurement chart:** The table on a pattern that lists the body measurements for each size.
 - **Consumable:** A stash item that can be used up, in whole or in part, such as fabric or thread. Patterns are reusable.
 - **Project:** A planned, current, paused, finished, or abandoned sewing project and its related items.
@@ -249,7 +250,7 @@ Pattern attributes are core. The charts and recommendations are stored with or w
 | Other garment description | One or more free text entries, such as midi-length or winter coat |
 | Views | One or more, with optional names or labels |
 | Fabric recommendations | One or more options using the fabric attributes |
-| Yardage chart | The whole chart from the pattern. Each entry may include amount, unit, fabric width, size, and view |
+| Yardage chart | The whole chart from the pattern. Each entry may include amount, unit, fabric width, size, view, what it's for (such as main fabric, contrast, lining, or interfacing), and a nap note (such as with nap) |
 | Body measurement chart | The whole chart from the pattern. Each entry may include size, measurement type, amount, and unit |
 | Notions required | One or more entries. Each may include notion type, quantity, measurements, and view |
 | Sizes | One or more |
