@@ -3,6 +3,9 @@
 import { useState } from "react";
 import type { AttributeDefinition, ListValue, Lists } from "@/core/attributes/types";
 import type { AttributeForm, FormValue } from "@/core/attributes/values";
+import { Button } from "@/components/Button";
+import { AddChip, Chip } from "@/components/Chip";
+import { ErrorText, Field, FieldGroup, TextInput } from "@/components/Field";
 
 type Props = {
   definitions: AttributeDefinition[];
@@ -12,17 +15,6 @@ type Props = {
   onChange: (key: string, value: FormValue) => void;
   onAddOwn: (listKey: string, label: string) => Promise<ListValue>;
 };
-
-const input =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-3 text-base dark:border-zinc-700 dark:bg-zinc-900";
-const labelClass = "mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400";
-const errorText = "mt-1 text-sm text-red-700 dark:text-red-400";
-const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1.5 text-sm ${
-    on
-      ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-      : "border-zinc-300 dark:border-zinc-700"
-  }`;
 
 /** Example text for a typed field, from its data type and allowed units. */
 function placeholder(def: AttributeDefinition, lists: Lists): string {
@@ -50,31 +42,32 @@ function placeholder(def: AttributeDefinition, lists: Lists): string {
 export function AttributeFields({ definitions, lists, values, errors, onChange, onAddOwn }: Props) {
   return (
     <>
-      {definitions.map((def) => (
-        <div key={def.key}>
-          {def.dataType === "list" ? (
-            <ListField def={def} options={lists[def.listKey ?? ""] ?? []} value={values[def.key]} onChange={onChange} onAddOwn={onAddOwn} />
-          ) : (
-            <>
-              <label htmlFor={`attr-${def.key}`} className={labelClass}>
-                {def.label}
-              </label>
-              <input
-                id={`attr-${def.key}`}
-                className={input}
-                value={typeof values[def.key] === "string" ? (values[def.key] as string) : ""}
-                onChange={(e) => onChange(def.key, e.target.value)}
-                placeholder={placeholder(def, lists)}
-                inputMode={def.dataType === "number" ? "decimal" : def.dataType === "url" ? "url" : undefined}
-                type={def.dataType === "url" ? "url" : "text"}
-                autoComplete="off"
-                autoCapitalize={def.dataType === "url" ? "none" : undefined}
-              />
-            </>
-          )}
-          {errors[def.key] && <p className={errorText}>{errors[def.key]}</p>}
-        </div>
-      ))}
+      {definitions.map((def) =>
+        def.dataType === "list" ? (
+          <ListField
+            key={def.key}
+            def={def}
+            options={lists[def.listKey ?? ""] ?? []}
+            value={values[def.key]}
+            error={errors[def.key]}
+            onChange={onChange}
+            onAddOwn={onAddOwn}
+          />
+        ) : (
+          <Field key={def.key} label={def.label} htmlFor={`attr-${def.key}`} error={errors[def.key]}>
+            <TextInput
+              id={`attr-${def.key}`}
+              value={typeof values[def.key] === "string" ? (values[def.key] as string) : ""}
+              onChange={(e) => onChange(def.key, e.target.value)}
+              placeholder={placeholder(def, lists)}
+              inputMode={def.dataType === "number" ? "decimal" : def.dataType === "url" ? "url" : undefined}
+              type={def.dataType === "url" ? "url" : "text"}
+              autoComplete="off"
+              autoCapitalize={def.dataType === "url" ? "none" : undefined}
+            />
+          </Field>
+        ),
+      )}
     </>
   );
 }
@@ -83,12 +76,14 @@ function ListField({
   def,
   options,
   value,
+  error,
   onChange,
   onAddOwn,
 }: {
   def: AttributeDefinition;
   options: ListValue[];
   value: FormValue | undefined;
+  error: string | undefined;
   onChange: (key: string, value: FormValue) => void;
   onAddOwn: (listKey: string, label: string) => Promise<ListValue>;
 }) {
@@ -129,38 +124,23 @@ function ListField({
   }
 
   return (
-    <fieldset>
-      <legend className={labelClass}>
-        {def.label}
-        {def.isMultiValue && <span className="font-normal text-zinc-500"> · choose any</span>}
-      </legend>
+    <FieldGroup label={def.label} labelNote={def.isMultiValue ? "· choose any" : null} error={error}>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <button
+          <Chip
             key={o.id}
-            type="button"
-            role={def.isMultiValue ? "checkbox" : "radio"}
-            aria-checked={selected.has(o.value)}
+            kind={def.isMultiValue ? "checkbox" : "radio"}
+            selected={selected.has(o.value)}
             onClick={() => toggle(o.value)}
-            className={chip(selected.has(o.value))}
           >
             {o.label}
-          </button>
+          </Chip>
         ))}
-        {!adding && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="rounded-full border border-dashed border-zinc-400 px-3 py-1.5 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400"
-          >
-            + Add your own
-          </button>
-        )}
+        {!adding && <AddChip onClick={() => setAdding(true)}>+ Add your own</AddChip>}
       </div>
       {adding && (
-        <div className="mt-2 flex gap-2">
-          <input
-            className={input}
+        <div className="mt-1 flex gap-2">
+          <TextInput
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -173,27 +153,22 @@ function ListField({
             aria-label={`New ${def.label.toLowerCase()}`}
             autoFocus
           />
-          <button
-            type="button"
-            onClick={add}
-            disabled={busy || draft.trim() === ""}
-            className="shrink-0 rounded-lg bg-zinc-900 px-4 font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
-          >
+          <Button onClick={add} disabled={busy || draft.trim() === ""} className="shrink-0">
             {busy ? "Adding…" : "Add"}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="quiet"
+            className="shrink-0"
             onClick={() => {
               setAdding(false);
               setDraft("");
             }}
-            className="shrink-0 px-2 text-sm text-zinc-600 underline dark:text-zinc-400"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       )}
-      {message && <p className={errorText}>{message}</p>}
-    </fieldset>
+      <ErrorText>{message}</ErrorText>
+    </FieldGroup>
   );
 }

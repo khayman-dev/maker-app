@@ -1,6 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Button, ButtonLink } from "@/components/Button";
+import { Chip } from "@/components/Chip";
+import { Checkbox, Select, TextInput, labelClass } from "@/components/Field";
+import { PhotoTile } from "@/components/PhotoTile";
+import { Segmented } from "@/components/Segmented";
 import { useMemo, useState } from "react";
 import {
   emptyFilters,
@@ -26,21 +31,11 @@ type Props = {
 
 const ageOptions = [1, 2, 5, 10];
 
-const chip = (on: boolean) =>
-  `shrink-0 rounded-full border px-4 py-2 text-sm ${
-    on
-      ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-      : "border-zinc-300 dark:border-zinc-700"
-  }`;
-const smallChip = (on: boolean) =>
-  `rounded-full border px-3 py-1.5 text-sm ${
-    on
-      ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-      : "border-zinc-300 dark:border-zinc-700"
-  }`;
-const select =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base dark:border-zinc-700 dark:bg-zinc-900";
-const heading = "mb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400";
+const heading = labelClass + " mb-2";
+const viewOptions = [
+  { value: "grid", label: "Grid" },
+  { value: "list", label: "List" },
+] as const;
 
 /**
  * Search, filter, and browse the stash (SRCH-1 to SRCH-5). Runs on the
@@ -89,104 +84,72 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
   }
 
   const blankBox = (field: string, label: string) => (
-    <label className="mt-2 flex items-center gap-2 text-sm">
-      <input
-        type="checkbox"
-        className="h-5 w-5"
-        checked={filters.includeBlank.includes(field)}
-        onChange={() => toggleBlank(field)}
-      />
-      Also show items with no {label}
-    </label>
+    <Checkbox
+      className="mt-1"
+      checked={filters.includeBlank.includes(field)}
+      onChange={() => toggleBlank(field)}
+      label={`Also show items with no ${label}`}
+    />
   );
 
   return (
     <>
-      <input
+      <TextInput
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search, such as blue cotton or midi dress"
         aria-label="Search your stash"
-        className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base dark:border-zinc-700 dark:bg-zinc-900"
         enterKeyHint="search"
       />
 
-      <nav aria-label="Item type" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        <button type="button" className={chip(!filters.itemTypeId)} aria-pressed={!filters.itemTypeId} onClick={() => chooseType(null)}>
+      <nav aria-label="Item type" className="-mx-gutter flex gap-2 overflow-x-auto px-gutter pb-1">
+        <Chip kind="pressed" size="medium" selected={!filters.itemTypeId} onClick={() => chooseType(null)}>
           All
-        </button>
+        </Chip>
         {itemTypes.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={chip(filters.itemTypeId === t.id)}
-            aria-pressed={filters.itemTypeId === t.id}
-            onClick={() => chooseType(t.id)}
-          >
+          <Chip key={t.id} kind="pressed" size="medium" selected={filters.itemTypeId === t.id} onClick={() => chooseType(t.id)}>
             {t.label}
-          </button>
+          </Chip>
         ))}
       </nav>
 
       <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setShowFilters((s) => !s)}
-          aria-expanded={showFilters}
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium dark:border-zinc-700"
-        >
+        <Button variant="secondary" size="small" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>
           Filters{filterCount > 0 ? ` (${filterCount})` : ""} {showFilters ? "▴" : "▾"}
-        </button>
-        <div className="flex rounded-lg bg-zinc-100 p-1 text-sm dark:bg-zinc-800" role="radiogroup" aria-label="View">
-          {(["grid", "list"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={shownView === v}
-              onClick={() => setView(v)}
-              className={`rounded-md px-3 py-1.5 ${shownView === v ? "bg-white font-medium shadow-sm dark:bg-zinc-700" : "text-zinc-600 dark:text-zinc-400"}`}
-            >
-              {v === "grid" ? "Grid" : "List"}
-            </button>
-          ))}
-        </div>
+        </Button>
+        <Segmented label="View" options={viewOptions} value={shownView} onChange={setView} />
       </div>
 
       {showFilters && (
-        <section aria-label="Filters" className="flex flex-col gap-5 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+        <section aria-label="Filters" className="flex flex-col gap-5 rounded-xl border border-line-soft p-4">
           <div>
             <h2 className={heading}>Status</h2>
             <div className="flex flex-wrap gap-2">
               {statusOptions.map((s) => {
                 const on = filters.statuses.includes(s.value);
                 return (
-                  <button
+                  <Chip
                     key={s.value}
-                    type="button"
-                    role="checkbox"
-                    aria-checked={on}
-                    className={smallChip(on)}
+                    selected={on}
                     onClick={() =>
                       set({ statuses: on ? filters.statuses.filter((x) => x !== s.value) : [...filters.statuses, s.value] })
                     }
                   >
                     {s.label}
-                  </button>
+                  </Chip>
                 );
               })}
             </div>
-            <p className="mt-1 text-xs text-zinc-500">None chosen shows every status.</p>
+            <p className="mt-1 text-caption text-subtle">None chosen shows every status.</p>
           </div>
 
           <div>
             <label htmlFor="filter-location" className={heading + " block"}>
               Storage location
             </label>
-            <select
+            <Select
               id="filter-location"
-              className={select}
               value={filters.location ?? ""}
               onChange={(e) => set({ location: e.target.value === "" ? null : e.target.value })}
             >
@@ -196,7 +159,7 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
                   {l}
                 </option>
               ))}
-            </select>
+            </Select>
             {filters.location !== null && blankBox("location", "location")}
           </div>
 
@@ -204,9 +167,8 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
             <label htmlFor="filter-age" className={heading + " block"}>
               Date acquired
             </label>
-            <select
+            <Select
               id="filter-age"
-              className={select}
               value={filters.olderThanYears ?? ""}
               onChange={(e) => set({ olderThanYears: e.target.value === "" ? null : Number(e.target.value) })}
             >
@@ -216,7 +178,7 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
                   More than {y} {y === 1 ? "year" : "years"} ago
                 </option>
               ))}
-            </select>
+            </Select>
             {filters.olderThanYears !== null && blankBox("dateAcquired", "date")}
           </div>
 
@@ -229,12 +191,9 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
                   {(context.lists[d.listKey ?? ""] ?? []).map((o) => {
                     const on = chosen.includes(o.value);
                     return (
-                      <button
+                      <Chip
                         key={o.id}
-                        type="button"
-                        role="checkbox"
-                        aria-checked={on}
-                        className={smallChip(on)}
+                        selected={on}
                         onClick={() =>
                           set({
                             attributes: {
@@ -245,7 +204,7 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
                         }
                       >
                         {o.label}
-                      </button>
+                      </Chip>
                     );
                   })}
                 </div>
@@ -254,29 +213,27 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
             );
           })}
           {!filters.itemTypeId && (
-            <p className="text-sm text-zinc-500">Choose an item type above to filter by its details, such as fiber or color.</p>
+            <p className="text-small text-subtle">Choose an item type above to filter by its details, such as fiber or color.</p>
           )}
         </section>
       )}
 
-      <div className="flex items-center justify-between text-sm text-zinc-500">
+      <div className="flex min-h-tap items-center justify-between text-small text-subtle">
         <p>{results.length === 1 ? "1 item" : `${results.length} items`}</p>
         {searching && (
-          <button type="button" onClick={clearAll} className="underline">
+          <Button variant="quiet" size="small" onClick={clearAll} className="-mr-1">
             Clear search and filters
-          </button>
+          </Button>
         )}
       </div>
 
       {results.length === 0 ? (
         <div className="mt-6 flex flex-col items-center gap-4 text-center">
-          <p className="text-zinc-600 dark:text-zinc-400">
+          <p className="text-muted">
             {searching ? "Nothing matches." : items.length === 0 ? "Nothing in your stash yet." : "Nothing here yet."}
           </p>
           {!searching && (
-            <Link href="/capture" className="rounded-xl bg-zinc-900 px-6 py-3 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
-              Add an item
-            </Link>
+            <ButtonLink href="/capture">Add an item</ButtonLink>
           )}
         </div>
       ) : shownView === "grid" ? (
@@ -284,38 +241,28 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
           {results.map((item) => (
             <li key={item.id}>
               <Link href={`/items/${item.id}`} className="block" aria-label={titleFor(item)}>
-                {item.thumbnailUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.thumbnailUrl} alt="" loading="lazy" className="aspect-square w-full rounded-lg bg-zinc-100 object-cover dark:bg-zinc-800" />
-                ) : (
-                  <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-zinc-100 p-2 text-center text-xs text-zinc-500 dark:bg-zinc-800">
-                    {titleFor(item)}
-                  </div>
-                )}
-                {item.name && <span className="mt-1 block truncate text-xs">{item.name}</span>}
+                <PhotoTile src={item.thumbnailUrl} alt="" placeholder={titleFor(item)} corners="small" />
+                {item.name && <span className="mt-1 block truncate text-caption">{item.name}</span>}
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+        <ul className="flex flex-col divide-y divide-line-soft">
           {results.map((item) => {
             const details = keyDetails(item, context);
             return (
               <li key={item.id}>
                 <Link href={`/items/${item.id}`} className="flex gap-3 py-2.5">
-                  {item.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.thumbnailUrl} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-lg bg-zinc-100 object-cover dark:bg-zinc-800" />
-                  ) : (
-                    <div className="h-20 w-20 shrink-0 rounded-lg bg-zinc-100 dark:bg-zinc-800" />
-                  )}
+                  <div className="w-20 shrink-0">
+                    <PhotoTile src={item.thumbnailUrl} alt="" corners="small" />
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{titleFor(item)}</p>
-                    <p className="truncate text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="truncate text-small text-muted">
                       {[typeLabel(item.itemTypeId), ...details].join(" · ")}
                     </p>
-                    <p className="truncate text-sm text-zinc-500">
+                    <p className="truncate text-small text-subtle">
                       {statusLabel(item.status)}
                       {item.storageLocation ? ` · ${item.storageLocation}` : ""}
                     </p>

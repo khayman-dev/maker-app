@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { loadRegistry } from "@/app/addons";
+import { ButtonLink } from "@/components/Button";
+import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { formatAttribute } from "@/core/attributes/values";
@@ -18,16 +19,18 @@ export const metadata: Metadata = {
 /** One item and all its photos. Read-only until item edit arrives. */
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4 pb-10">
-      <header className="flex items-center justify-between pt-2">
-        <Link href="/items" className="text-sm text-zinc-600 underline dark:text-zinc-400">
-          ‹ Stash
-        </Link>
-      </header>
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+    <Screen>
+      <ScreenHeader
+        leading={
+          <ButtonLink href="/items" variant="quiet" className="-ml-2">
+            ‹ Stash
+          </ButtonLink>
+        }
+      />
+      <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <ItemDetailView params={params} />
       </Suspense>
-    </main>
+    </Screen>
   );
 }
 
@@ -76,17 +79,14 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
     <article className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">{title}</h1>
-          <p className="text-sm text-zinc-500">
+          <h1 className="text-title">{title}</h1>
+          <p className="text-small text-subtle">
             {type?.label} · {status.label} · Added {added}
           </p>
         </div>
-        <Link
-          href={`/items/${item.id}/edit`}
-          className="shrink-0 rounded-xl border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700"
-        >
+        <ButtonLink href={`/items/${item.id}/edit`} variant="secondary" className="shrink-0">
           Edit
-        </Link>
+        </ButtonLink>
       </div>
 
       {/* One list, so every row lines up: the type's details, then where and when. */}
@@ -95,7 +95,7 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
           {rows.map(([label, value, href]) =>
             value ? (
               <div key={label} className="contents">
-                <dt className="text-sm leading-6 text-zinc-500">{label}</dt>
+                <dt className="text-small leading-6 text-subtle">{label}</dt>
                 <dd className="min-w-0 break-words">
                   {href ? (
                     <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
@@ -123,13 +123,13 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
                 alt={`Photo ${index + 1} of ${item.photos.length}`}
                 width={photo.width ?? undefined}
                 height={photo.height ?? undefined}
-                className="h-auto w-full rounded-xl bg-zinc-100 dark:bg-zinc-800"
+                className="h-auto w-full rounded-xl bg-surface"
               />
             ) : null,
           )}
         </div>
       ) : (
-        <p className="text-zinc-500">No photos.</p>
+        <p className="text-subtle">No photos.</p>
       )}
 
     </article>

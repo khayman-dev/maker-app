@@ -9,13 +9,21 @@ type PhotoTileProps = {
   placeholder?: ReactNode;
   /** Buttons or messages laid over the photo, such as a remove button. */
   children?: ReactNode;
+  /** Corner rounding: "large" on its own, "small" for tight grids and lists. */
+  corners?: "large" | "small";
   className?: string;
 };
 
-/** A square photo, as used in the stash grid and on the capture and edit screens. */
-export function PhotoTile({ src, alt, placeholder, children, className }: PhotoTileProps) {
+/** A square photo that fills its column, as used in the stash grid and on the capture and edit screens. */
+export function PhotoTile({ src, alt, placeholder, children, corners = "large", className }: PhotoTileProps) {
   return (
-    <div className={join("relative aspect-square w-full overflow-hidden rounded-xl bg-surface", className)}>
+    <div
+      className={join(
+        "relative aspect-square w-full overflow-hidden bg-surface",
+        corners === "large" ? "rounded-xl" : "rounded-lg",
+        className,
+      )}
+    >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover" />
