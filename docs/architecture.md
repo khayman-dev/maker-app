@@ -1,8 +1,10 @@
 # Maker App Architecture
 
-**Status:** Draft 3, for the rest of M0 and M1
-**Covers:** Alpha (one user, iPhone and computer), with clear paths to the beta and GA
-**Based on:** Maker App Requirements, Draft 7
+**Status:** Draft 4, for M1 onward
+**Covers:** Alpha (one user, iPhone and computer), with clear paths to the beta and the open-source release
+**Based on:** Maker App Requirements, Draft 8
+**Changes from Draft 3:** The app is now a personal tool and portfolio project, with an invite-only beta and a public repo later (decision 0009). Removed paid plans and GA references. Added the monthly AI limit (BETA-5) to the AI layer, invite-only sign-up and per-account add-on settings to security, beta AI costs, an open-source section (new Section 13), and milestones M7 Beta and M8 Open-source release. Updated open questions.
+
 **Changes from Draft 2:** Split the app into a core and a Projects and Matching add-on (new Section 4, Modules). Renamed the `crafts` table to `collection_types`. Moved `rule_sets` to the add-on. Added the `account_addons` table, the extension registry, and the import boundary rule. Split the data model and build plan into core and add-on parts. Added M0 follow-up tasks, since M0 was 8 of 10 items done when this draft was written.
 
 ---
@@ -11,7 +13,8 @@
 
 | Area | Choice | Why |
 |---|---|---|
-| Product structure | Core inventory app plus an optional Projects and Matching add-on | The core serves any inventory. The add-on serves makers and can be part of a paid plan. |
+| Project type | Personal tool and portfolio project. Public, open-source repo later, timing still open. No paid plans. | Requirements Draft 8 and decision 0009. |
+| Product structure | Core inventory app plus an optional Projects and Matching add-on | The core serves any inventory. The add-on serves makers and can be turned off, so a fork for another craft or inventory can start from the core alone. |
 | App type | Installable web app (PWA), added to the iPhone home screen | Meets MOB-1. One codebase for phone and computer. |
 | Front end | Next.js (React) with TypeScript and Tailwind CSS | Popular, well documented, and recognizable on a resume. Claude Code works well with it. |
 | Hosting | Vercel | Free for personal projects. Automatic preview builds for each change. |
@@ -22,7 +25,8 @@
 | Photo and text reading | Claude API (vision and structured output) | Reads pattern sleeves and turns spoken descriptions into attribute values. |
 | Speech to text | OpenAI transcription API (gpt-4o-mini-transcribe to start) | Low cost, accurate, and accepts the audio format iPhone Safari records. |
 | Offline data | IndexedDB on the phone (via the Dexie library), plus a service worker | Meets MOB-5 and MOB-6. |
-| Code and workflow | GitHub repo, built with Claude Code | Commit history, decision records, and a live link for the resume. |
+| Code and workflow | GitHub repo, built with Claude Code | Commit history, decision records, and a live link for the portfolio. The repo goes public for the open-source release. |
+| License | Open-source license, MIT unless decided otherwise (OSS-1) | MIT is the simplest and most common choice. Still an open question in the requirements. |
 | Tests | Vitest | Set up in M0. |
 | Product name | Kept in one brand config file. Internal code name `stash`. | The product name can change later with no code changes. See Section 12. |
 
@@ -75,7 +79,7 @@ Voice entry and photo reading build their AI prompts from `attribute_definitions
 | items | Shared attributes: collection type, item type, name, status, storage location, date acquired (with precision: day, month, or year), remaining amount, notes. Type-specific attributes sit in one flexible `attributes` field (JSONB), checked against `attribute_definitions`. |
 | photos | Photo file location, thumbnail location, and order. A pattern's front and back sleeve photos belong to one item. |
 | spoken_descriptions | Text of each spoken description. Audio is deleted once the text is saved (VOICE-6). |
-| ai_jobs | Background photo and voice reads, their status, and the proposed values waiting for review (CAP-10). |
+| ai_jobs | Every photo read and voice recording sent to an AI provider, including background reads: user, kind, status, date, and the proposed values waiting for review (CAP-10). The monthly AI limit counts these rows (BETA-5). |
 
 **Status values.** The `items.status` column allows wishlist, available, allocated, used, and removed. Only add-on code sets allocated. Core screens get their status list from the extension registry, so allocated appears only when the add-on is on. With the add-on off, core screens show allocated items as available (MOD-5).
 
@@ -89,7 +93,7 @@ Wishlist items are items with a status of wishlist (WISH-1).
 
 | Table | Holds |
 |---|---|
-| account_addons | One row per user and add-on: add-on key (`projects`), enabled flag, and dates. Row-level security like every other table. Later, plan rules can set this (GA-6). |
+| account_addons | One row per user and add-on: add-on key (`projects`), enabled flag, and dates. Row-level security like every other table. Users can read their own rows but not change them. The product owner sets them with SQL (decision 0009). |
 
 ### Projects and Matching add-on
 
@@ -148,7 +152,8 @@ Core screens render whatever the registry holds. With the add-on off, nothing is
 - On sign-in, the app reads the user's `account_addons` rows.
 - The app shell registers only the add-ons that are on.
 - Server routes for the add-on check the flag too, so a hidden screen can't be reached by URL.
-- For the alpha, a seed sets the add-on on for your account.
+- For the alpha, `supabase/alpha-addons.sql` turns the add-on on for every account, since yours is the only one.
+- Before the beta, change that script to take one account's email, so it turns the add-on on for that account only. Each tester's setting is then a deliberate choice (see Section 15).
 
 ### Units
 
@@ -182,6 +187,14 @@ The match module has a simple interface, so AI matching can be added beside it l
 
 **Background reads (CAP-10):** bulk capture saves photos first and adds a row to `ai_jobs`. A server job processes the queue and stores proposed values for the review list. The user can keep capturing while reads run.
 
+**Monthly AI limit (BETA-5):**
+
+- Every photo read and voice recording adds a row to `ai_jobs`, including reads that run right away, so one query counts a user's use for the month.
+- Before calling a provider, the AI layer checks the count against the limit. The limit is a server setting, `STASH_AI_MONTHLY_LIMIT`, so changing it needs no code change.
+- At the limit, photo reads and voice recordings pause with a clear message. Capture without AI, manual entry, search, and existing data keep working. Bulk-captured photos stay saved, and their reads wait until the next month or a higher limit.
+- Build the count into the AI layer in M2 and M3, so it's in place before the beta. For the alpha, the limit can be left unset (no limit).
+- Each provider account also keeps its own monthly spend limit (Section 10), as a second guard.
+
 ## 7. iPhone specifics
 
 - **Install to the home screen.** Safari can clear stored data for websites after seven days without a visit. Home screen web apps are exempt from that limit and keep their own storage, so the alpha should always be opened from the home screen icon.
@@ -202,7 +215,10 @@ The match module has a simple interface, so AI matching can be added beside it l
 
 - Supabase Auth sign-in, even for the alpha.
 - Row-level security on every user table, core and add-on: users see only rows with their own `user_id` (DATA-4, BETA-1).
-- API keys stay in server settings on Vercel.
+- **Invite-only sign-up (BETA-1):** before the beta, turn off new sign-ups on stash-live and invite each tester from the Supabase dashboard. Testers then sign in with an emailed code, as in decision 0006. Email links aren't used, since a link opens Safari and the home screen app stays signed out.
+- **Add-on per account:** each tester's add-on setting is set on purpose, not by a script that covers every account (Section 4).
+- **Account deletion and export (DATA-5):** a tester can export their data and delete their account, including photos in Storage and add-on data.
+- API keys stay in server settings on Vercel, never in the repo. `.env.example` lists every variable the app reads (OSS-2).
 - Backups: Supabase Pro includes daily backups (DATA-1). CSV export (CSV-5) gives a second copy you control.
 - Delete confirmations for items, projects, people, and measurements (DATA-2).
 - Account deletion and export cover add-on data even when the add-on is off (MOD-6).
@@ -211,7 +227,7 @@ The match module has a simple interface, so AI matching can be added beside it l
 
 | Item | Monthly cost | Notes |
 |---|---|---|
-| Vercel | $0 | Hobby plan covers personal use. Move to a paid plan before GA. |
+| Vercel | $0 | Hobby plan covers personal, non-commercial use, which this app stays. |
 | Supabase | $0 while building, then $25 | Free plan pauses after a week without use and has no backups. Move stash-live to Pro before entering the real stash. |
 | Resend | $0 | Free tier covers sign-in emails for the alpha. |
 | Claude API | About $2 to $15 | Roughly a few cents per sleeve read. A first bulk capture of 200 to 300 patterns costs the most. |
@@ -220,6 +236,8 @@ The match module has a simple interface, so AI matching can be added beside it l
 | **Total** | **About $25 to $40** | Within the $50 budget. |
 
 The Claude and OpenAI API accounts are separate from Claude and ChatGPT subscriptions. Set a monthly spend limit on each.
+
+**Beta (three to five testers):** the main new cost is AI. A tester who bulk captures 100 to 200 patterns costs roughly $2 to $10 in sleeve reads, and voice recordings add little. With five testers, plan on up to about $25 to $50 more in the first month, then less once stashes are entered. That can push the total past $50 for a month, so set BETA-5's limit from the alpha's real cost per read, and keep the provider spend limits as a backstop. These are estimates; check them against the alpha's actual bills.
 
 ## 11. Build plan
 
@@ -234,8 +252,10 @@ Each milestone ends with something usable on the iPhone.
 | M4 People and sizes | Add-on | People, dated measurements, size suggestions, conversion module | MEAS-1 to 3, SIZE-1 to 4, MOD-2, MOD-3 |
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
+| M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on set per account, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
+| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-6 |
 
-After M6, the P2 requirements, then the beta.
+After M6, the P2 requirements, then M7. M8 comes after the alpha or after the beta, depending on the release timing question.
 
 ### M0 status and follow-up
 
@@ -279,7 +299,25 @@ The product name is not final. The code is built so a rename needs no code chang
 - **Later native apps:** choose neutral app IDs, since they can't change after release.
 - **A rename then means:** editing `brand.ts`, swapping the icon and logo files, adding the new domain in Vercel with a redirect from the old one, and renaming the repo.
 
-## 13. Ways of working
+## 13. Open-source release
+
+The repo goes public so technical makers can run their own copy and adapt it to their craft (OSS-1 to OSS-6). Most of this is already how the app is built. The release adds the pieces a stranger needs.
+
+**Keep true from now on:**
+
+- Every key and setting the app reads is an environment variable listed in `.env.example`, with a placeholder value (OSS-2). Settings kept outside the code, such as the Resend key in Supabase's email settings, are described in the README.
+- The repo holds only sample data. Real stash items, personal photos, and tester data never go in seeds, tests, fixtures, or docs (OSS-3). Screenshots for the README come from stash-dev with sample items.
+- Craft-specific details stay in data (`seed.sql`, `seed-projects.sql`), not in code, so a fork changes data, not screens (ARCH-2, ARCH-3).
+
+**Added for the release (M8):**
+
+- `LICENSE` file (OSS-1).
+- A sample-data seed, separate from the sewing configuration seed, so a new copy has a few items to look at.
+- README (OSS-4, OSS-6): what the app does, screenshots, the outside accounts needed (Supabase, Vercel, Resend, Anthropic, OpenAI), setup steps in order (migrations from both folders, seeds, email settings, environment variables), and a note that it's a personal project shared as is.
+- Build-your-own guide (OSS-5): how to add a collection type, item types, attributes, and starting lists, and optionally rules, using Claude Code with `CLAUDE.md` and `/docs`.
+- A last check of the repo and its history for secrets and personal data before it goes public.
+
+## 14. Ways of working
 
 - **Repo:** `/docs/requirements.md`, `/docs/architecture.md`, and `/docs/decisions/`, with one short decision record per major choice.
 - **Claude Code instructions:** a `CLAUDE.md` file listing the stack, coding conventions, the naming rule, the module rules, and the current milestone.
@@ -291,13 +329,19 @@ The product name is not final. The code is built so a rename needs no code chang
 - **Your role:** you decide scope and design, review each change, and test on your phone. Claude Code writes most of the code.
 - **Two environments:** stash-dev for testing, and stash-live for your real stash.
 - **Tests:** automated tests for the units, size, and match modules, using the requirements' acceptance examples. Add one test that runs the core with the add-on off.
+- **Open source from the start:** follow the "Keep true from now on" rules in Section 13, so the release needs no cleanup.
 
-## 14. Open questions
+## 15. Open questions
 
 - What is the product name? Current candidates: Benchwork and Benchstock. Check USPTO trademarks and domain availability before deciding. Needed before the beta.
 - How often does an iPhone home screen app ask again for microphone permission? Test in M2.
 - How accurately does Claude read whole yardage charts from sleeve photos? Test before M3.
 - What do users see as the label for a collection type? "Craft" may read best for makers.
+- Do beta testers get the Projects and Matching add-on, or only the core? Draft 8 doesn't say. Needed before M7.
+- Which open-source license? MIT is proposed. Needed before M8.
+- Does the repo go public after the alpha or after the beta? Sets when M8 runs.
+- What monthly AI limit should BETA-5 set, and does the $50 budget cover the beta? Answer from the alpha's real costs.
+- Should a few sewists try adding items on the alpha before beta accounts are built?
 
 ### Decided
 
@@ -305,3 +349,5 @@ The product name is not final. The code is built so a rename needs no code chang
 - **Photo resizing:** the phone resizes photos to about 1600 px on the long side before upload.
 - **Module split:** the app is a core inventory app plus a Projects and Matching add-on, turned on per account. Decided in Draft 3.
 - **Collection types:** the `crafts` table becomes `collection_types`, so later non-craft inventories fit the same model. Decided in Draft 3.
+- **No paid plans:** the app is a personal tool and portfolio project, shared as open source. The add-on flag is set by the product owner, not by plans. Decided in Draft 4 (decision 0009).
+- **Beta sign-in:** invite-only, with the same emailed code as the alpha, not email links. Decided in Draft 4 (Section 9, decision 0006).
