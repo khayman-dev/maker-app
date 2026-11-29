@@ -14,7 +14,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 ## Current milestone
 
-**M2 Voice entry (core).** Goal: after taking a photo, or with no photo, say what the item is. The app turns the speech into text, proposes attribute values, and nothing is saved until the user reviews them. Covers VOICE-1 to VOICE-8, MOB-7, and DATA-6 (`docs/architecture.md` Section 11).
+**M2 Voice entry (core).** Goal: after taking a photo, or with no photo, say what the item is. The app turns the speech into text, proposes attribute values, and nothing is saved until the user reviews them. Covers VOICE-1 to VOICE-6, VOICE-8, MOB-7, and DATA-6 (`docs/architecture.md` Section 11).
 
 - [ ] AI service layer in `src/core/ai/`: one adapter each for OpenAI transcription and Claude, model names in one config file, calls on the server only, and the keys listed in `.env.example` (ARCH-6, OSS-2).
 - [ ] Record a spoken description from Add an item, with or without a photo, for every item type. A clear start and stop control. Microphone permission asked only when the first recording starts (VOICE-1, MOB-7, DATA-6).
@@ -22,9 +22,8 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [ ] Review screen: the text and the proposed values, each one correctable or removable before saving (VOICE-3, CAP-6).
 - [ ] Keep the text with the item and delete the audio once the text is saved, with no playback (VOICE-6). The text joins keyword search (SRCH-1).
 - [ ] When a recording can't be processed: save the photo as a rough record and keep the audio only until the user retries or discards it. The user can try again, record a new description, or type the details (VOICE-8).
-- [ ] When a spoken description and a photo read disagree, show both and ask the user to choose (VOICE-7). Photo reading arrives in M3, so the product owner decides whether this moves to M3.
 
-Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M2 is done, replace this section with M3 from `docs/architecture.md` Section 11.
+Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M2 is done, replace this section with M3 from `docs/architecture.md` Section 11. VOICE-7 (voice and photo values that disagree) moved to M3, where photo reading arrives.
 
 Notes:
 

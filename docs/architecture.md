@@ -247,13 +247,15 @@ Each milestone ends with something usable on the iPhone.
 |---|---|---|---|
 | M0 Setup | Core | Repo, Next.js app, Supabase dev and live projects, sign-in, deploy to Vercel, install on iPhone home screen, module boundary | ARCH-5, ARCH-11, ARCH-12, MOB-1, MOD-1 |
 | M1 Fast capture | Core | Rough records from a photo, item edit, core units parsing, photo grid, keyword search and filters | STASH-1 to 3, STASH-5, CAP-1 to 3, SRCH-1 to 5, MOB-2, UNIT-1 to 3 |
-| M2 Voice entry | Core | Record, transcribe, propose values, review screen | VOICE-1 to 8, MOB-7, DATA-6 |
-| M3 Pattern reading | Core | Sleeve photo reading, bulk capture, background review list | CAP-4, CAP-6 to 10 |
+| M2 Voice entry | Core | Record, transcribe, propose values, review screen | VOICE-1 to 6, VOICE-8, MOB-7, DATA-6 |
+| M3 Pattern reading | Core | Sleeve photo reading, bulk capture, background review list, voice and photo values that disagree | CAP-4, CAP-6 to 10, VOICE-7 |
 | M4 People and sizes | Add-on | People, dated measurements, size suggestions, conversion module | MEAS-1 to 3, SIZE-1 to 4, MOD-2, MOD-3 |
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
 | M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on on for new accounts, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
 | M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-6 |
+
+VOICE-7 (show both values when a spoken description and a photo read disagree) moved from M2 to M3 on 2026-11-29, by the product owner: photo reading arrives in M3, so there is nothing to disagree with before then.
 
 After M6, the P2 requirements, then M7. M8 comes after the alpha or after the beta, depending on the release timing question.
 
