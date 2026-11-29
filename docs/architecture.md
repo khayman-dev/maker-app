@@ -254,7 +254,7 @@ Each milestone ends with something usable on the iPhone.
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
 | M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on on for new accounts, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
-| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-7 |
+| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, sewing reading rules in their own file (Section 13), check that no personal data is in the repo | OSS-1 to OSS-7 |
 
 Bulk capture (CAP-8 to CAP-10) moved out of M3 to Later on 2026-11-29, by the product owner (decision 0016).
 
@@ -329,7 +329,7 @@ Each craft's documents have their own layouts and quirks. Sewing patterns have y
 
 - **Today:** the sewing reading rules are written into the code, in the instructions in `src/core/ai/readPatternSleeve.ts`. They mix general rules, such as copying what's printed and never converting, with sewing-specific ones, such as fabric widths starting each yardage row. The chart shapes come from `attribute_definitions` (ARCH-2).
 - **How to test a craft's reading:** run a preview with the preview-only test page (`/test/sleeve` for sewing). Read a handful of real documents, compare each read with the original, note whole-chart mistakes and single wrong entries, and adjust the rules until they hold up. Keep the documents themselves out of the repo (OSS-3).
-- **Planned, once the sewing reader stops changing (end of M3 or M8):** move the craft-specific reading rules out of the code and into the collection type's data, next to its attribute definitions. A fork then mostly adds data and runs its own tests. This follows the rule above that craft-specific details stay in data. Until then, the reader is still being tuned after each test, which is easier in one file.
+- **Planned for M8 (decided 2026-11-29 by the product owner):** the reader keeps being tuned in code during the alpha, where a fix is a small tested change. In M8, split the sewing-specific rules into their own file, such as `src/core/ai/crafts/sewing.ts`, leaving the general rules in the shared reader, and write the build-your-own guide around that file. Moving the rules into the collection type's data waits until a real second craft shows what shape they should take. Moving only the instructions wouldn't make a fork data-only anyway: the answer's shape, its checks, the spot check, and the chart screens are built around sewing too.
 - **Build-your-own guide (OSS-7):** add a section on tuning reading for a new craft, using these steps.
 
 ## 14. Ways of working

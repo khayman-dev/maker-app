@@ -5,7 +5,7 @@ import { Button } from "@/components/Button";
 import { ErrorText } from "@/components/Field";
 import { PatternCharts } from "@/components/PatternCharts";
 import type { ListValue } from "@/core/attributes/types";
-import { disagreements, readFound } from "@/core/capture/patternRead";
+import { readFound } from "@/core/capture/patternRead";
 import { startPatternRead, type PatternRead as PatternReadResult, type PatternReadFailure } from "@/core/capture/readPattern";
 import { keepScreenOn } from "@/core/capture/wakeLock";
 import { startPhotoReview, type Review } from "@/core/voice/review";
@@ -33,7 +33,6 @@ export function PatternRead({
   onChartsCorrected,
   review,
   onReview,
-  voiceReview,
   onAddOwn,
   onWorking,
   disabled,
@@ -50,8 +49,6 @@ export function PatternRead({
   onChartsCorrected: (charts: PatternReadResult["proposal"]["charts"]) => void;
   review: Review | null;
   onReview: (review: Review | null) => void;
-  /** A spoken description's review, to point out details the two disagree on. */
-  voiceReview: Review | null;
   onAddOwn: (listKey: string, label: string) => Promise<ListValue>;
   onWorking: (working: boolean) => void;
   disabled: boolean;
@@ -106,8 +103,9 @@ export function PatternRead({
     }
   }
 
-  const conflicts = review && voiceReview ? disagreements(review, voiceReview) : [];
-  const toCheck = [...(read?.proposal.toCheck ?? []), ...conflicts];
+  // Details the photos and the spoken description disagree on are chosen
+  // between on Add an item, near Save (VOICE-7).
+  const toCheck = read?.proposal.toCheck ?? [];
 
   return (
     <div className="flex min-w-0 flex-col gap-3">

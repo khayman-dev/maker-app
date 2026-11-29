@@ -40,32 +40,53 @@ export function chartAttributes(charts: SleeveCharts, check: ChartCheck | Partia
   return attributes;
 }
 
+/** Which value the user chose for a detail the photos and the spoken description disagree on (VOICE-7). */
+export type Choice = "photo" | "voice";
+
+/** A detail the photos and the spoken description both give, with different values, as shown to the user. */
+export type Conflict = { key: string; label: string; photo: string; voice: string };
+
 /**
  * The photo read's details and the spoken description's, as one. Where both
- * give a detail, what the user said is kept: the screen lists those
- * disagreements so the user can check them (until VOICE-7 offers a choice).
+ * give a detail, the user's choice is kept (VOICE-7); without one, what the
+ * user said. The screen asks for a choice before saving, so that default
+ * only applies when the two agree.
  */
-export function combineDetails(photo: ReviewedDetails | null, voice: ReviewedDetails | null): ReviewedDetails | null {
+export function combineDetails(
+  photo: ReviewedDetails | null,
+  voice: ReviewedDetails | null,
+  choices: Record<string, Choice> = {},
+): ReviewedDetails | null {
   if (!photo) return voice;
   if (!voice) return photo;
   const notes = [photo.notes, voice.notes].filter((n): n is string => !!n).join("\n\n");
-  return {
-    attributes: { ...photo.attributes, ...voice.attributes },
-    notes: notes === "" ? null : notes,
-    spokenText: voice.spokenText,
-  };
+  const attributes = { ...photo.attributes, ...voice.attributes };
+  for (const [key, choice] of Object.entries(choices)) {
+    if (choice === "photo" && key in photo.attributes) attributes[key] = photo.attributes[key];
+  }
+  return { attributes, notes: notes === "" ? null : notes, spokenText: voice.spokenText };
 }
 
-/** Details the photos and the spoken description both give, with different values. */
-export function disagreements(photo: Review, voice: Review): string[] {
-  const shown = (v: unknown) => (Array.isArray(v) ? v.join(", ") : String(v ?? "")).trim();
+/** A review value in words: list values by their labels, several joined with commas. */
+function shownValue(review: Review, key: string): string {
+  const def = review.definitions.find((d) => d.key === key);
+  const value = review.values[key];
+  const labels = def?.listKey ? (review.lists[def.listKey] ?? []) : [];
+  const one = (v: unknown) => labels.find((l) => l.value === v)?.label ?? String(v ?? "");
+  return (Array.isArray(value) ? value.map(one).join(", ") : one(value)).trim();
+}
+
+/** Details the photos and the spoken description both give, with different values (VOICE-7). */
+export function conflicts(photo: Review, voice: Review): Conflict[] {
   return photo.keys
     .filter((key) => voice.keys.includes(key))
-    .filter((key) => shown(photo.values[key]).toLowerCase() !== shown(voice.values[key]).toLowerCase())
-    .map((key) => {
-      const label = photo.definitions.find((d) => d.key === key)?.label ?? key;
-      return `${label}: you said "${shown(voice.values[key])}", the photos say "${shown(photo.values[key])}". What you said is kept.`;
-    });
+    .map((key) => ({
+      key,
+      label: photo.definitions.find((d) => d.key === key)?.label ?? key,
+      photo: shownValue(photo, key),
+      voice: shownValue(voice, key),
+    }))
+    .filter((c) => c.photo.toLowerCase() !== c.voice.toLowerCase());
 }
 
 /**
