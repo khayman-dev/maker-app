@@ -30,6 +30,7 @@ Always run on `stash-dev` first. Run on `stash-live` only after the change is me
 | `20261128060000_items_and_photos.sql` | 2026-11-28 | 2026-11-28 |
 | `20261129000000_item_titles.sql` (data only) | 2026-11-29 | 2026-11-29 |
 | `20261129010000_spoken_descriptions.sql` | 2026-11-29 | 2026-11-29 |
+| `20261130000000_yardage_material.sql` (data only) | 2026-11-29 | 2026-11-29 |
 
 ## Email
 
