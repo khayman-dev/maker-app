@@ -12,7 +12,7 @@ const prepared = (width: number, height: number) => ({
 const front = prepared(1200, 1600);
 const back = prepared(1201, 1600);
 
-type Fail = Partial<Record<"upload" | "items" | "photos", boolean | number>>;
+type Fail = Partial<Record<"upload" | "items" | "photos" | "spoken_descriptions", boolean | number>>;
 
 // A stand-in for the Supabase client that records what was saved and removed.
 // fail.upload can be a number: the upload that fails (1 = first).
@@ -39,7 +39,7 @@ function fakeSupabase(fail: Fail = {}, userId: string | null = "user-1") {
         },
       }),
     },
-    from: (table: "items" | "photos") => ({
+    from: (table: "items" | "photos" | "spoken_descriptions") => ({
       insert: async (row: unknown) => {
         if (fail[table]) return err(table);
         inserted[table] = row;
@@ -139,6 +139,22 @@ describe("saveRoughRecord with reviewed details (VOICE-3)", () => {
     await saveRoughRecord(client, pattern, [], details);
     expect(log).toEqual(["insert items"]);
     expect(inserted.items).toMatchObject({ item_type_id: "type-pattern", attributes: details.attributes });
+  });
+
+  it("keeps the description's text with the item, never the audio (VOICE-6)", async () => {
+    const { client, log, inserted } = fakeSupabase();
+    await saveRoughRecord(client, pattern, [], { ...details, spokenText: "  Two and a half yards.  " });
+    expect(log).toEqual(["insert items", "insert spoken_descriptions"]);
+    expect(inserted.spoken_descriptions).toMatchObject({ text: "Two and a half yards." });
+  });
+
+  it("removes the item if the description's text isn't saved", async () => {
+    const { client, log } = fakeSupabase({ spoken_descriptions: true });
+    await expect(saveRoughRecord(client, pattern, [front], { ...details, spokenText: "Navy lawn." })).rejects.toThrow(
+      "The description wasn't saved",
+    );
+    expect(log.some((l) => l.startsWith("delete items"))).toBe(true);
+    expect(log.at(-1)).toBe("remove 2 files");
   });
 
   it("still needs a photo when there are no details", async () => {

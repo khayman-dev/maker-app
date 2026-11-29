@@ -17,6 +17,7 @@ type Row = {
   attributes: Record<string, unknown> | null;
   created_at: string;
   photos: { thumbnail_path: string; position: number }[] | null;
+  spoken_descriptions: { text: string }[] | null;
 };
 
 /**
@@ -33,7 +34,7 @@ export async function loadStash(
     supabase
       .from("items")
       .select(
-        "id, name, item_type_id, status, storage_location, date_acquired, date_acquired_precision, notes, attributes, created_at, photos(thumbnail_path, position)",
+        "id, name, item_type_id, status, storage_location, date_acquired, date_acquired_precision, notes, attributes, created_at, photos(thumbnail_path, position), spoken_descriptions(text)",
       )
       .order("created_at", { ascending: false }),
     supabase
@@ -89,6 +90,7 @@ export async function loadStash(
       dateAcquired: r.date_acquired,
       dateAcquiredPrecision: r.date_acquired_precision,
       notes: r.notes,
+      spokenTexts: (r.spoken_descriptions ?? []).map((d) => d.text),
       attributes: r.attributes ?? {},
       createdAt: r.created_at,
       thumbnailUrl: thumb ? (urls.get(thumb) ?? null) : null,

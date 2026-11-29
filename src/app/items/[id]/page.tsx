@@ -113,6 +113,18 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
       )}
       {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
 
+      {/* The text of what was said, kept with the item. There's no audio to play (VOICE-6). */}
+      {item.spokenDescriptions.length > 0 && (
+        <section>
+          <h2 className="text-label text-muted">What you said</h2>
+          {item.spokenDescriptions.map((d) => (
+            <p key={d.createdAt} className="mt-1 text-body text-muted">
+              &ldquo;{d.text}&rdquo;
+            </p>
+          ))}
+        </section>
+      )}
+
       {item.photos.length > 0 ? (
         <div className="flex flex-col gap-2">
           {item.photos.map((photo, index) =>

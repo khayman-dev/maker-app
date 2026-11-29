@@ -42,7 +42,7 @@ const context: SearchContext = {
 
 const item = (id: string, more: Partial<SearchItem>): SearchItem => ({
   id, name: null, itemTypeId: "fabric", status: "available", storageLocation: null, dateAcquired: null,
-  dateAcquiredPrecision: null, notes: null, attributes: {}, createdAt: "2026-11-28", thumbnailUrl: null, ...more,
+  dateAcquiredPrecision: null, notes: null, spokenTexts: [], attributes: {}, createdAt: "2026-11-28", thumbnailUrl: null, ...more,
 });
 
 const blueCottonFloral = item("blue-cotton-floral", {
@@ -68,6 +68,12 @@ const ids = (query: string, changes: Partial<Filters> = {}) =>
   searchItems(all, query, { ...emptyFilters(active), ...changes }, context, today).map((i) => i.id);
 
 describe("keyword search (SRCH-1)", () => {
+  it("searches the text of spoken descriptions (VOICE-6)", () => {
+    const spoken = item("spoken", { spokenTexts: ["Bought at the fabric market for a summer shirt."] });
+    const found = searchItems([...all, spoken], "market shirt", emptyFilters(active), context, today).map((i) => i.id);
+    expect(found).toEqual(["spoken"]);
+  });
+
   it("finds a blue cotton fabric with a print (requirements Section 7A example)", () => {
     expect(ids("blue cotton print")).toEqual(["blue-cotton-floral"]);
   });

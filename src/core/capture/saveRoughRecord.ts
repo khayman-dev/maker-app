@@ -23,8 +23,9 @@ const BUCKET = "photos";
  * the order given, such as a sleeve's front then back (CAP-1 to CAP-3,
  * STASH-2). Status starts as available.
  *
- * Details reviewed from a spoken description, if any, are saved with it
- * (VOICE-3). With details, photos are optional (VOICE-1).
+ * Details reviewed from a spoken description, if any, are saved with it,
+ * with the description's text (VOICE-3, VOICE-6). With details, photos are
+ * optional (VOICE-1).
  *
  * Uploads the files first, then adds the item and photo rows. If any step
  * fails, it removes what was already saved, so no half-saved item is left.
@@ -33,7 +34,7 @@ export async function saveRoughRecord(
   supabase: SupabaseClient,
   itemType: ItemTypeOption,
   photos: readonly PreparedPhoto[],
-  details?: { attributes: Attributes; notes: string | null },
+  details?: { attributes: Attributes; notes: string | null; spokenText?: string | null },
 ): Promise<{ itemId: string }> {
   if (photos.length === 0 && !details) throw new Error("Add a photo first.");
 
@@ -82,6 +83,14 @@ export async function saveRoughRecord(
     if (rows.length > 0) {
       const { error: photoError } = await supabase.from("photos").insert(rows);
       if (photoError) throw new Error(`The photos weren't saved: ${photoError.message}`);
+    }
+
+    // The text of a spoken description is kept with the item. The audio
+    // itself is never stored (VOICE-6).
+    const spokenText = details?.spokenText?.trim();
+    if (spokenText) {
+      const { error: textError } = await supabase.from("spoken_descriptions").insert({ item_id: itemId, text: spokenText });
+      if (textError) throw new Error(`The description wasn't saved: ${textError.message}`);
     }
 
     return { itemId };

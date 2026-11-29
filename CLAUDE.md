@@ -20,7 +20,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [x] Record a spoken description from Add an item, with or without a photo, for every item type. A clear start and stop control. Microphone permission asked only when the first recording starts (VOICE-1, MOB-7, DATA-6).
 - [x] Turn the recording into text and propose attribute values from it. Details that don't fit an attribute go to notes. Measurements keep the unit the user said, such as "two and a half yards" as 2.5 yd (VOICE-2, VOICE-4, VOICE-5).
 - [x] Review screen: the text and the proposed values, each one correctable or removable before saving (VOICE-3, CAP-6).
-- [ ] Keep the text with the item and delete the audio once the text is saved, with no playback (VOICE-6). The text joins keyword search (SRCH-1).
+- [x] Keep the text with the item and delete the audio once the text is saved, with no playback (VOICE-6). The text joins keyword search (SRCH-1).
 - [ ] When a recording can't be processed: save the photo as a rough record and keep the audio only until the user retries or discards it. The user can try again, record a new description, or type the details (VOICE-8).
 
 Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M2 is done, replace this section with M3 from `docs/architecture.md` Section 11. VOICE-7 (voice and photo values that disagree) moved to M3, where photo reading arrives.
