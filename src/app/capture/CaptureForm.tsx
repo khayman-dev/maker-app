@@ -7,9 +7,11 @@ import { Button, ButtonLink } from "@/components/Button";
 import { Chip } from "@/components/Chip";
 import { ErrorText } from "@/components/Field";
 import { AddPhotoTile, PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
+import { features } from "@/config/features";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
 import { createClient } from "@/lib/supabase/client";
+import { VoiceRecorder } from "./VoiceRecorder";
 
 // Per-device convenience only: the last item type picked, so bulk adding
 // the same type is one tap fewer.
@@ -45,6 +47,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const [pickedTypeId, setTypeId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
+  // A spoken description (VOICE-1). Not used yet: turning it into details comes next (M2).
+  const [recording, setRecording] = useState<File | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   // Preselect the last item type used on this device, until the user picks one.
@@ -179,6 +183,19 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               <p className="mt-2 text-small text-subtle">Add the back of the sleeve too, if you have it.</p>
             )}
           </section>
+
+          {features.voiceEntry && (
+            <section>
+              <h2 className="mb-3 text-label text-muted">Description (optional)</h2>
+              <VoiceRecorder onChange={setRecording} disabled={step === "saving"} />
+              {recording && (
+                <p className="mt-2 text-small text-subtle">
+                  Preview only: filling in details from a recording isn&apos;t connected yet. For now the recording is
+                  dropped when you save, and only the photo is saved.
+                </p>
+              )}
+            </section>
+          )}
 
           <section>
             <h2 className="mb-3 text-label text-muted">Item type</h2>
