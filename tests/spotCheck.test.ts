@@ -89,3 +89,11 @@ describe("the spot check", () => {
     expect(same).toBe(c);
   });
 });
+
+describe("startSpotCheck for some charts only", () => {
+  it("checks only the charts asked for, such as those a saved pattern hasn't checked", () => {
+    const check = startSpotCheck(charts(good45), ["body_measurement_chart"]);
+    expect(check.items.map((i) => i.chart)).toEqual(["body_measurement_chart"]);
+    expect(chartChecks(confirmCheck(check, 0, charts(good45)).check).body_measurement_chart).toBe("spot_checked");
+  });
+});

@@ -1,4 +1,5 @@
 import type { SleeveCharts } from "@/core/ai/readPatternSleeve";
+import type { ChartKey } from "@/core/capture/spotCheck";
 import type { Attributes } from "@/core/attributes/values";
 import type { Review, ReviewedDetails } from "@/core/voice/review";
 
@@ -65,10 +66,12 @@ export function disagreements(photo: Review, voice: Review): string[] {
 
 /**
  * A saved pattern's charts and lists, back in the shape the chart display
- * takes. Null when the pattern has none. Also says whether any chart is
- * still not checked.
+ * takes. Null when the pattern has none. Also says which charts are still
+ * not checked.
  */
-export function chartsFromAttributes(attributes: Attributes): { charts: SleeveCharts; notChecked: boolean } | null {
+export function chartsFromAttributes(
+  attributes: Attributes,
+): { charts: SleeveCharts; notChecked: boolean; unchecked: ChartKey[] } | null {
   const chart = (key: (typeof chartKeys)[number]) => {
     const saved = attributes[key] as SavedChart<unknown> | undefined;
     return saved && Array.isArray(saved.entries) ? saved : null;
@@ -83,6 +86,27 @@ export function chartsFromAttributes(attributes: Attributes): { charts: SleeveCh
     finished_measurements: chart("finished_measurements")?.entries ?? [],
   } as SleeveCharts;
   if (Object.values(charts).every((entries) => entries.length === 0)) return null;
-  const notChecked = chartKeys.some((key) => chart(key)?.check === "not_checked");
-  return { charts, notChecked };
+  const unchecked = chartKeys.filter((key) => chart(key)?.check === "not_checked");
+  return { charts, notChecked: unchecked.length > 0, unchecked };
+}
+
+/**
+ * A saved pattern's attributes after a spot check from the item screen
+ * (decision 0014). Each chart that was checked gets its entries, with any
+ * fixes, and its new mark. Charts left out of the check, and everything
+ * else, stay as they were.
+ */
+export function withSpotCheck(
+  attributes: Attributes,
+  charts: SleeveCharts,
+  checked: ChartKey[],
+  marks: Record<ChartKey, ChartCheck>,
+): Attributes {
+  const next: Attributes = { ...attributes };
+  for (const key of checked) {
+    const saved = attributes[key] as SavedChart<unknown> | undefined;
+    if (!saved || !Array.isArray(saved.entries)) continue;
+    next[key] = { check: marks[key], entries: charts[key] as unknown[] } satisfies SavedChart<unknown>;
+  }
+  return next;
 }

@@ -14,6 +14,7 @@ import { getItemTypes } from "@/core/capture/itemTypes";
 import { getItem } from "@/core/items/browse";
 import { formatDateAcquired } from "@/core/items/dates";
 import { createClient } from "@/lib/supabase/server";
+import { SavedSpotCheck } from "./SavedSpotCheck";
 import { WaitingDescription } from "./WaitingDescription";
 
 export const metadata: Metadata = {
@@ -137,11 +138,27 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
       {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
 
       {patternCharts && (
-        <PatternCharts
-          charts={patternCharts.charts}
-          lists={lists}
-          chartNote={patternCharts.notChecked ? "Saved as read, not checked yet. Check and edit charts on a computer." : null}
-        />
+        <>
+          {/* Charts saved as read can be spot-checked here (decision 0014). */}
+          <SavedSpotCheck
+            itemId={item.id}
+            attributes={item.attributes}
+            charts={patternCharts.charts}
+            unchecked={patternCharts.unchecked}
+            lists={lists}
+            photos={item.photos.flatMap((p) => (p.url ? [p.url] : []))}
+          />
+          <PatternCharts
+            charts={patternCharts.charts}
+            lists={lists}
+            chartNotes={Object.fromEntries(
+              (["yardage_chart", "body_measurement_chart", "finished_measurements"] as const).map((key) => [
+                key,
+                patternCharts.unchecked.includes(key) ? "Saved as read, not checked yet." : "Spot-checked.",
+              ]),
+            )}
+          />
+        </>
       )}
 
       {/* The text of what was said, kept with the item. There's no audio to play (VOICE-6). */}
