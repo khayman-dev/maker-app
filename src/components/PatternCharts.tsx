@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { SleeveCharts } from "@/core/ai/readPatternSleeve";
-import { gridRows, sizeOrder } from "@/core/attributes/chartGrid";
+import { gridRows, sizeOrder, widthLabel } from "@/core/attributes/chartGrid";
 import { viewCaption } from "@/core/attributes/patternViews";
 import type { Lists } from "@/core/attributes/types";
 import { SizeChart } from "./SizeChart";
@@ -78,8 +78,7 @@ export function PatternCharts({
             // A nap note every row shares goes in the title, so rows just name the width.
             const naps = new Set(rows.map((e) => e.nap ?? ""));
             const sharedNap = naps.size === 1 ? [...naps][0] : null;
-            const width = (e: (typeof rows)[number]) =>
-              e.fabric_width ? `${e.fabric_width.amount}${e.fabric_width.unit === "in" ? '"' : ` ${e.fabric_width.unit ?? ""}`}` : "No width";
+            const width = (e: (typeof rows)[number]) => widthLabel(e.fabric_width);
             return (
               <SizeChart
                 key={`${rows[0].material}|${rows[0].view ?? ""}`}

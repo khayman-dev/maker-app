@@ -161,7 +161,8 @@ export function sleevePrompt(simple: AttributeDefinition[], lists: Lists): strin
     "  - material: what the rows are for, as printed in the chart's headings, such as \"Fabric\", \"Contrast\", \"Lining\", or \"Fusible interfacing\". Use \"Fabric\" for the main fabric.",
     "  - view: only the view's label, such as \"A\" or \"A, B\". Never put the material in view. Use an empty string if the chart has no views.",
     "  - nap: if this row's width has a mark such as * or **, write only the short explanation for that one mark, such as \"with nap\" or \"without nap\". Count the marks exactly: *, **, and *** are different marks with different meanings, so match the row's mark to the same number of marks in the legend. Never copy the whole legend. If the row has no mark, use an empty string.",
-    "  - Write amount exactly as printed, such as \"2 3/8\" or \"1.6\", and unit as printed, such as \"yd\" or \"m\". Write fabric_width as printed without its marks, such as 45\" or 115 cm. Use an empty string for an empty cell.",
+    "  - Write amount exactly as printed, such as \"2 3/8\" or \"1.6\", and unit as printed, such as \"yd\" or \"m\". Write fabric_width as printed without its marks, such as 45\", 44/45\" (fabric 44 or 45 inches wide), or 115 cm. Use an empty string for an empty cell.",
+    "- When the same chart is printed twice, once in inches and yards and once in metric, read only the inches and yards one. Don't add the metric copy.",
     "- body_measurement_chart: one entry per size and measurement, such as bust, waist, and hip. Write the measurement name exactly as printed, such as \"Seat\" or \"Hip - 9 in below waist\". Never change it to a similar measurement. Write amount and unit as printed, including a range such as \"84-88\". If the chart gives the unit once, such as \"(cm)\" in a heading, use it for every entry. If the chart gives both inches and centimeters, use inches.",
     "- finished_measurements: the finished garment measurements, one entry per size, view, and measurement, such as finished bust or back length. Write the view label, or an empty string if it applies to all views. Write measurement, amount, and unit as printed. Put these here, not in notes.",
     "- Skip size conversion tables, such as EUR, UK, and US size equivalents. Don't put them in notes either.",
@@ -219,13 +220,13 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
     const where = `${material}, size ${size}${view ? `, view ${view}` : ""}`;
     const m = amountOf(str(r.amount), str(r.unit), where);
     if (!size || !m) continue;
-    const width = parseMeasurement(str(r.fabric_width).replace(/[*]+/g, "").replace(/["”″]$/, " in"));
+    const width = parseFabricWidth(str(r.fabric_width));
     yardage.push({
       size,
       view,
       material,
       nap: orNull(str(r.nap)),
-      fabric_width: width.ok ? width.value : null,
+      fabric_width: width,
       amount: m.amount,
       unit: m.unit,
       original_text: m.text,
@@ -273,6 +274,13 @@ export function checkSleeve(answer: unknown, definitions: AttributeDefinition[],
   // Only the charts this item type has.
   for (const key of chartKeys) if (!has.has(key)) charts[key] = [] as never;
 
+  // A width that's probably misread, such as 0.98", is listed once per width.
+  const oddWidths = new Set<string>();
+  for (const e of charts.yardage_chart) {
+    if (e.fabric_width && unlikelyWidth(e.fabric_width)) oddWidths.add(e.fabric_width.text);
+  }
+  for (const w of oddWidths) toCheck.push(`Fabric width "${w}" looks unlikely. Check the chart's widths.`);
+
   // Two amounts for the same size with no width to tell them apart can't be used.
   const seen = new Map<string, number>();
   for (const e of charts.yardage_chart) {
@@ -296,3 +304,34 @@ function measurementListKey(definitions: AttributeDefinition[]): string {
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+
+/** Fabric widths outside this range, in inches, are flagged as unlikely misreads. */
+const likelyWidthInches: [number, number] = [20, 120];
+
+/**
+ * Reads a fabric width as printed: 45", 115 cm, or alternative widths such
+ * as 44/45" (fabric 44 or 45 inches wide), which isn't a fraction. For
+ * alternatives the narrower width is the amount, since it needs the most
+ * fabric. The text as printed is kept (UNIT-1).
+ */
+export function parseFabricWidth(printed: string): Measurement | null {
+  const text = printed.replace(/[*]+/g, "").trim();
+  if (text === "") return null;
+  const alternatives = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*(.*)$/.exec(text);
+  if (alternatives && Number(alternatives[1]) >= 10) {
+    const unit = parseMeasurement(`1 ${alternatives[3].replace(/^["”″]$/, "in")}`.trim());
+    return {
+      amount: Math.min(Number(alternatives[1]), Number(alternatives[2])),
+      unit: unit.ok && unit.value ? unit.value.unit : "in",
+      text,
+    };
+  }
+  const single = parseMeasurement(text.replace(/["”″]$/, " in"));
+  return single.ok && single.value ? { ...single.value, text } : null;
+}
+
+/** A width that's probably a misread, such as one under 20" or over 120". */
+export function unlikelyWidth(width: Measurement): boolean {
+  const inches = width.unit === "cm" ? width.amount / 2.54 : width.unit === "m" ? width.amount * 39.37 : width.amount;
+  return width.unit !== null && (inches < likelyWidthInches[0] || inches > likelyWidthInches[1]);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountOnly, gridRows, sizeOrder } from "@/core/attributes/chartGrid";
+import { amountOnly, gridRows, sizeOrder, widthLabel } from "@/core/attributes/chartGrid";
 
 const e = (size: string, row: string, text: string, unit: string | null = "yd") => ({ size, row, original_text: text, unit });
 
@@ -36,5 +36,14 @@ describe("gridRows", () => {
     expect(gridRows(entries, ["6", "8", "10"], (x) => x.row)).toEqual([
       { label: "Bust", unit: null, cells: ["30 1/2 in", null, "82 cm"] },
     ]);
+  });
+});
+
+describe("widthLabel", () => {
+  it("writes widths like a sleeve", () => {
+    expect(widthLabel({ text: "45 in" })).toBe('45"');
+    expect(widthLabel({ text: '44/45"' })).toBe('44/45"');
+    expect(widthLabel({ text: "115 cm" })).toBe("115 cm");
+    expect(widthLabel(null)).toBe("No width");
   });
 });

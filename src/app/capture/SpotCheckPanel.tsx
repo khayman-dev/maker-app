@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/Button";
 import { ErrorText, TextInput } from "@/components/Field";
 import type { BodyMeasurementEntry, FinishedMeasurementEntry, SleeveCharts, YardageEntry } from "@/core/ai/readPatternSleeve";
-import { amountOnly } from "@/core/attributes/chartGrid";
+import { amountOnly, widthLabel } from "@/core/attributes/chartGrid";
 import { viewCaption } from "@/core/attributes/patternViews";
 import type { Lists } from "@/core/attributes/types";
 import { confirmCheck, setCheckText, type CheckItem, type SpotCheck } from "@/core/capture/spotCheck";
@@ -138,7 +138,7 @@ function describe(item: CheckItem, charts: SleeveCharts, lists: Lists): string {
   const e = entryOf(item, charts);
   if (item.chart === "yardage_chart") {
     const y = e as YardageEntry;
-    const width = y.fabric_width ? `${y.fabric_width.amount}${y.fabric_width.unit === "in" ? '"' : ` ${y.fabric_width.unit ?? ""}`} wide` : "no width";
+    const width = y.fabric_width ? `${widthLabel(y.fabric_width)} wide` : "no width";
     return [y.material, viewCaption(y.view, charts.views, { maxNameLength: 24 }), width, y.nap, `size ${y.size}`].filter(Boolean).join(", ");
   }
   if (item.chart === "body_measurement_chart") {
