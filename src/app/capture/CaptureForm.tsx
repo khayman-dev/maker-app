@@ -184,7 +184,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
           <section className="flex flex-col items-center gap-4 text-center">
             {photos[0] && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photos[0].preview} alt="" className="max-h-64 rounded-xl object-contain" />
+              <img src={photos[0].preview} alt="" className="max-h-40 rounded-xl object-contain" />
             )}
             <p className="text-lg font-medium">
               Saved {savedType}
@@ -195,11 +195,21 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               {savedDetails > 0 ? "You can change or add details later." : "You can add details later."}
               {savedCount > 1 && ` ${savedCount} items added this session.`}
             </p>
+            {/* Near the top, so it's in view without scrolling. With a waiting
+                recording, the panel below has its own Open item button instead. */}
+            {savedItemId && kept !== "kept" && (
+              <ButtonLink href={`/items/${savedItemId}`} variant="quiet">
+                View item
+              </ButtonLink>
+            )}
             {kept === "kept" && savedItemId && (
-              <div className="flex flex-col items-center gap-1 rounded-xl bg-surface p-4">
+              <div className="flex w-full flex-col items-center gap-2 rounded-xl bg-surface p-4">
                 <p className="text-body">
-                  Your description couldn&apos;t be read, so it&apos;s kept on this phone. Open the item to try it again.
+                  Your recording couldn&apos;t be interpreted yet. Open the item to try again.
                 </p>
+                <ButtonLink href={`/items/${savedItemId}`} variant="secondary" fullWidth>
+                  Open item
+                </ButtonLink>
                 <Button
                   variant="quietDanger"
                   onClick={async () => {
@@ -214,13 +224,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             {kept === "discarded" && <p className="text-small text-subtle">Recording discarded.</p>}
             {kept === "not_kept" && (
               <p className="text-small text-subtle">
-                Your description couldn&apos;t be read or kept on this phone. You can type the details on the item instead.
+                Your recording couldn&apos;t be interpreted or kept on this phone. You can type the details on the item instead.
               </p>
-            )}
-            {savedItemId && (
-              <ButtonLink href={`/items/${savedItemId}`} variant="quiet">
-                View item
-              </ButtonLink>
             )}
           </section>
           <ActionBar>
@@ -278,7 +283,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               {failedAudio && (
                 <p className="mt-2 text-small text-subtle">
                   {photos.length > 0
-                    ? "If you save now, the photo is saved and your recording stays on this phone, so you can try again later."
+                    ? "Save now to keep the photo. You can try the recording again later from the item."
                     : "Add a photo to save the item now, or try again."}
                 </p>
               )}
