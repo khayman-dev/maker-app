@@ -33,15 +33,16 @@ const blankToNull = (s: string) => (s.trim() === "" ? null : s.trim());
 
 /**
  * Checks the edit form and builds the update (STASH-1, STASH-2).
- * Every field may be blank (rough records), but a saved item needs a name
- * or a photo (requirements Section 6). The status must be one the item
+ * Every field may be blank (rough records), but a saved item needs at least
+ * one of a name, a photo, a detail, notes, or spoken description text
+ * (requirements Section 6), so it never shows up empty. The status must be one the item
  * type allows. A status the screen doesn't offer, such as allocated with
  * the add-on off, is left as it is unless the user picks another.
  */
 export function validateItemForm(
   form: ItemForm,
   original: ItemForm,
-  context: { photoCount: number; statusOptions: string[]; isConsumable: boolean },
+  context: { photoCount: number; hasDetails: boolean; statusOptions: string[]; isConsumable: boolean },
   today = new Date(),
 ): { ok: true; update: ItemUpdate } | { ok: false; errors: FormErrors } {
   const errors: FormErrors = {};
@@ -49,7 +50,10 @@ export function validateItemForm(
   const changed = (key: keyof ItemForm) => form[key] !== original[key];
 
   const name = blankToNull(form.name);
-  if (!name && context.photoCount === 0) errors.name = "Add a name, since this item has no photo.";
+  const hasNotes = form.notes.trim() !== "";
+  if (!name && context.photoCount === 0 && !context.hasDetails && !hasNotes) {
+    errors.name = "Add a name, a photo, or some details, so the item isn't empty.";
+  }
   if (changed("name")) update.name = name;
 
   if (changed("storageLocation")) update.storage_location = blankToNull(form.storageLocation);

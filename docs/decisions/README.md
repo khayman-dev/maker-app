@@ -16,6 +16,7 @@ One short record per major choice. Number them in order. Never edit an accepted 
 | [0010](0010-design-values-in-theme-file.md) | Design values in one theme file, used through named Tailwind classes | Accepted |
 | [0011](0011-home-screen-app-updates-itself.md) | The home screen app checks for a newer version and reloads | Accepted |
 | [0012](0012-ai-service-layer.md) | AI service layer in core, with the official SDKs and one model file | Accepted |
+| [0013](0013-item-titles-from-details.md) | Unnamed items show a title built from details chosen in data | Accepted |
 
 ## Template
 

@@ -50,7 +50,7 @@ const blank: ItemForm = {
   remaining: "",
   notes: "",
 };
-const fabric = { photoCount: 1, statusOptions: ["wishlist", "available", "used", "removed"], isConsumable: true };
+const fabric = { photoCount: 1, hasDetails: false, statusOptions: ["wishlist", "available", "used", "removed"], isConsumable: true };
 const check = (changes: Partial<ItemForm>, context = fabric, original = blank) =>
   validateItemForm({ ...original, ...changes }, original, context, today);
 
@@ -70,11 +70,14 @@ describe("editing shared fields (STASH-1, STASH-2)", () => {
     expect(check({}, { ...fabric, photoCount: 1 }).ok).toBe(true);
   });
 
-  it("needs a name when the item has no photo", () => {
-    expect(check({ notes: "x" }, { ...fabric, photoCount: 0 })).toEqual({
+  it("needs a name, a photo, details, or notes, so the item isn't empty (requirements Section 6)", () => {
+    expect(check({ storageLocation: "Shelf" }, { ...fabric, photoCount: 0 })).toEqual({
       ok: false,
-      errors: { name: "Add a name, since this item has no photo." },
+      errors: { name: "Add a name, a photo, or some details, so the item isn't empty." },
     });
+    expect(check({ name: "Tweed" }, { ...fabric, photoCount: 0 }).ok).toBe(true);
+    expect(check({}, { ...fabric, photoCount: 0, hasDetails: true }).ok).toBe(true);
+    expect(check({ notes: "From a market" }, { ...fabric, photoCount: 0 }).ok).toBe(true);
   });
 
   it("clears a field the user empties", () => {
