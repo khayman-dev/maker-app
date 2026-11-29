@@ -12,11 +12,12 @@ import { addOwnListValue } from "@/core/attributes/ownValues";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
 import { discardPendingAudio, keepPendingAudio } from "@/core/voice/pendingAudio";
-import { chartAttributes, combineDetails } from "@/core/capture/patternRead";
+import { chartAttributes, combineDetails, conflicts, type Choice } from "@/core/capture/patternRead";
 import { chartChecks, startSpotCheck, type SpotCheck } from "@/core/capture/spotCheck";
 import type { PatternRead as PatternReadResult } from "@/core/capture/readPattern";
 import { readReview, type Review } from "@/core/voice/review";
 import { createClient } from "@/lib/supabase/client";
+import { ChooseValues } from "./ChooseValues";
 import { PatternRead } from "./PatternRead";
 import { VoiceDescription } from "./VoiceDescription";
 
@@ -67,6 +68,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   // The spot check of the read's charts (CAP-6, decision 0014).
   const [spotCheck, setSpotCheck] = useState<SpotCheck | null>(null);
   const [photoReview, setPhotoReview] = useState<Review | null>(null);
+  // The user's pick where the photos and the spoken description disagree (VOICE-7).
+  const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [readingPattern, setReadingPattern] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -121,6 +124,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     setPatternRead((read) => (read ? { ...read, proposal: { ...read.proposal, charts } } : read));
   }, []);
   const isPattern = itemTypes.find((t) => t.id === typeId)?.key === "pattern";
+  // Details the photos and the spoken description give differently (VOICE-7).
+  const valueConflicts = isPattern && photoReview && review ? conflicts(photoReview, review) : [];
 
   // Adds the user's own list value straight away (STASH-3), as the edit screen does.
   async function addOwn(listKey: string, label: string): Promise<ListValue> {
@@ -142,7 +147,13 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
       setMessage("Check the details marked above.");
       return;
     }
-    let details = combineDetails(photoRead?.ok ? photoRead.details : null, voiceRead?.ok ? voiceRead.details : null) ?? undefined;
+    const unchosen = valueConflicts.filter((c) => !choices[c.key]);
+    if (unchosen.length > 0) {
+      setMessage(`Choose which ${unchosen.map((c) => c.label.toLowerCase()).join(" and ")} to keep, under Choose one.`);
+      return;
+    }
+    let details =
+      combineDetails(photoRead?.ok ? photoRead.details : null, voiceRead?.ok ? voiceRead.details : null, choices) ?? undefined;
     if (isPattern && patternRead) {
       // Charts are saved as read, marked not checked yet (decision 0014).
       // Charts with every entry to check confirmed are saved spot-checked; the rest not checked yet.
@@ -193,6 +204,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     setPatternRead(null);
     setSpotCheck(null);
     setPhotoReview(null);
+    setChoices({});
     setFailedAudio(null);
     setKept("none");
     setMessage(null);
@@ -333,12 +345,20 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
                 onSpotCheck={setSpotCheck}
                 review={photoReview}
                 onReview={onPhotoReview}
-                voiceReview={review}
                 onAddOwn={addOwn}
                 onWorking={setReadingPattern}
                 disabled={step === "saving"}
               />
             </section>
+          )}
+
+          {valueConflicts.length > 0 && (
+            <ChooseValues
+              conflicts={valueConflicts}
+              choices={choices}
+              onChoose={(key, choice) => setChoices((current) => ({ ...current, [key]: choice }))}
+              disabled={step === "saving"}
+            />
           )}
 
           <section>

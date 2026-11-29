@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SleeveCharts } from "@/core/ai/readPatternSleeve";
 import type { AttributeDefinition } from "@/core/attributes/types";
 import type { Attributes } from "@/core/attributes/values";
-import { chartAttributes, chartsFromAttributes, combineDetails, disagreements, readFound, withSpotCheck } from "@/core/capture/patternRead";
+import { chartAttributes, chartsFromAttributes, combineDetails, conflicts, readFound, withSpotCheck } from "@/core/capture/patternRead";
 import { startPhotoReview, startReview } from "@/core/voice/review";
 
 // Sample data only (OSS-3).
@@ -84,23 +84,34 @@ describe("combining a pattern read with a spoken description", () => {
     expect(voice.source).toBe("voice");
   });
 
-  it("lists details the two disagree on, keeping what was said", () => {
-    expect(disagreements(photo, voice)).toEqual([
-      'Pattern number: you said "1243", the photos say "1234". What you said is kept.',
-    ]);
+  it("lists details the two disagree on, with both values (VOICE-7)", () => {
+    expect(conflicts(photo, voice)).toEqual([{ key: "pattern_number", label: "Pattern number", photo: "1234", voice: "1243" }]);
   });
 
-  it("keeps what was said where both give a detail, and both sets of notes", () => {
-    const combined = combineDetails(
-      { attributes: { brand: "Sample Patterns", pattern_number: "1234" }, notes: "From the sleeve.", spokenText: null },
-      { attributes: { pattern_number: "1243" }, notes: "From a market.", spokenText: "Sample brand pattern 1243." },
-    );
-    expect(combined).toEqual({
+  it("shows list values by their labels", () => {
+    const sizes: AttributeDefinition = { ...def("garment_type", "Garment type"), dataType: "list", listKey: "garment_type" };
+    const item = (value: string, label: string) => ({ id: value, listKey: "garment_type", value, label, isOwn: false });
+    const lists = { garment_type: [item("dress", "Dress"), item("top", "Top")] };
+    const p = startPhotoReview({ proposal: { values: [value("garment_type", "Garment type", "dress")], notes: "" }, definitions: [sizes], lists });
+    const v = startReview({ transcript: "A top.", proposal: { values: [value("garment_type", "Garment type", "top")], notes: "" }, definitions: [sizes], lists });
+    expect(conflicts(p, v)).toEqual([{ key: "garment_type", label: "Garment type", photo: "Dress", voice: "Top" }]);
+  });
+
+  const photoDetails = { attributes: { brand: "Sample Patterns", pattern_number: "1234" }, notes: "From the sleeve.", spokenText: null };
+  const voiceDetails = { attributes: { pattern_number: "1243" }, notes: "From a market.", spokenText: "Sample brand pattern 1243." };
+
+  it("keeps what was said where both give a detail and nothing was chosen, and both sets of notes", () => {
+    expect(combineDetails(photoDetails, voiceDetails)).toEqual({
       attributes: { brand: "Sample Patterns", pattern_number: "1243" },
       notes: "From the sleeve.\n\nFrom a market.",
       spokenText: "Sample brand pattern 1243.",
     });
     expect(combineDetails(null, null)).toBeNull();
+  });
+
+  it("keeps the value the user chose (VOICE-7)", () => {
+    expect(combineDetails(photoDetails, voiceDetails, { pattern_number: "photo" })?.attributes.pattern_number).toBe("1234");
+    expect(combineDetails(photoDetails, voiceDetails, { pattern_number: "voice" })?.attributes.pattern_number).toBe("1243");
   });
 });
 
