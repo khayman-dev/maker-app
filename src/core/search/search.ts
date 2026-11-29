@@ -19,6 +19,8 @@ export type SearchItem = {
   dateAcquired: string | null;
   dateAcquiredPrecision: string | null;
   notes: string | null;
+  /** Text of each spoken description recorded for the item (VOICE-6). */
+  spokenTexts: string[];
   attributes: Record<string, unknown>;
   createdAt: string;
   thumbnailUrl: string | null;
@@ -67,13 +69,13 @@ export function normalize(text: string): string {
 }
 
 /**
- * Everything a keyword can match: name, type, notes, location, and every
- * attribute as shown (list labels, measurement text), with the attribute's
- * own name, so "print" finds fabrics that have a print recorded (SRCH-1).
- * Spoken description text joins in M2.
+ * Everything a keyword can match: name, type, notes, location, spoken
+ * description text, and every attribute as shown (list labels, measurement
+ * text), with the attribute's own name, so "print" finds fabrics that have a
+ * print recorded (SRCH-1).
  */
 export function searchText(item: SearchItem, context: SearchContext): string {
-  const parts = [item.name, item.notes, item.storageLocation, context.typeLabels[item.itemTypeId]];
+  const parts = [item.name, item.notes, item.storageLocation, context.typeLabels[item.itemTypeId], ...item.spokenTexts];
   for (const def of context.definitions[item.itemTypeId] ?? []) {
     const shown = formatAttribute(def, item.attributes[def.key], context.lists);
     if (shown) parts.push(def.label, shown);

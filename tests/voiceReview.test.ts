@@ -53,6 +53,7 @@ describe("review", () => {
       details: {
         attributes: { fiber: ["cotton"], color: "navy", length: { amount: 2.5, unit: "yd", text: "2.5 yd" } },
         notes: "For a summer shirt.",
+        spokenText: "Two and a half yards of navy cotton.",
       },
     });
   });
@@ -64,7 +65,10 @@ describe("review", () => {
     review = removeReviewValue(review, "fiber");
     review = { ...review, notes: "  " };
     const read = readReview(review);
-    expect(read).toEqual({ ok: true, details: { attributes: { length: { amount: 3, unit: "m", text: "3 m" } }, notes: null } });
+    expect(read).toEqual({
+      ok: true,
+      details: { attributes: { length: { amount: 3, unit: "m", text: "3 m" } }, notes: null, spokenText: "Two and a half yards of navy cotton." },
+    });
   });
 
   it("marks a value that can't be saved, and clears the mark once it changes", () => {
@@ -81,6 +85,6 @@ describe("review", () => {
   it("starts empty when nothing was heard", () => {
     const review = startReview({ ...result, transcript: "", proposal: { values: [], notes: "" } });
     expect(review.keys).toEqual([]);
-    expect(readReview(review)).toEqual({ ok: true, details: { attributes: {}, notes: null } });
+    expect(readReview(review)).toEqual({ ok: true, details: { attributes: {}, notes: null, spokenText: null } });
   });
 });

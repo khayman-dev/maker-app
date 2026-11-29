@@ -19,7 +19,7 @@ export type Review = {
 };
 
 /** Details read from a review, ready to save with the item. */
-export type ReviewedDetails = { attributes: Attributes; notes: string | null };
+export type ReviewedDetails = { attributes: Attributes; notes: string | null; spokenText: string | null };
 
 export function startReview(result: DescribeResult): Review {
   const proposed = new Map(result.proposal.values.map((v) => [v.key, v]));
@@ -72,5 +72,9 @@ export function readReview(review: Review): { ok: true; details: ReviewedDetails
   }
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   const notes = review.notes.trim();
-  return { ok: true, details: { attributes, notes: notes === "" ? null : notes } };
+  const spokenText = review.transcript.trim();
+  return {
+    ok: true,
+    details: { attributes, notes: notes === "" ? null : notes, spokenText: spokenText === "" ? null : spokenText },
+  };
 }

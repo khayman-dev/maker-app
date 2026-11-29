@@ -43,6 +43,8 @@ export type ItemDetail = {
   dateAcquiredPrecision: string | null;
   remainingText: string | null;
   notes: string | null;
+  /** Text of each spoken description, oldest first (VOICE-6). */
+  spokenDescriptions: { text: string; createdAt: string }[];
   attributes: Record<string, unknown>;
   collectionTypeId: string;
   createdAt: string;
@@ -54,7 +56,7 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
   const { data, error } = await supabase
     .from("items")
     .select(
-      "id, name, item_type_id, collection_type_id, status, storage_location, date_acquired, date_acquired_precision, remaining_text, notes, attributes, created_at, photos(id, storage_path, thumbnail_path, position, width, height)",
+      "id, name, item_type_id, collection_type_id, status, storage_location, date_acquired, date_acquired_precision, remaining_text, notes, attributes, created_at, photos(id, storage_path, thumbnail_path, position, width, height), spoken_descriptions(text, created_at)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -77,6 +79,9 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
     dateAcquiredPrecision: data.date_acquired_precision,
     remainingText: data.remaining_text,
     notes: data.notes,
+    spokenDescriptions: [...(data.spoken_descriptions ?? [])]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((d) => ({ text: d.text, createdAt: d.created_at })),
     attributes: (data.attributes ?? {}) as Record<string, unknown>,
     collectionTypeId: data.collection_type_id,
     createdAt: data.created_at,
