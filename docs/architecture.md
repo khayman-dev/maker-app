@@ -319,6 +319,7 @@ The repo goes public so technical makers can run their own copy and adapt it to 
 - README (OSS-4, OSS-6): what the app does, screenshots, the outside accounts needed (Supabase, Vercel, Resend, Anthropic, OpenAI), setup steps in order (migrations from both folders, seeds, email settings, environment variables), and a note that it's a personal project shared as is.
 - Build-your-own guide (OSS-5): how to add a collection type, item types, attributes, and starting lists, and optionally rules, using Claude Code with `CLAUDE.md` and `/docs`.
 - A last check of the repo and its history for secrets and personal data before it goes public.
+- When the repo goes public, protect `main`: require a pull request before merging (0 approvals, since the owner can't approve their own), block force pushes, and restrict deletions. On a free GitHub account, branch protection only applies to public repos, so it isn't set while the repo is private. Until then, Claude Code never pushes to `main` (CLAUDE.md). Noted 2026-11-29.
 
 **Reading is tuned per craft (noted 2026-11-29, during M3):**
 

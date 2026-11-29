@@ -73,7 +73,7 @@ describe("checkSleeve (CAP-4, UNIT-1)", () => {
       view: "A",
       material: "Fabric",
       nap: "with nap",
-      fabric_width: { amount: 45, unit: "in", text: "45 in" },
+      fabric_width: { amount: 45, unit: "in", text: '45"' },
       amount: 2.375,
       unit: "yd",
       original_text: "2 3/8 yd",
@@ -170,5 +170,26 @@ describe("readPatternSleeveWith", () => {
     expect(prompt).toContain("Never change it to a similar measurement");
     const keys = (sleeveSchema(simple) as { properties: { values: { items: { properties: { key: { enum: string[] } } } } } }).properties.values.items.properties.key.enum;
     expect(keys).toEqual(["brand", "pattern_number", "garment_type", "sizes"]);
+  });
+});
+
+describe("fabric widths", () => {
+  it("reads alternative widths such as 44/45\" as the narrower width, not a fraction", async () => {
+    const { parseFabricWidth } = await import("@/core/ai/readPatternSleeve");
+    expect(parseFabricWidth('44/45"')).toEqual({ amount: 44, unit: "in", text: '44/45"' });
+    expect(parseFabricWidth("58/60 in")).toEqual({ amount: 58, unit: "in", text: "58/60 in" });
+    expect(parseFabricWidth('60"**')).toEqual({ amount: 60, unit: "in", text: '60"' });
+    expect(parseFabricWidth("115cm")).toEqual({ amount: 115, unit: "cm", text: "115cm" });
+    expect(parseFabricWidth("")).toBeNull();
+  });
+
+  it("flags a width that's probably misread", async () => {
+    const { checkSleeve } = await import("@/core/ai/readPatternSleeve");
+    const read = checkSleeve(
+      { yardage_chart: [{ material: "Fabric", view: "A", fabric_width: '3/4"', nap: "", size: "8", amount: "3", unit: "yd" }] },
+      definitions,
+      lists,
+    );
+    expect(read.toCheck).toEqual(['Fabric width "3/4"" looks unlikely. Check the chart\'s widths.']);
   });
 });

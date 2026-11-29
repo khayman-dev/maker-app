@@ -9,7 +9,9 @@ import { disagreements } from "@/core/capture/patternRead";
 import { startPatternRead, type PatternRead as PatternReadResult } from "@/core/capture/readPattern";
 import { keepScreenOn } from "@/core/capture/wakeLock";
 import { startPhotoReview, type Review } from "@/core/voice/review";
+import type { SpotCheck } from "@/core/capture/spotCheck";
 import { ReviewPanel } from "./ReviewPanel";
+import { SpotCheckPanel } from "./SpotCheckPanel";
 
 /**
  * Reads a pattern from its photos on Add an item (CAP-4). The short details
@@ -22,8 +24,12 @@ import { ReviewPanel } from "./ReviewPanel";
  */
 export function PatternRead({
   photos,
+  photoPreviews,
+  spotCheck,
+  onSpotCheck,
   read,
   onRead,
+  onChartsCorrected,
   review,
   onReview,
   voiceReview,
@@ -32,8 +38,15 @@ export function PatternRead({
   disabled,
 }: {
   photos: Blob[];
+  /** Preview addresses of the same photos, to compare with in the spot check. */
+  photoPreviews: string[];
+  spotCheck: SpotCheck | null;
+  onSpotCheck: (check: SpotCheck) => void;
   read: PatternReadResult | null;
+  /** A new read. */
   onRead: (read: PatternReadResult | null) => void;
+  /** A chart entry corrected in the spot check. */
+  onChartsCorrected: (charts: PatternReadResult["proposal"]["charts"]) => void;
   review: Review | null;
   onReview: (review: Review | null) => void;
   /** A spoken description's review, to point out details the two disagree on. */
@@ -118,6 +131,17 @@ export function PatternRead({
             </div>
           )}
           <ReviewPanel review={review} onChange={onReview} onAddOwn={onAddOwn} disabled={disabled} />
+          {spotCheck && (
+            <SpotCheckPanel
+              check={spotCheck}
+              onCheck={onSpotCheck}
+              charts={read.proposal.charts}
+              onCharts={onChartsCorrected}
+              lists={read.lists}
+              photos={photoPreviews}
+              disabled={disabled}
+            />
+          )}
           {/* Fabric advice stays in view; the charts fold away until wanted. */}
           <PatternCharts charts={read.proposal.charts} lists={read.lists} headingLevel="h3" parts="lists" />
           {countCharts(read) > 0 && (
@@ -131,7 +155,7 @@ export function PatternRead({
               lists={read.lists}
               headingLevel="h3"
               parts="charts"
-              chartNote="Saved as read, not checked yet. You can check and edit charts on a computer later."
+              chartNote="Charts you spot-check above are saved as spot-checked. You can check and edit whole charts on a computer later."
             />
           )}
         </>

@@ -63,3 +63,9 @@ export function gridRows<T extends Entry>(entries: T[], sizes: string[], rowLabe
     };
   });
 }
+
+/** A fabric width as printed, written like a sleeve: "45 in" → 45", "44/45"" stays, "115 cm" stays. */
+export function widthLabel(width: { text: string } | null): string {
+  if (!width) return "No width";
+  return width.text.trim().replace(/\s*(?:in|inch|inches)\.?$/i, '"');
+}

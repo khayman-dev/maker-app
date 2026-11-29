@@ -17,12 +17,16 @@ export type SavedChart<T> = { check: ChartCheck; entries: T[] };
 const chartKeys = ["yardage_chart", "body_measurement_chart", "finished_measurements"] as const;
 const listKeys = ["views", "fabric_recommendations", "notions_required"] as const;
 
-/** The read's charts and lists as pattern attributes. Empty ones are left out. */
-export function chartAttributes(charts: SleeveCharts, check: ChartCheck): Attributes {
+/**
+ * The read's charts and lists as pattern attributes. Empty ones are left out.
+ * The check mark is one for all charts, or one per chart.
+ */
+export function chartAttributes(charts: SleeveCharts, check: ChartCheck | Partial<Record<(typeof chartKeys)[number], ChartCheck>>): Attributes {
   const attributes: Attributes = {};
   for (const key of chartKeys) {
     const entries = charts[key] as unknown[];
-    if (entries.length > 0) attributes[key] = { check, entries } satisfies SavedChart<unknown>;
+    const mark = typeof check === "string" ? check : (check[key] ?? "not_checked");
+    if (entries.length > 0) attributes[key] = { check: mark, entries } satisfies SavedChart<unknown>;
   }
   for (const key of listKeys) {
     const entries = charts[key] as unknown[];
