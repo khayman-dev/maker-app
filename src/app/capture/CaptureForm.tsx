@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { ActionBar } from "@/components/ActionBar";
+import { BackButton } from "@/components/BackButton";
 import { Button, ButtonLink } from "@/components/Button";
 import { Chip } from "@/components/Chip";
 import { ErrorText } from "@/components/Field";
@@ -199,9 +200,9 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
           <ErrorText>{message}</ErrorText>
 
           <ActionBar>
-            <ButtonLink href="/" variant="secondary" size="large">
-              Done
-            </ButtonLink>
+            <BackButton fallbackHref="/" variant="secondary" size="large">
+              {savedCount > 0 ? "Done" : "Cancel"}
+            </BackButton>
             <Button size="large" className="flex-1" onClick={onSave} disabled={photos.length === 0 || !typeId || busy}>
               {step === "saving" ? "Saving…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
             </Button>
