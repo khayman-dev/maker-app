@@ -237,7 +237,7 @@ The match module has a simple interface, so AI matching can be added beside it l
 
 The Claude and OpenAI API accounts are separate from Claude and ChatGPT subscriptions. Set a monthly spend limit on each.
 
-**Beta (three to five testers):** the main new cost is AI. A tester who bulk captures 100 to 200 patterns costs roughly $2 to $10 in sleeve reads, and voice recordings add little. With five testers, plan on up to about $25 to $50 more in the first month, then less once stashes are entered. That can push the total past $50 for a month, so set BETA-5's limit from the alpha's real cost per read, and keep the provider spend limits as a backstop. These are estimates; check them against the alpha's actual bills.
+**Beta (three to five testers):** the main new cost is AI. A tester who bulk captures 100 to 200 patterns costs roughly $2 to $10 in sleeve reads, and voice recordings add little. With five testers, plan on about $10 to $50 more in the first month, then less once stashes are entered. That can push the total past $50 for a month, so set BETA-5's limit from the alpha's real cost per read, and keep the provider spend limits as a backstop. These are estimates; check them against the alpha's actual bills.
 
 ## 11. Build plan
 
