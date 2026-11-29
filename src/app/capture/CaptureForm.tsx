@@ -190,7 +190,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               <VoiceRecorder onChange={setRecording} disabled={step === "saving"} />
               {recording && (
                 <p className="mt-2 text-small text-subtle">
-                  Turning a description into details isn&apos;t ready yet, so this recording isn&apos;t saved with the item.
+                  Preview only: filling in details from a recording isn&apos;t connected yet. For now the recording is
+                  dropped when you save, and only the photo is saved.
                 </p>
               )}
             </section>

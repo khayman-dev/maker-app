@@ -8,6 +8,10 @@ import { canRecord, useVoiceRecorder } from "@/core/voice/useVoiceRecorder";
 
 const subscribeNever = () => () => {};
 
+/** How the recording is used and kept (VOICE-6, VOICE-8), shown before and after recording. */
+const audioUseNote =
+  "Your recording is only used to fill in this item's details. It's sent to a speech-to-text service and turned into text, which is kept with the item. The audio is deleted once the text is saved, and can't be played back.";
+
 /**
  * Record a spoken description of the item, with or without a photo, for any
  * item type (VOICE-1). One clear control: Record, then Stop (MOB-7). The
@@ -55,8 +59,8 @@ export function VoiceRecorder({
           <p className="flex-1 text-body" role="status">
             Recorded <span className="tabular-nums text-muted">{formatDuration(state.seconds)}</span>
           </p>
-          <Button variant="secondary" onClick={start} disabled={disabled}>
-            Record again
+          <Button variant="secondary" onClick={start} disabled={disabled} aria-describedby="replace-hint">
+            Replace
           </Button>
           <Button variant="quietDanger" onClick={discard} disabled={disabled}>
             Delete
@@ -73,12 +77,17 @@ export function VoiceRecorder({
           <MicIcon /> {state.status === "starting" ? "Starting…" : "Describe it out loud"}
         </Button>
       )}
-      {state.status === "recorded" && state.note && <p className="text-small text-subtle">{state.note}</p>}
-      {state.status === "idle" && (
+      {state.status === "recorded" && (
+        <p id="replace-hint" className="text-small text-subtle">
+          {state.note && `${state.note} `}Replace deletes this recording and starts a new one.
+        </p>
+      )}
+      {(state.status === "idle" || state.status === "error") && (
         <p className="text-small text-subtle">
           Say what it is, such as &ldquo;two and a half yards of navy cotton lawn&rdquo;. Tap Stop when you&apos;re done.
         </p>
       )}
+      {state.status !== "recording" && <p className="text-small text-subtle">{audioUseNote}</p>}
       <ErrorText>{state.status === "error" ? state.message : null}</ErrorText>
     </div>
   );
