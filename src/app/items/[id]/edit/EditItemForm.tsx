@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { addOwnListValue } from "@/core/attributes/ownValues";
 import type { AttributeDefinition, ListValue, Lists } from "@/core/attributes/types";
 import {
@@ -68,6 +68,12 @@ export function EditItemForm({
   const [errors, setErrors] = useState<FormErrors>({});
   const [busy, setBusy] = useState<"saving" | "deleting" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The confirmation opens at the bottom of the form, under the Save bar.
+  // Scroll it into view so "Delete for good" can be seen (DATA-2).
+  const confirmRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (confirmDelete) confirmRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [confirmDelete]);
   const [photos, setPhotos] = useState<EditablePhoto[]>(initialPhotos);
   const photoCount = photos.length;
   const [attributes, setAttributes] = useState<AttributeForm>(initialAttributes);
@@ -246,7 +252,7 @@ export function EditItemForm({
 
       <div className="border-t border-line-soft pt-4">
         {confirmDelete ? (
-          <div className="flex flex-col gap-3">
+          <div ref={confirmRef} className="flex flex-col gap-3">
             <p className="text-small">Delete this {typeLabel.toLowerCase()} and its photos for good? This can&rsquo;t be undone.</p>
             <Button variant="danger" fullWidth onClick={onDelete} disabled={busy !== null}>
               {busy === "deleting" ? "Deleting…" : "Delete for good"}
