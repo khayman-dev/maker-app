@@ -14,24 +14,24 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 ## Current milestone
 
-**M3 Pattern reading (core).** Goal: photograph a pattern sleeve, front and back, and the app proposes its details, including the whole yardage and body measurement charts. Nothing is saved until the user reviews it. Covers CAP-4, CAP-6, CAP-7, and VOICE-7 (`docs/architecture.md` Section 11). Bulk capture (CAP-8 to CAP-10) moved to Later on 2026-11-29 (decision 0016).
+**M8a Open-source release of the core.** Goal: make the repo public with the core inventory app, so others can run and adapt it, and the project can be shown (decision 0017). Covers OSS-1 to OSS-7 (`docs/architecture.md` Sections 11 and 13). The add-on's started code is included as work in progress. Target: 2026-11-30.
 
-- [x] Early test: before building sleeve reading, try Claude on photos of five real pattern sleeves and check how well it reads the yardage and body measurement charts (architecture Sections 11 and 15). The photos are personal, so they stay out of the repo (OSS-3). Use the preview-only page `/test/sleeve`, which shows everything read and saves nothing. Done 2026-11-29 with five patterns. It led to fabric widths per yardage row, materials and nap notes, up to six photos, finished garment measurements, ranges, measurement names kept as printed, and sleeve-style tables (#44 to #48).
-- [x] AI use count: an `ai_jobs` table, with a row for every photo read and voice recording, and the monthly count in the AI layer. `STASH_AI_MONTHLY_LIMIT` stays unset for the alpha (BETA-5, architecture Section 6). This was planned for M2 and M3, so voice recordings start counting too.
-- [x] Sleeve reading: `readPatternSleeve` in `src/core/ai/` proposes pattern details from up to six photos of the sleeve and/or instructions, including views, fabric recommendations, the yardage chart, the body measurement chart, finished garment measurements, notions, and sizes (CAP-4, decision 0015). Done 2026-11-29 (#50, #51).
-- [x] Review a sleeve read on Add an item before saving. Each short detail is correctable or removable. Each chart (yardage, body measurements, finished measurements) gets consistency checks and a spot check of one entry plus any flagged entries, and is saved marked as spot-checked. The whole chart can be viewed and edited on the item later (CAP-6, decision 0014). Wherever charts are shown, name each view with its description, such as "View A (Jacket)" (`viewCaption` in `src/core/attributes/patternViews.ts`). Asked for by the product owner on 2026-11-29. Built in steps: (1) read and review the short details on Add an item, with charts saved as read and marked "not checked yet", and charts shown read-only on the item screen; (2) the spot check before saving on Add an item, then for patterns already saved as not checked, from the item screen; (3) editing charts on a computer only, not on the phone (product owner, 2026-11-29). Steps 1 and 2 are done (2026-11-29). Step 3 is split in two: (3a) change, clear, or fill in any amount in the grid, with a tick box that marks a chart "checked" (product owner, 2026-11-29); (3b) add or remove rows and sizes, and rename row labels such as widths and measurement names. Done 2026-11-29 (#50 to #54).
-- [x] When a photo can't be read: keep the photos and ask the user to retake them, with tips on background and lighting. Charts are never typed in by hand; short details can still be typed on the item (CAP-7, product owner, 2026-11-29). Done 2026-11-29 (#55).
-- [ ] When a spoken description and a photo read propose different values for the same detail, show both and let the user choose (VOICE-7). In review.
+- [ ] Re-arrange the plan: alpha, then the core goes public, then the add-on, then the beta, then the add-on goes public (decision 0017). In review.
+- [ ] `LICENSE`: MIT (OSS-1).
+- [ ] README: what the app does, screenshots with sample data only, features, stack, architecture highlights, how to run your own copy with the outside accounts needed, and that it's a personal project shared as is, forks welcome (OSS-2 to OSS-4, OSS-6). The live app is private, so no link to try it. The product owner takes the screenshots.
+- [ ] Build-your-own guide: adapting the app to another craft with Claude Code, and tuning AI reading using the sleeve test as the template (OSS-5, OSS-7).
+- [ ] Live app: refuse new sign-ups in code, so only existing accounts can sign in. The product owner sets `STASH_AI_MONTHLY_LIMIT` in Vercel for the live app.
+- [ ] Last check of the repo for secrets and personal data. History checked 2026-11-29: no secrets or personal photos; it stays as is.
+- [ ] Product owner: make the repo public, protect `main` (Section 13), and check that Vercel doesn't build previews from forks.
 
-- [x] Before M3 is done: decide whether to move the sewing-specific reading rules out of `readPatternSleeve.ts` into the collection type's data, so a fork for another craft changes data, not code (architecture Section 13, "Reading is tuned per craft"). Decided 2026-11-29 by the product owner: plan it for M8. The reader keeps being tuned in code during the alpha. In M8, split the sewing rules into their own file and write the build-your-own guide around it; move rules into data only if a real second craft shows what shape they should take.
-
-Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M3 is done, replace this section with M4 from `docs/architecture.md` Section 11.
+After M8a: M4 People and sizes (add-on), then M5, then M7 Beta, then M8b (architecture Section 11). Update this checklist as items finish, and replace this section with M4 when M8a is done.
 
 Notes:
 
+- M3 is done (2026-11-29): sleeve reading, spot-checked and editable charts, retaking unreadable photos, and choosing between photo and voice values (#44 to #57). Bulk capture moved to Later (decision 0016). The sewing reading rules move into their own file in M8b.
 - M2 is done (2026-11-29). Voice entry is live. To test a recording that can't be processed, add `?test-voice-failure` to the Add an item address on a preview. It's always off on the live app.
 - M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). stash-live is in its own Supabase organization on the Pro plan, with daily backups, and stash-dev is in a free organization (architecture Section 10, DATA-1). Done 2026-11-29.
-- Before the beta, after the product name is chosen: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
+- The product name is OnHand (2026-11-29, decision 0017), in `brand.ts`. Before the beta: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
 - M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.
 
 ## Stack

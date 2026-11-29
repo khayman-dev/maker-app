@@ -2,14 +2,14 @@
  * Product name and tagline. The only place the name appears.
  * See docs/decisions/0001-naming-and-code-name.md.
  *
- * The name is a neutral placeholder until the product name is chosen.
+ * The product name, OnHand, was chosen on 2026-11-29 (decision 0017).
  * Internal identifiers use the code name `stash`, not these values.
  */
 export const brand = {
   /** Full name shown in page titles, the PWA manifest, and emails. */
-  displayName: "Maker app",
+  displayName: "OnHand",
   /** Name under the home screen icon. Keep it to about 12 characters. */
-  shortName: "Maker app",
+  shortName: "OnHand",
   tagline: "Inventory and matching app for makers",
 } as const;
 
