@@ -15,6 +15,7 @@
 - Updated open questions. Removed plan limits and add-on pricing. Added license, beta access, and AI costs for testers.
 - Beta testers get the Projects and Matching add-on. Updated the phases table and MOD-1.
 - Decided beta access: invited testers sign in with an emailed code, not an email link.
+- Added OSS-7 (2026-11-29): the build-your-own guide explains how to tune AI reading for a new craft, using the sleeve-reading test as the template. Testing showed sewing patterns need craft-specific reading rules, and knitting and 3D printing patterns will too, so each person adapting the app should test and tune it for their own craft.
 - Pattern reading takes up to six photos of the sleeve and/or instructions, and reads finished garment measurements as their own chart. Body and finished measurements can be ranges. Measurement names the app doesn't know are kept as printed (CAP-4, Section 6, 2026-11-29).
 - Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-29).
 - Changed CAP-6 (2026-11-29): pattern charts are spot-checked, not reviewed entry by entry. The user confirms one entry per chart plus any entries the app flags. Added two Section 8 examples.
@@ -480,6 +481,7 @@ The add-on adds DATA-3 and DATA-4 for people and body measurements.
 | OSS-4 | The README shall describe what the app does, show screenshots, and explain how to run your own copy, including the outside services and accounts needed. | Release |
 | OSS-5 | A build-your-own guide shall explain how to adapt the app to another craft by changing collection types, item types, and attributes, using Claude Code with the repo's CLAUDE.md and /docs. | Release |
 | OSS-6 | The README shall state that the app is a personal project shared as is, and that others are welcome to fork and adapt it. | Release |
+| OSS-7 | The build-your-own guide shall explain how to tune AI reading for a new craft. Steps: collect 10 to 20 real examples from the craft, run a reading test and record what the AI gets right and wrong, tune the reading prompts and rules, and retest until the results are good enough to trust with review. The guide shall use the sleeve-reading test as the template. Real examples stay out of the repo (OSS-3). | Release |
 
 ## 7B. Projects and Matching add-on requirements
 
@@ -692,7 +694,7 @@ Common fabric widths, for reference:
 | Add items quickly | Core | CAP-1 to CAP-10, VOICE-1 to VOICE-10, MOB-7 |
 | Import a list | Core | CSV-1 to CSV-4 |
 | Test adding items with sewists | Core | BETA-1 to BETA-5 |
-| Run and adapt your own copy | Open source | OSS-1 to OSS-6, ARCH-2, ARCH-3, ARCH-6 |
+| Run and adapt your own copy | Open source | OSS-1 to OSS-7, ARCH-2, ARCH-3, ARCH-6 |
 | Fabric for a pattern | Add-on | MATCH-1, MATCH-4 to MATCH-8 |
 | Enough fabric | Add-on | MATCH rules, SIZE-1 to SIZE-4, PROJ-12, UNIT-4 |
 | Notions for a pattern | Add-on | MATCH-3, PROJ-11 |

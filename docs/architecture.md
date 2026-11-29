@@ -254,7 +254,7 @@ Each milestone ends with something usable on the iPhone.
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
 | M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on on for new accounts, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
-| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-6 |
+| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-7 |
 
 VOICE-7 (show both values when a spoken description and a photo read disagree) moved from M2 to M3 on 2026-11-29, by the product owner: photo reading arrives in M3, so there is nothing to disagree with before then.
 
@@ -304,7 +304,7 @@ The product name is not final. The code is built so a rename needs no code chang
 
 ## 13. Open-source release
 
-The repo goes public so technical makers can run their own copy and adapt it to their craft (OSS-1 to OSS-6). Most of this is already how the app is built. The release adds the pieces a stranger needs.
+The repo goes public so technical makers can run their own copy and adapt it to their craft (OSS-1 to OSS-7). Most of this is already how the app is built. The release adds the pieces a stranger needs.
 
 **Keep true from now on:**
 
@@ -327,7 +327,7 @@ Each craft's documents have their own layouts and quirks. Sewing patterns have y
 - **Today:** the sewing reading rules are written into the code, in the instructions in `src/core/ai/readPatternSleeve.ts`. They mix general rules, such as copying what's printed and never converting, with sewing-specific ones, such as fabric widths starting each yardage row. The chart shapes come from `attribute_definitions` (ARCH-2).
 - **How to test a craft's reading:** run a preview with the preview-only test page (`/test/sleeve` for sewing). Read a handful of real documents, compare each read with the original, note whole-chart mistakes and single wrong entries, and adjust the rules until they hold up. Keep the documents themselves out of the repo (OSS-3).
 - **Planned, once the sewing reader stops changing (end of M3 or M8):** move the craft-specific reading rules out of the code and into the collection type's data, next to its attribute definitions. A fork then mostly adds data and runs its own tests. This follows the rule above that craft-specific details stay in data. Until then, the reader is still being tuned after each test, which is easier in one file.
-- **Build-your-own guide (OSS-5):** add a section on tuning reading for a new craft, using these steps.
+- **Build-your-own guide (OSS-7):** add a section on tuning reading for a new craft, using these steps.
 
 ## 14. Ways of working
 
