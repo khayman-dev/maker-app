@@ -26,7 +26,7 @@ export async function requestDescription(
   try {
     response = await fetcher("/api/voice/describe", { method: "POST", body });
   } catch {
-    return { ok: false, failure: { kind: "offline", message: "No connection. Try again when you're back online." } };
+    return { ok: false, failure: { kind: "offline", message: "No connection. It will try again when you're back online." } };
   }
   const data: unknown = await response.json().catch(() => null);
   if (response.ok && isResult(data)) return { ok: true, result: data };

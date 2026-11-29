@@ -81,6 +81,15 @@ export function VoiceDescription({
   const failedAudio = failure && audio && earlierText === null ? audio.file : null;
   useEffect(() => onFailedAudio(failedAudio), [failedAudio, onFailedAudio]);
 
+  // With no connection, try again by itself once the phone is back online.
+  const offline = failure?.kind === "offline";
+  useEffect(() => {
+    if (!offline) return;
+    const retry = () => setOutcome(null); // Clearing the answer asks the server again.
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [offline]);
+
   return (
     <div className="flex flex-col gap-3">
       <VoiceRecorder onChange={onRecording} disabled={disabled} />

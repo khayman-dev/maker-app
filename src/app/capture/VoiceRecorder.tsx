@@ -83,7 +83,8 @@ export function VoiceRecorder({
           Say what it is, such as &ldquo;two and a half yards of navy cotton lawn&rdquo;. Tap Stop when you&apos;re done.
         </p>
       )}
-      {state.status !== "recording" && <p className="text-small text-subtle">{audioUseNote}</p>}
+      {/* Shown before recording, so the next steps sit right under a recording or an error. */}
+      {(state.status === "idle" || state.status === "starting") && <p className="text-small text-subtle">{audioUseNote}</p>}
       <ErrorText>{state.status === "error" ? state.message : null}</ErrorText>
     </div>
   );
