@@ -10,62 +10,6 @@ const LINK_SECONDS = 60 * 60;
  */
 export const activeStatuses = ["available", "allocated"] as const;
 
-export type GridItem = {
-  id: string;
-  name: string | null;
-  itemTypeId: string;
-  status: string;
-  thumbnailPath: string | null;
-  thumbnailUrl: string | null;
-};
-
-type GridRow = {
-  id: string;
-  name: string | null;
-  item_type_id: string;
-  status: string;
-  photos: { thumbnail_path: string; position: number }[] | null;
-};
-
-/** Pure: turns rows into grid items, using each item's first photo. */
-export function toGridItems(rows: GridRow[], urls: Map<string, string>): GridItem[] {
-  return rows.map((row) => {
-    const first = [...(row.photos ?? [])].sort((a, b) => a.position - b.position)[0];
-    const path = first?.thumbnail_path ?? null;
-    return {
-      id: row.id,
-      name: row.name,
-      itemTypeId: row.item_type_id,
-      status: row.status,
-      thumbnailPath: path,
-      thumbnailUrl: path ? (urls.get(path) ?? null) : null,
-    };
-  });
-}
-
-/**
- * Items for the photo grid, newest first, with a link to each item's first
- * thumbnail (SRCH-4). Includes rough records with only a photo.
- */
-export async function getGridItems(
-  supabase: SupabaseClient,
-  options: { itemTypeId?: string } = {},
-): Promise<GridItem[]> {
-  let query = supabase
-    .from("items")
-    .select("id, name, item_type_id, status, photos(thumbnail_path, position)")
-    .in("status", [...activeStatuses])
-    .order("created_at", { ascending: false });
-  if (options.itemTypeId) query = query.eq("item_type_id", options.itemTypeId);
-
-  const { data, error } = await query;
-  if (error) throw new Error(`Could not load your stash: ${error.message}`);
-  const rows = (data ?? []) as GridRow[];
-
-  const paths = rows.flatMap((r) => r.photos ?? []).map((p) => p.thumbnail_path);
-  return toGridItems(rows, await signedUrls(supabase, paths));
-}
-
 /** Short-lived links for private photo files, keyed by path. */
 export async function signedUrls(supabase: SupabaseClient, paths: string[]): Promise<Map<string, string>> {
   const urls = new Map<string, string>();
