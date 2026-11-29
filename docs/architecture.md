@@ -181,6 +181,7 @@ The match module has a simple interface, so AI matching can be added beside it l
 | extractAttributes | Transcript and item type | Proposed attribute values and notes | Claude API |
 
 - Each function returns proposed values in a fixed format built from `attribute_definitions`. The review screen shows them before anything is saved (CAP-6, VOICE-3).
+- Pattern charts are spot-checked, not reviewed entry by entry (CAP-6, decision 0014). The app runs consistency checks on each chart, such as amounts that drop as sizes go up. It asks the user to confirm one entry it chose, plus any flagged entries, and saves the chart marked as spot-checked.
 - When a photo read and a voice description disagree, the review screen shows both values (VOICE-7).
 - Only item photos, audio, and transcripts go to AI providers. The AI layer is in core and has no access to add-on tables, so people and measurements never reach it (DATA-3).
 - Swapping a provider means changing one adapter file. This matters because OpenAI has announced a retirement date for gpt-4o-mini-transcribe.
