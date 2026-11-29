@@ -24,3 +24,15 @@ describe("viewCaption", () => {
     expect(viewCaption("", views)).toBeNull();
   });
 });
+
+describe("viewCaption with a length limit", () => {
+  const long = [{ label: "A", name: "Dress, three inches below mid-knee" }, { label: "B", name: "Evening length dress" }];
+
+  it("shortens long descriptions at a word", () => {
+    expect(viewCaption("A", long, { maxNameLength: 24 })).toBe("View A (Dress, three inches…)");
+  });
+
+  it("leaves short descriptions alone", () => {
+    expect(viewCaption("B", long, { maxNameLength: 24 })).toBe("View B (Evening length dress)");
+  });
+});

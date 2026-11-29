@@ -130,7 +130,7 @@ export function sleevePrompt(simple: AttributeDefinition[], lists: Lists): strin
     "  - If a later view's rows have no width printed, they use the widths of the rows above, in the same order.",
     "  - material: what the rows are for, as printed in the chart's headings, such as \"Fabric\", \"Contrast\", \"Lining\", or \"Fusible interfacing\". Use \"Fabric\" for the main fabric.",
     "  - view: only the view's label, such as \"A\" or \"A, B\". Never put the material in view. Use an empty string if the chart has no views.",
-    "  - nap: if the width has a mark such as * or ** that the chart explains, such as \"with nap\" or \"without nap\", write that explanation. Otherwise an empty string.",
+    "  - nap: if this row's width has a mark such as * or **, write only the short explanation for that one mark, such as \"with nap\" or \"without nap\". Never copy the whole legend. If the row has no mark, use an empty string.",
     "  - Write amount exactly as printed, such as \"2 3/8\" or \"1.6\", and unit as printed, such as \"yd\" or \"m\". Write fabric_width as printed without its marks, such as 45\" or 115 cm. Use an empty string for an empty cell.",
     "- body_measurement_chart: one entry per size and measurement, such as bust, waist, and hip. Write amount and unit as printed. If the chart gives both inches and centimeters, use inches.",
     "- fabric_recommendations: the suggested fabrics, with the view they're for, or an empty string.",
