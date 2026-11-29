@@ -153,7 +153,7 @@ Core screens render whatever the registry holds. With the add-on off, nothing is
 - The app shell registers only the add-ons that are on.
 - Server routes for the add-on check the flag too, so a hidden screen can't be reached by URL.
 - For the alpha, `supabase/alpha-addons.sql` turns the add-on on for every account, since yours is the only one.
-- Before the beta, change that script to take one account's email, so it turns the add-on on for that account only. Each tester's setting is then a deliberate choice (see Section 15).
+- Beta testers get the add-on too (decision 0009). In M7, an add-on migration turns it on automatically when a new account is created, so a tester has it from their first sign-in with no manual step. The flag can still be turned off for one account with SQL, for example to test the core on its own (MOD-2).
 
 ### Units
 
@@ -216,7 +216,7 @@ The match module has a simple interface, so AI matching can be added beside it l
 - Supabase Auth sign-in, even for the alpha.
 - Row-level security on every user table, core and add-on: users see only rows with their own `user_id` (DATA-4, BETA-1).
 - **Invite-only sign-up (BETA-1):** before the beta, turn off new sign-ups on stash-live and invite each tester from the Supabase dashboard. Testers then sign in with an emailed code, as in decision 0006. Email links aren't used, since a link opens Safari and the home screen app stays signed out.
-- **Add-on per account:** each tester's add-on setting is set on purpose, not by a script that covers every account (Section 4).
+- **Add-on for testers:** every beta account gets the add-on from its first sign-in (Section 4). Row-level security keeps each tester's people and measurements private (DATA-4).
 - **Account deletion and export (DATA-5):** a tester can export their data and delete their account, including photos in Storage and add-on data.
 - API keys stay in server settings on Vercel, never in the repo. `.env.example` lists every variable the app reads (OSS-2).
 - Backups: Supabase Pro includes daily backups (DATA-1). CSV export (CSV-5) gives a second copy you control.
@@ -252,7 +252,7 @@ Each milestone ends with something usable on the iPhone.
 | M4 People and sizes | Add-on | People, dated measurements, size suggestions, conversion module | MEAS-1 to 3, SIZE-1 to 4, MOD-2, MOD-3 |
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
-| M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on set per account, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
+| M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on on for new accounts, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
 | M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-6 |
 
 After M6, the P2 requirements, then M7. M8 comes after the alpha or after the beta, depending on the release timing question.
@@ -337,7 +337,6 @@ The repo goes public so technical makers can run their own copy and adapt it to 
 - How often does an iPhone home screen app ask again for microphone permission? Test in M2.
 - How accurately does Claude read whole yardage charts from sleeve photos? Test before M3.
 - What do users see as the label for a collection type? "Craft" may read best for makers.
-- Do beta testers get the Projects and Matching add-on, or only the core? Draft 8 doesn't say. Needed before M7.
 - Which open-source license? MIT is proposed. Needed before M8.
 - Does the repo go public after the alpha or after the beta? Sets when M8 runs.
 - What monthly AI limit should BETA-5 set, and does the $50 budget cover the beta? Answer from the alpha's real costs.
@@ -350,4 +349,5 @@ The repo goes public so technical makers can run their own copy and adapt it to 
 - **Module split:** the app is a core inventory app plus a Projects and Matching add-on, turned on per account. Decided in Draft 3.
 - **Collection types:** the `crafts` table becomes `collection_types`, so later non-craft inventories fit the same model. Decided in Draft 3.
 - **No paid plans:** the app is a personal tool and portfolio project, shared as open source. The add-on flag is set by the product owner, not by plans. Decided in Draft 4 (decision 0009).
+- **Add-on in the beta:** beta testers get the Projects and Matching add-on, turned on when their account is created. Decided 2026-11-29 (decision 0009).
 - **Beta sign-in:** invite-only, with the same emailed code as the alpha, not email links. Decided in Draft 4 (Section 9, decision 0006).
