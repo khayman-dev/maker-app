@@ -19,7 +19,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [ ] Early test: before building sleeve reading, try Claude on photos of five real pattern sleeves and check how well it reads the yardage and body measurement charts (architecture Sections 11 and 15). The photos are personal, so they stay out of the repo (OSS-3).
 - [ ] AI use count: an `ai_jobs` table, with a row for every photo read and voice recording, and the monthly count in the AI layer. `STASH_AI_MONTHLY_LIMIT` stays unset for the alpha (BETA-5, architecture Section 6). This was planned for M2 and M3, so voice recordings start counting too.
 - [ ] Sleeve reading: `readPatternSleeve` in `src/core/ai/` proposes pattern details from the front and back photos, including views, fabric recommendations, the yardage chart, the body measurement chart, notions, and sizes (CAP-4).
-- [ ] Review a sleeve read on Add an item before saving, including the charts, with each value correctable or removable (CAP-6).
+- [ ] Review a sleeve read on Add an item before saving. Each short detail is correctable or removable. Each chart gets consistency checks and a spot check of one entry plus any flagged entries, and is saved marked as spot-checked. The whole chart can be viewed and edited on the item later (CAP-6, decision 0014).
 - [ ] When a photo can't be read: keep the photos and let the user continue by hand (CAP-7).
 - [ ] Bulk capture: choose an item type and take photos one after another. Each is saved as a rough record. For patterns, the front and back of each sleeve make one item (CAP-8, CAP-9).
 - [ ] Background reads and a review list: bulk-captured sleeves are read in the background, and the proposed values wait in a review list. The photos stay saved until then (CAP-10).
@@ -118,7 +118,7 @@ The repo will go public (architecture Section 13, decision 0009). Keep these tru
 - Only `src/core/ai/` knows which providers are used (ARCH-6). Screens call functions such as `transcribe`, `readPatternSleeve`, and `extractAttributes`.
 - AI calls run on the server. API keys never reach the browser.
 - Model names live in one config file inside `src/core/ai/`.
-- AI output is a proposal. Nothing is saved until the user reviews it (CAP-6, VOICE-3).
+- AI output is a proposal. Nothing is saved until the user reviews it (CAP-6, VOICE-3). Pattern charts are the exception: the user spot-checks them, confirming one entry per chart plus any the app's consistency checks flag, and they're saved marked as spot-checked (decision 0014).
 - Never send people or body measurement data to an AI provider (DATA-3). The AI layer is core, so it has no access to add-on tables.
 
 ### Photos
