@@ -16,7 +16,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 **M2 Voice entry (core).** Goal: after taking a photo, or with no photo, say what the item is. The app turns the speech into text, proposes attribute values, and nothing is saved until the user reviews them. Covers VOICE-1 to VOICE-6, VOICE-8, MOB-7, and DATA-6 (`docs/architecture.md` Section 11).
 
-- [ ] AI service layer in `src/core/ai/`: one adapter each for OpenAI transcription and Claude, model names in one config file, calls on the server only, and the keys listed in `.env.example` (ARCH-6, OSS-2).
+- [x] AI service layer in `src/core/ai/`: one adapter each for OpenAI transcription and Claude, model names in one config file, calls on the server only, and the keys listed in `.env.example` (ARCH-6, OSS-2).
 - [ ] Record a spoken description from Add an item, with or without a photo, for every item type. A clear start and stop control. Microphone permission asked only when the first recording starts (VOICE-1, MOB-7, DATA-6).
 - [ ] Turn the recording into text and propose attribute values from it. Details that don't fit an attribute go to notes. Measurements keep the unit the user said, such as "two and a half yards" as 2.5 yd (VOICE-2, VOICE-4, VOICE-5).
 - [ ] Review screen: the text and the proposed values, each one correctable or removable before saving (VOICE-3, CAP-6).

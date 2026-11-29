@@ -5,7 +5,7 @@ One short record per major choice. Number them in order. Never edit an accepted 
 | # | Decision | Status |
 |---|---|---|
 | [0001](0001-naming-and-code-name.md) | Product name in one brand config file, internal code name `stash` | Accepted |
-| [0002](0002-speech-to-text-provider.md) | OpenAI for speech to text, Claude for reading photos and text | Accepted |
+| [0002](0002-speech-to-text-provider.md) | OpenAI for speech to text, Claude for reading photos and text | Accepted, folder replaced by 0012 |
 | [0003](0003-web-address.md) | Free Vercel address for the alpha, own domain before the beta | Accepted |
 | [0004](0004-photo-resizing.md) | Resize photos on the phone before upload | Accepted |
 | [0005](0005-hand-written-service-worker.md) | Hand-written service worker, no library | Accepted |
@@ -15,6 +15,7 @@ One short record per major choice. Number them in order. Never edit an accepted 
 | [0009](0009-personal-and-open-source-project.md) | Personal tool and open-source project, with no paid plans | Accepted |
 | [0010](0010-design-values-in-theme-file.md) | Design values in one theme file, used through named Tailwind classes | Accepted |
 | [0011](0011-home-screen-app-updates-itself.md) | The home screen app checks for a newer version and reloads | Accepted |
+| [0012](0012-ai-service-layer.md) | AI service layer in core, with the official SDKs and one model file | Accepted |
 
 ## Template
 
