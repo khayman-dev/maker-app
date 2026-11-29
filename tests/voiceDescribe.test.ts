@@ -99,3 +99,26 @@ describe("requestDescription", () => {
     expect(html).toMatchObject({ ok: false, failure: { kind: "unavailable" } });
   });
 });
+
+describe("test failure option (VOICE-8 testing)", () => {
+  it("fails on purpose when asked, but never on the live app", async () => {
+    const { testFailureRequested } = await import("@/core/voice/requestDescription");
+    const original = process.env.NEXT_PUBLIC_VERCEL_ENV;
+    const g = globalThis as { window?: unknown };
+    g.window = { location: { search: "?test-voice-failure" } };
+    try {
+      process.env.NEXT_PUBLIC_VERCEL_ENV = "preview";
+      expect(testFailureRequested()).toBe(true);
+      const response = await requestDescription({ itemTypeId: "fabric", audio }, async () => {
+        throw new Error("should not be called");
+      });
+      expect(response).toMatchObject({ ok: false, failure: { kind: "unavailable" } });
+      process.env.NEXT_PUBLIC_VERCEL_ENV = "production";
+      expect(testFailureRequested()).toBe(false);
+    } finally {
+      delete g.window;
+      if (original === undefined) delete process.env.NEXT_PUBLIC_VERCEL_ENV;
+      else process.env.NEXT_PUBLIC_VERCEL_ENV = original;
+    }
+  });
+});

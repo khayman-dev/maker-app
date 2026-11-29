@@ -13,10 +13,24 @@ export type DescribeResponse = { ok: true; result: DescribeResult } | { ok: fals
  * the text and proposed values. Runs in the browser. The audio goes only to
  * the app's own server, which holds the AI keys.
  */
+/**
+ * For testing VOICE-8 on a phone: adding ?test-voice-failure to the address
+ * makes descriptions fail as if the service were busy. Never on the live app:
+ * Vercel sets NEXT_PUBLIC_VERCEL_ENV to "production" there.
+ */
+export function testFailureRequested(): boolean {
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV === "production") return false;
+  return typeof window !== "undefined" && new URLSearchParams(window.location.search).has("test-voice-failure");
+}
+
 export async function requestDescription(
   input: { itemTypeId: string; audio: File } | { itemTypeId: string; transcript: string },
   fetcher: typeof fetch = fetch,
 ): Promise<DescribeResponse> {
+  if (testFailureRequested()) {
+    return { ok: false, failure: { kind: "unavailable", message: "Test failure: the service is treated as busy." } };
+  }
+
   const body = new FormData();
   body.set("itemTypeId", input.itemTypeId);
   if ("audio" in input) body.set("audio", input.audio, input.audio.name);
