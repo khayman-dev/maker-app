@@ -148,7 +148,9 @@ export function EditItemForm({ itemId, typeLabel, initial, savedName, initialPho
           />
         ) : (
           <input
-            className={input}
+            // iPhone gives month and date boxes a built-in minimum width, which
+            // pushed this one past the screen edge. Reset it to fit the column.
+            className={`${input} block min-h-[3.25rem] min-w-0 appearance-none text-left [&::-webkit-date-and-time-value]:text-left`}
             type={form.datePrecision === "month" ? "month" : "date"}
             value={form.dateValue}
             onChange={(e) => set("dateValue", e.target.value)}
