@@ -6,16 +6,19 @@ type ScreenProps = {
   width?: "narrow" | "wide";
   /** Space between the screen's parts: "normal", or "loose" for screens with a few big parts. */
   spacing?: "normal" | "loose";
+  /** True when the screen ends with an ActionBar, which brings its own bottom space. */
+  bottomBar?: boolean;
   children: ReactNode;
   className?: string;
 };
 
 /** A screen's main area, with the standard side space and width. */
-export function Screen({ width = "narrow", spacing = "normal", children, className }: ScreenProps) {
+export function Screen({ width = "narrow", spacing = "normal", bottomBar = false, children, className }: ScreenProps) {
   return (
     <main
       className={join(
-        "mx-auto flex w-full flex-1 flex-col px-gutter pt-2 pb-10",
+        "mx-auto flex w-full flex-1 flex-col px-gutter pt-2",
+        bottomBar ? "pb-0" : "pb-10",
         spacing === "loose" ? "gap-6" : "gap-4",
         width === "wide" ? "max-w-3xl" : "max-w-md",
         className,

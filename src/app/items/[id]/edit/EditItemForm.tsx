@@ -13,7 +13,8 @@ import {
 } from "@/core/attributes/values";
 import type { DatePrecision } from "@/core/items/dates";
 import { deleteItem, updateItem, validateItemForm, type FormErrors, type ItemForm } from "@/core/items/editItem";
-import { Button } from "@/components/Button";
+import { ActionBar } from "@/components/ActionBar";
+import { Button, ButtonLink } from "@/components/Button";
 import { ErrorText, Field, Select, TextArea, TextInput, labelClass } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
 import { createClient } from "@/lib/supabase/client";
@@ -126,7 +127,7 @@ export function EditItemForm({
   }
 
   return (
-    <form onSubmit={onSave} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={onSave} className="flex flex-1 flex-col gap-5" noValidate>
       <ItemPhotos itemId={itemId} savedName={savedName} photos={photos} onChange={setPhotos} />
 
       <Field label="Name or description" htmlFor="name" error={errors.name}>
@@ -236,11 +237,7 @@ export function EditItemForm({
 
       <ErrorText>{errors.form}</ErrorText>
 
-      <Button type="submit" size="large" fullWidth disabled={busy !== null}>
-        {busy === "saving" ? "Saving…" : "Save"}
-      </Button>
-
-      <div className="mt-4 border-t border-line-soft pt-4">
+      <div className="border-t border-line-soft pt-4">
         {confirmDelete ? (
           <div className="flex flex-col gap-3">
             <p className="text-small">Delete this {typeLabel.toLowerCase()} and its photos for good? This can&rsquo;t be undone.</p>
@@ -257,6 +254,15 @@ export function EditItemForm({
           </Button>
         )}
       </div>
+      {/* Save stays on screen while the form scrolls, in thumb reach (MOB-3). */}
+      <ActionBar>
+        <ButtonLink href={`/items/${itemId}`} variant="secondary" size="large">
+          Cancel
+        </ButtonLink>
+        <Button type="submit" size="large" className="flex-1" disabled={busy !== null}>
+          {busy === "saving" ? "Saving…" : "Save"}
+        </Button>
+      </ActionBar>
     </form>
   );
 }
