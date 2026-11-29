@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { join } from "./Button";
 
 type ScreenProps = {
-  /** "narrow" for forms and single items; "wide" for the stash grid. */
-  width?: "narrow" | "wide";
+  /** "narrow" for forms and single items; "wide" for the stash grid; "full" for computer-only screens such as chart editing. */
+  width?: "narrow" | "wide" | "full";
   /** Space between the screen's parts: "normal", or "loose" for screens with a few big parts. */
   spacing?: "normal" | "loose";
   /** True when the screen ends with an ActionBar, which brings its own bottom space. */
@@ -20,7 +20,7 @@ export function Screen({ width = "narrow", spacing = "normal", bottomBar = false
         "mx-auto flex w-full flex-1 flex-col px-gutter pt-2 standalone:pt-6",
         bottomBar ? "pb-0" : "pb-10",
         spacing === "loose" ? "gap-6" : "gap-4",
-        width === "wide" ? "max-w-3xl" : "max-w-md",
+        width === "full" ? "max-w-6xl" : width === "wide" ? "max-w-3xl" : "max-w-md",
         className,
       )}
     >

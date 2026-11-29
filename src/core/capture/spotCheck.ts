@@ -31,7 +31,7 @@ export type CheckItem = {
 
 export type SpotCheck = { items: CheckItem[] };
 
-type AnyEntry = YardageEntry | BodyMeasurementEntry | FinishedMeasurementEntry;
+export type AnyEntry = YardageEntry | BodyMeasurementEntry | FinishedMeasurementEntry;
 
 /** Values outside these are flagged as unlikely, by unit. */
 const believable: Record<string, [number, number]> = {
@@ -42,7 +42,7 @@ const believable: Record<string, [number, number]> = {
 };
 
 /** Entries grouped into rows that should rise with size: one row per width or measurement. */
-function rowKey(chart: ChartKey, e: AnyEntry): string {
+export function rowKey(chart: ChartKey, e: AnyEntry): string {
   if (chart === "yardage_chart") {
     const y = e as YardageEntry;
     return [y.material, y.view ?? "", y.fabric_width?.text ?? "", y.nap ?? ""].join("|");
