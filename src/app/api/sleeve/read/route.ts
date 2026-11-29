@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     try {
       const started = Date.now();
       const proposal = await withAiJob(supabase, "sleeve", () => readPatternSleeve({ photos: bytes, definitions, lists }));
-      return Response.json({ proposal, lists, seconds: Math.round((Date.now() - started) / 1000) }, noStore);
+      return Response.json({ proposal, definitions, lists, seconds: Math.round((Date.now() - started) / 1000) }, noStore);
     } catch (error) {
       return failed(error);
     }
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
     const started = Date.now();
     try {
       const proposal = await readPatternSleeve({ photos: bytes, definitions, lists });
-      await saveAiJobResult(supabase, job, { proposal, lists, seconds: Math.round((Date.now() - started) / 1000) });
+      await saveAiJobResult(supabase, job, { proposal, definitions, lists, seconds: Math.round((Date.now() - started) / 1000) });
     } catch (error) {
       console.error("Sleeve read failed:", error);
       await saveAiJobFailure(supabase, job, failureOf(error));
