@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { loadRegistry } from "@/app/addons";
 import { brand } from "@/config/brand";
+import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
+import { formatAttribute } from "@/core/attributes/values";
 import { getItemTypes } from "@/core/capture/itemTypes";
 import { getItem } from "@/core/items/browse";
 import { formatDateAcquired } from "@/core/items/dates";
@@ -50,6 +52,18 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
     day: "numeric",
   });
 
+  const definitions = type ? await getAttributeDefinitions(supabase, type.id) : [];
+  const lists = await getLists(
+    supabase,
+    [...new Set(definitions.flatMap((d) => (d.listKey ? [d.listKey] : [])))],
+    item.collectionTypeId,
+  );
+  const attributeRows: [string, string | null, string | null][] = definitions.map((d) => {
+    const shown = formatAttribute(d, item.attributes[d.key], lists);
+    const raw = item.attributes[d.key];
+    return [d.label, shown, d.dataType === "url" && typeof raw === "string" ? raw : null];
+  });
+
   const acquired = formatDateAcquired(item.dateAcquired, item.dateAcquiredPrecision);
   const details: [string, string | null][] = [
     ["Location", item.storageLocation],
@@ -73,6 +87,27 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
           Edit
         </Link>
       </div>
+
+      {attributeRows.some(([, v]) => v) && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          {attributeRows.map(([label, value, href]) =>
+            value ? (
+              <div key={label} className="contents">
+                <dt className="text-sm text-zinc-500">{label}</dt>
+                <dd className="min-w-0 break-words">
+                  {href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
+                      {value}
+                    </a>
+                  ) : (
+                    value
+                  )}
+                </dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
+      )}
 
       {details.some(([, v]) => v) && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">

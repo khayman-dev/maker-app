@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadRegistry } from "@/app/addons";
 import { brand } from "@/config/brand";
+import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
+import { editableDefinitions, toFormValue } from "@/core/attributes/values";
 import { getItemTypes } from "@/core/capture/itemTypes";
 import { getItem } from "@/core/items/browse";
 import { dateFormValue, type DatePrecision } from "@/core/items/dates";
@@ -40,6 +42,11 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
   if (!item) notFound();
   const type = itemTypes.find((t) => t.id === item.itemTypeId);
   if (!type) notFound();
+
+  const definitions = editableDefinitions(await getAttributeDefinitions(supabase, type.id));
+  const listKeys = [...new Set(definitions.flatMap((d) => (d.listKey ? [d.listKey] : [])))];
+  const lists = await getLists(supabase, listKeys, item.collectionTypeId);
+  const attributeForm = Object.fromEntries(definitions.map((d) => [d.key, toFormValue(d, item.attributes[d.key])]));
 
   // Statuses the registry offers (core, plus any add-on's) that this item
   // type allows. Patterns have no "used" (INV-5).
@@ -88,6 +95,11 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
         statusOptions={statusOptions}
         isConsumable={type.isConsumable}
         locations={locations}
+        collectionTypeId={item.collectionTypeId}
+        definitions={definitions}
+        initialLists={lists}
+        initialAttributes={attributeForm}
+        savedAttributes={item.attributes}
       />
     </>
   );

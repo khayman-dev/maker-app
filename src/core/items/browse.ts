@@ -99,6 +99,8 @@ export type ItemDetail = {
   dateAcquiredPrecision: string | null;
   remainingText: string | null;
   notes: string | null;
+  attributes: Record<string, unknown>;
+  collectionTypeId: string;
   createdAt: string;
   photos: ItemPhoto[];
 };
@@ -108,7 +110,7 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
   const { data, error } = await supabase
     .from("items")
     .select(
-      "id, name, item_type_id, status, storage_location, date_acquired, date_acquired_precision, remaining_text, notes, created_at, photos(id, storage_path, thumbnail_path, position, width, height)",
+      "id, name, item_type_id, collection_type_id, status, storage_location, date_acquired, date_acquired_precision, remaining_text, notes, attributes, created_at, photos(id, storage_path, thumbnail_path, position, width, height)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -131,6 +133,8 @@ export async function getItem(supabase: SupabaseClient, id: string): Promise<Ite
     dateAcquiredPrecision: data.date_acquired_precision,
     remainingText: data.remaining_text,
     notes: data.notes,
+    attributes: (data.attributes ?? {}) as Record<string, unknown>,
+    collectionTypeId: data.collection_type_id,
     createdAt: data.created_at,
     photos: photos.map((p) => ({
       id: p.id,
