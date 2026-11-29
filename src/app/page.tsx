@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { Button, ButtonLink } from "@/components/Button";
 import { brand } from "@/config/brand";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
       <h1 className="text-2xl font-semibold">{brand.displayName}</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">{brand.tagline}</p>
+      <p className="text-muted">{brand.tagline}</p>
       <Suspense>
         <SignedInAs />
       </Suspense>
@@ -23,23 +23,17 @@ async function SignedInAs() {
 
   return (
     <div className="mt-6 flex w-full max-w-sm flex-col items-center gap-3">
-      <Link
-        href="/capture"
-        className="mb-4 flex w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-4 text-lg font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-      >
+      <ButtonLink href="/capture" size="large" fullWidth>
         Add an item
-      </Link>
-      <Link
-        href="/items"
-        className="-mt-2 mb-4 flex w-full items-center justify-center rounded-xl border border-zinc-300 px-4 py-4 text-lg font-medium dark:border-zinc-700"
-      >
+      </ButtonLink>
+      <ButtonLink href="/items" variant="secondary" size="large" fullWidth>
         Browse stash
-      </Link>
-      <p className="text-sm">Signed in as {email}</p>
+      </ButtonLink>
+      <p className="mt-4 text-small">Signed in as {email}</p>
       <form action="/auth/sign-out" method="post">
-        <button type="submit" className="text-sm text-zinc-600 underline dark:text-zinc-400">
+        <Button type="submit" variant="quiet">
           Sign out
-        </button>
+        </Button>
       </form>
     </div>
   );
