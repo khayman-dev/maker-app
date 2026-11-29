@@ -29,6 +29,7 @@ export function VoiceDescription({
   onReview,
   onAddOwn,
   onWorking,
+  onFailedAudio,
 }: {
   itemTypeId: string | null;
   disabled: boolean;
@@ -37,6 +38,8 @@ export function VoiceDescription({
   onAddOwn: (listKey: string, label: string) => Promise<ListValue>;
   /** Told while a description is being processed, so the screen can wait before saving. */
   onWorking: (working: boolean) => void;
+  /** Told about a recording that couldn't be processed, so the screen can keep it with the photo (VOICE-8). */
+  onFailedAudio: (audio: File | null) => void;
 }) {
   const [audio, setAudio] = useState<{ file: File; id: number } | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -74,6 +77,18 @@ export function VoiceDescription({
   }, [key, current, audio, itemTypeId, earlierText, onReview]);
 
   const failure = current && !current.response.ok ? current.response.failure : null;
+  // Only a recording that was never turned into text is worth keeping for later.
+  const failedAudio = failure && audio && earlierText === null ? audio.file : null;
+  useEffect(() => onFailedAudio(failedAudio), [failedAudio, onFailedAudio]);
+
+  // With no connection, try again by itself once the phone is back online.
+  const offline = failure?.kind === "offline";
+  useEffect(() => {
+    if (!offline) return;
+    const retry = () => setOutcome(null); // Clearing the answer asks the server again.
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [offline]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -83,7 +98,7 @@ export function VoiceDescription({
 
       {working && (
         <p className="text-small text-muted" role="status">
-          {earlierText !== null ? "Reading your description again…" : "Listening to your description…"}
+          {earlierText !== null ? "Interpreting your recording again…" : "Interpreting your recording…"}
         </p>
       )}
 
