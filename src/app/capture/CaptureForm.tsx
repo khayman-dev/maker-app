@@ -198,7 +198,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             {kept === "kept" && savedItemId && (
               <div className="flex flex-col items-center gap-1 rounded-xl bg-surface p-4">
                 <p className="text-body">
-                  Your recording wasn&apos;t turned into details yet. Open the item to try again.
+                  Your recording couldn&apos;t be interpreted yet. Open the item to try again.
                 </p>
                 <Button
                   variant="quietDanger"
