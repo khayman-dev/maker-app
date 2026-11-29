@@ -177,7 +177,7 @@ The match module has a simple interface, so AI matching can be added beside it l
 | Function | Input | Output | Provider to start |
 |---|---|---|---|
 | transcribe | Audio recording | Text | OpenAI gpt-4o-mini-transcribe |
-| readPatternSleeve | Front and back photos | Proposed pattern attributes, including whole charts | Claude API |
+| readPatternSleeve | Up to six photos of the sleeve and/or instructions | Proposed pattern attributes, including whole charts | Claude API |
 | extractAttributes | Transcript and item type | Proposed attribute values and notes | Claude API |
 
 - Each function returns proposed values in a fixed format built from `attribute_definitions`. The review screen shows them before anything is saved (CAP-6, VOICE-3).

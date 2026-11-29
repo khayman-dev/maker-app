@@ -15,6 +15,7 @@
 - Updated open questions. Removed plan limits and add-on pricing. Added license, beta access, and AI costs for testers.
 - Beta testers get the Projects and Matching add-on. Updated the phases table and MOD-1.
 - Decided beta access: invited testers sign in with an emailed code, not an email link.
+- Pattern reading takes up to six photos of the sleeve and/or instructions, and reads finished garment measurements as their own chart. Body and finished measurements can be ranges. Measurement names the app doesn't know are kept as printed (CAP-4, Section 6, 2026-11-29).
 - Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-29).
 - Changed CAP-6 (2026-11-29): pattern charts are spot-checked, not reviewed entry by entry. The user confirms one entry per chart plus any entries the app flags. Added two Section 8 examples.
 - Changed what a saved item needs (Section 6, 2026-11-29): a name, photo, attribute value, notes, or spoken description text, not only a name or photo, so an item described by voice can be saved without a photo. Items with no name show a title built from their attributes.
@@ -251,7 +252,8 @@ Pattern attributes are core. The charts and recommendations are stored with or w
 | Views | One or more, with optional names or labels |
 | Fabric recommendations | One or more options using the fabric attributes |
 | Yardage chart | The whole chart from the pattern. Each entry may include amount, unit, fabric width, size, view, what it's for (such as main fabric, contrast, lining, or interfacing), and a nap note (such as with nap) |
-| Body measurement chart | The whole chart from the pattern. Each entry may include size, measurement type, amount, and unit |
+| Body measurement chart | The whole chart from the pattern. Each entry may include size, measurement type, amount or range (such as 84-88 cm), and unit. A measurement name the app doesn't know, such as seat, is kept as printed and never matched to a similar one |
+| Finished garment measurements | The whole chart from the pattern, if it has one. Each entry may include size, view, measurement (such as finished bust or back length), amount or range, and unit |
 | Notions required | One or more entries. Each may include notion type, quantity, measurements, and view |
 | Sizes | One or more |
 | Pattern link | Web address for the pattern's website |
@@ -339,9 +341,9 @@ Pattern attributes are core. The charts and recommendations are stored with or w
 | CAP-1 | The app shall let a user take or choose a photo, select an item type, and save a rough record in a few steps. | P1 |
 | CAP-2 | The app shall save the photo even if the user adds no other details. | P1 |
 | CAP-3 | The app shall let users add multiple photos to an item, including the front and back of a pattern sleeve. | P1 |
-| CAP-4 | From paper pattern sleeve photos, the app shall use AI to propose values for available attributes, including brand, pattern name, number, garment type, sizes, fabric recommendations, the whole yardage chart, the body measurement chart, and notions. | P1 |
+| CAP-4 | From photos of a paper pattern's sleeve and/or instructions, up to six, the app shall use AI to propose values for available attributes, including brand, pattern name, number, garment type, sizes, fabric recommendations, the whole yardage chart, the body measurement chart, finished garment measurements, and notions. | P1 |
 | CAP-5 | From a pattern web address, the app shall propose available attribute values and save the pattern link. | P2 |
-| CAP-6 | The app shall ask the user to review proposed values before saving them. For a pattern's yardage chart and body measurement chart, the review is a spot check: the user confirms or corrects one entry per chart, chosen by the app, plus any entries the app's consistency checks flag. The chart is then saved marked as spot-checked, and the user can view and edit the whole chart later. | P1 |
+| CAP-6 | The app shall ask the user to review proposed values before saving them. For a pattern's yardage chart, body measurement chart, and finished garment measurements, the review is a spot check: the user confirms or corrects one entry per chart, chosen by the app, plus any entries the app's consistency checks flag. The chart is then saved marked as spot-checked, and the user can view and edit the whole chart later. | P1 |
 | CAP-7 | When the app can't read a photo or website, it shall keep the available content and let the user continue manually. | P1 |
 | CAP-8 | The app shall offer a bulk capture mode. The user selects an item type and takes photos one after another, and the app saves each item as a rough record with no other required steps. | P1 |
 | CAP-9 | In bulk capture for patterns, the app shall let the user take the front and back of each sleeve as one item. | P1 |
@@ -645,6 +647,8 @@ Common fabric widths, for reference:
 | User photographs 20 pattern sleeves in bulk capture. | The app saves 20 rough records. Proposed values wait in a review list and are saved only after review. |
 | A sleeve's yardage chart is read with 12 sizes and 3 views. | The user confirms one entry chosen by the app, such as size 14, view A, 45 in fabric. The chart is saved marked as spot-checked. |
 | A read yardage chart has an amount that drops as sizes go up. | The app flags that entry for the user to check, along with its one chosen entry. |
+| A size guide gives bust 84-88 cm for size S. | The entry keeps the range 84 to 88 cm and the text printed. |
+| A size guide lists "Seat" as a measurement. | The app keeps "Seat" as printed, doesn't treat it as hip, and asks the user to check what it means. |
 | User checks for similar fabric in a store. Some fabrics have only a photo. | The photo grid includes those fabrics. |
 | User saves a pattern to the wishlist, then buys it. | The pattern stays out of stash results until moved. Its details carry over, and its status becomes available. |
 | User uses up a fabric with the add-on off. | The user sets the fabric to used, and it leaves active stash results. |

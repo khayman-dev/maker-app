@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { parseChartAmount } from "@/core/units/parse";
+
+describe("parseChartAmount (UNIT-1)", () => {
+  it("reads a single amount", () => {
+    expect(parseChartAmount("36 in")).toEqual({ amount: 36, amount_min: null, unit: "in", text: "36 in" });
+    expect(parseChartAmount("2 5/8 Yd")).toEqual({ amount: 2.625, amount_min: null, unit: "yd", text: "2 5/8 Yd" });
+    expect(parseChartAmount("2-1/2 yd")).toEqual({ amount: 2.5, amount_min: null, unit: "yd", text: "2-1/2 yd" });
+  });
+
+  it("reads a range, keeping both ends and the text printed", () => {
+    expect(parseChartAmount("84-88 cm")).toEqual({ amount: 88, amount_min: 84, unit: "cm", text: "84-88 cm" });
+    expect(parseChartAmount("101 – 105 cm")).toEqual({ amount: 105, amount_min: 101, unit: "cm", text: "101 – 105 cm" });
+    expect(parseChartAmount("32 1/2-34 in")).toEqual({ amount: 34, amount_min: 32.5, unit: "in", text: "32 1/2-34 in" });
+  });
+
+  it("refuses text that isn't an amount or range", () => {
+    expect(parseChartAmount("about a yard")).toBeNull();
+    expect(parseChartAmount("88-84 cm")).toBeNull();
+    expect(parseChartAmount("")).toBeNull();
+  });
+});

@@ -1,6 +1,6 @@
 # 0014. Pattern charts are spot-checked, with automatic consistency checks
 
-**Status:** Accepted
+**Status:** Accepted, extended by 0015
 **Date:** 2026-11-29
 
 ## Context
