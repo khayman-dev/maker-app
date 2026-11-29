@@ -1,4 +1,4 @@
-# Maker App Architecture
+# OnHand Architecture
 
 **Status:** Draft 4, for M1 onward
 **Covers:** Alpha (one user, iPhone and computer), with clear paths to the beta and the open-source release
@@ -254,13 +254,14 @@ Each milestone ends with something usable on the iPhone.
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
 | M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on on for new accounts, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
-| M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, sewing reading rules in their own file (Section 13), check that no personal data is in the repo | OSS-1 to OSS-7 |
+| M8a Open-source release of the core | Repo | MIT license, complete `.env.example`, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo, live app closed to new sign-ups and AI limit set, repo made public with `main` protected | OSS-1 to OSS-7 |
+| M8b Add-on in the open-source release | Repo | The finished add-on and its setup in the README, sample-data seed, sewing reading rules in their own file (Section 13) | OSS-3 to OSS-7 |
 
 Bulk capture (CAP-8 to CAP-10) moved out of M3 to Later on 2026-11-29, by the product owner (decision 0016).
 
 VOICE-7 (show both values when a spoken description and a photo read disagree) moved from M2 to M3 on 2026-11-29, by the product owner: photo reading arrives in M3, so there is nothing to disagree with before then.
 
-After M6, the P2 requirements, then M7. M8 comes after the alpha or after the beta, depending on the release timing question.
+**Order (changed 2026-11-29 by the product owner, decision 0017):** M0 to M3 (the alpha), then M8a (the core goes public), then M4 and M5 (the add-on), then M7 (the beta), then M8b (the add-on goes public). M6 and the P2 requirements fit in where they're useful; offline search is wanted before the beta.
 
 ### M0 status and follow-up
 
@@ -314,10 +315,10 @@ The repo goes public so technical makers can run their own copy and adapt it to 
 - The repo holds only sample data. Real stash items, personal photos, and tester data never go in seeds, tests, fixtures, or docs (OSS-3). Screenshots for the README come from stash-dev with sample items.
 - Craft-specific details stay in data (`seed.sql`, `seed-projects.sql`), not in code, so a fork changes data, not screens (ARCH-2, ARCH-3).
 
-**Added for the release (M8):**
+**Added for the release (M8a for the core, M8b for the add-on, decision 0017):**
 
 - `LICENSE` file (OSS-1).
-- A sample-data seed, separate from the sewing configuration seed, so a new copy has a few items to look at.
+- A sample-data seed, separate from the sewing configuration seed, so a new copy has a few items to look at (M8b).
 - README (OSS-4, OSS-6): what the app does, screenshots, the outside accounts needed (Supabase, Vercel, Resend, Anthropic, OpenAI), setup steps in order (migrations from both folders, seeds, email settings, environment variables), and a note that it's a personal project shared as is.
 - Build-your-own guide (OSS-5): how to add a collection type, item types, attributes, and starting lists, and optionally rules, using Claude Code with `CLAUDE.md` and `/docs`.
 - A last check of the repo and its history for secrets and personal data before it goes public.
@@ -348,12 +349,12 @@ Each craft's documents have their own layouts and quirks. Sewing patterns have y
 
 ## 15. Open questions
 
-- What is the product name? Current candidates: Benchwork and Benchstock. Check USPTO trademarks and domain availability before deciding. Needed before the beta.
+- What is the product name? Decided 2026-11-29 by the product owner: OnHand (decision 0017). Check USPTO trademarks and domain availability before buying the domain, before the beta.
 - How often does an iPhone home screen app ask again for microphone permission? Test in M2.
 - How accurately does Claude read whole yardage charts from sleeve photos? Test before M3.
 - What do users see as the label for a collection type? "Craft" may read best for makers.
-- Which open-source license? MIT is proposed. Needed before M8.
-- Does the repo go public after the alpha or after the beta? Sets when M8 runs.
+- Which open-source license? Decided 2026-11-29: MIT.
+- Does the repo go public after the alpha or after the beta? Decided 2026-11-29: the core after the alpha (M8a), the add-on after the beta (M8b, decision 0017).
 - What monthly AI limit should BETA-5 set, and does the $50 budget cover the beta? Answer from the alpha's real costs.
 - Should a few sewists try adding items on the alpha before beta accounts are built?
 

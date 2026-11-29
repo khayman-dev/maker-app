@@ -1,4 +1,4 @@
-# Maker App Requirements
+# OnHand Requirements
 
 **Status:** Draft 8 for review
 
@@ -19,6 +19,7 @@
 - Pattern reading takes up to six photos of the sleeve and/or instructions, and reads finished garment measurements as their own chart. Body and finished measurements can be ranges. Measurement names the app doesn't know are kept as printed (CAP-4, Section 6, 2026-11-29).
 - Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-29).
 - Moved bulk capture to Later (2026-11-29, product owner, decision 0016): CAP-8, CAP-9, CAP-10, and VOICE-10. Each pattern's charts are spot-checked as it's added, so capturing many sleeves first and checking them all afterwards would undo the time saved. Adding items one at a time is enough for the alpha.
+- Changed the phases (2026-11-29, product owner, decision 0017): the core is released as open source right after the alpha, then the add-on is built and beta tested, then added to the open source release. Decided the license: MIT.
 - Changed CAP-7 (2026-11-29): when pattern photos can't be read, the app asks the user to retake them, with tips. Charts aren't typed in by hand (product owner).
 - Changed CAP-6 (2026-11-29): pattern charts are spot-checked, not reviewed entry by entry. The user confirms one entry per chart plus any entries the app flags. Added two Section 8 examples.
 - Changed what a saved item needs (Section 6, 2026-11-29): a name, photo, attribute value, notes, or spoken description text, not only a name or photo, so an item described by voice can be saved without a photo. Items with no name show a title built from their attributes.
@@ -63,13 +64,14 @@ The core works on its own. The add-on builds on the core and can be turned on or
 
 ### Product direction
 
-Version 1 supports sewing, released in three phases:
+Version 1 supports sewing, released in these phases (order changed 2026-11-29 by the product owner, decision 0017):
 
 | Phase | Audience | Purpose |
 |---|---|---|
-| Alpha | One user, the product owner | Try the app on a real stash and real projects, and test how quick and easy it is to add items. The add-on is on. |
-| Beta | Three to five sewing friends, each with their own account | Repeat the alpha's tests of adding items with other people, and gather feedback on the rest of the app. Informal and time-boxed. The add-on is on. |
-| Open source release | Technical makers | Publish the repo with a guide to running and adapting your own copy. Shared as is. |
+| Alpha | One user, the product owner | Try the app on a real stash, and test how quick and easy it is to add items. |
+| Open source release of the core | Technical makers, and people reviewing the project | Publish the repo with the core inventory app, a guide to running and adapting your own copy, and the add-on as work in progress. Shared as is. |
+| Beta | Three to five sewing friends, each with their own account | Once the add-on is built: repeat the alpha's tests of adding items with other people, and gather feedback on the rest of the app. Informal and time-boxed. The add-on is on. |
+| Add-on in the open source release | A wider audience | Add the finished Projects and Matching add-on to the public repo, with what the beta taught. |
 
 **Later crafts:** Knitting, crochet, quilting, 3D printing, woodworking, and ceramics. Each new craft adds its own item types, attributes, and matching rules. Forks may add these too.
 
@@ -710,10 +712,10 @@ Common fabric widths, for reference:
 
 ## 10. Open questions
 
-- **License:** Which open-source license? MIT is the simplest and most common choice.
+- **License (decided 2026-11-29):** MIT.
 - **Beta access (decided):** The product owner invites each tester, and testers sign in with an emailed code, as in the alpha. Email links aren't used, since a link opens in Safari and the home screen app stays signed out (architecture Section 9, decision 0006).
 - **AI costs during the beta:** Does the ~$50/month budget cover three to five testers? What monthly limit should BETA-5 set?
-- **Release timing:** Does the repo go public after the alpha, or after the beta?
+- **Release timing (decided 2026-11-29):** the core goes public after the alpha. The add-on joins it after the beta (decision 0017).
 - **User-facing label:** What do users call a collection type in the app? For makers, "craft" may read best.
 - **Capture testing:** Should a few sewists try adding items on the alpha before beta accounts are built?
 - **PDF patterns:** Should the app keep links only, or store PDF files?
