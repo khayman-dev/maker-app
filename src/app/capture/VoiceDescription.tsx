@@ -98,7 +98,7 @@ export function VoiceDescription({
 
       {working && (
         <p className="text-small text-muted" role="status">
-          {earlierText !== null ? "Reading your description again…" : "Reading your description…"}
+          {earlierText !== null ? "Interpreting your recording again…" : "Interpreting your recording…"}
         </p>
       )}
 

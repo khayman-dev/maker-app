@@ -315,7 +315,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               </BackButton>
             )}
             <Button size="large" className="flex-1" onClick={onSave} disabled={!hasContent || !typeId || busy || describing}>
-              {step === "saving" ? "Saving…" : describing ? "Reading description…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
+              {step === "saving" ? "Saving…" : describing ? "Interpreting recording…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
             </Button>
           </ActionBar>
         </>
