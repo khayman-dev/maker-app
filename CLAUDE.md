@@ -21,7 +21,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [x] Item edit: shared fields and the item type's attributes, with starting lists and the user's own values (STASH-1 to STASH-3, STASH-5). Includes adding photos to a saved item, which the product owner needs for the alpha. Pattern views and charts (yardage, body measurements, fabric recommendations, notions required) are left for M3, where they're read from sleeve photos.
 - [x] Core units parsing: amount, unit, and original text, with decimals and fractions (UNIT-1 to UNIT-3).
 - [x] Photo grid by item type, including rough records with only a photo (SRCH-4).
-- [ ] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5).
+- [x] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5). Search runs on the phone over the loaded stash, ready for the offline copy in M6. Spoken description text joins search in M2.
 - [ ] Design foundation, before real use: colors, text sizes, and spacing in `src/config/theme.ts`; shared buttons, filter chips, photo tiles, and form fields in `src/components/`; existing screens moved onto them; dark mode and one-handed use checked (MOB-3). Added by the product owner on 2026-11-28.
 
 Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M1 is done, replace this section with M2 from `docs/architecture.md` Section 11.
