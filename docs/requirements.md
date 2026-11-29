@@ -13,6 +13,8 @@
 - Scoped the beta to a few friends who use the app informally.
 - Added success measures for the portfolio.
 - Updated open questions. Removed plan limits and add-on pricing. Added license, beta access, and AI costs for testers.
+- Beta testers get the Projects and Matching add-on. Updated the phases table and MOD-1.
+- Decided beta access: invited testers sign in with an emailed code, not an email link.
 
 ---
 
@@ -59,7 +61,7 @@ Version 1 supports sewing, released in three phases:
 | Phase | Audience | Purpose |
 |---|---|---|
 | Alpha | One user, the product owner | Try the app on a real stash and real projects, and test how quick and easy it is to add items. The add-on is on. |
-| Beta | Three to five sewing friends, each with their own account | Repeat the alpha's tests of adding items with other people, and gather feedback on the rest of the app. Informal and time-boxed. |
+| Beta | Three to five sewing friends, each with their own account | Repeat the alpha's tests of adding items with other people, and gather feedback on the rest of the app. Informal and time-boxed. The add-on is on. |
 | Open source release | Technical makers | Publish the repo with a guide to running and adapting your own copy. Shared as is. |
 
 **Later crafts:** Knitting, crochet, quilting, 3D printing, woodworking, and ceramics. Each new craft adds its own item types, attributes, and matching rules. Forks may add these too.
@@ -480,7 +482,7 @@ The add-on adds DATA-3 and DATA-4 for people and body measurements.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| MOD-1 | The app shall let the Projects and Matching add-on be turned on or off for each account. It is on for the alpha. | P1 |
+| MOD-1 | The app shall let the Projects and Matching add-on be turned on or off for each account. It is on for the alpha and the beta. | P1 |
 | MOD-2 | With the add-on off, the app shall hide projects, people, measurements, size suggestions, matching, and the allocated status. All core features shall keep working. | P1 |
 | MOD-3 | The add-on shall be offered only for collection types that define matching and size rules. Sewing does. | P1 |
 | MOD-4 | Turning the add-on off shall keep its data. Turning it back on shall restore it. | P2 |
@@ -695,7 +697,7 @@ Common fabric widths, for reference:
 ## 10. Open questions
 
 - **License:** Which open-source license? MIT is the simplest and most common choice.
-- **Beta access:** How do testers sign in? Options include email magic links or a shared invite code.
+- **Beta access (decided):** The product owner invites each tester, and testers sign in with an emailed code, as in the alpha. Email links aren't used, since a link opens in Safari and the home screen app stays signed out (architecture Section 9, decision 0006).
 - **AI costs during the beta:** Does the ~$50/month budget cover three to five testers? What monthly limit should BETA-5 set?
 - **Release timing:** Does the repo go public after the alpha, or after the beta?
 - **User-facing label:** What do users call a collection type in the app? For makers, "craft" may read best.
