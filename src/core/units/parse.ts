@@ -142,3 +142,34 @@ export function parseChartAmount(input: string): ChartAmount | null {
   if (low.value.amount > high.value.amount) return null;
   return { amount: high.value.amount, amount_min: low.value.amount, unit: high.value.unit, text };
 }
+
+/** Fabric widths outside this range, in inches, are flagged as unlikely misreads. */
+const likelyWidthInches: [number, number] = [20, 120];
+
+/**
+ * Reads a fabric width as printed: 45", 115 cm, or alternative widths such
+ * as 44/45" (fabric 44 or 45 inches wide), which isn't a fraction. For
+ * alternatives the narrower width is the amount, since it needs the most
+ * fabric. The text as printed is kept (UNIT-1).
+ */
+export function parseFabricWidth(printed: string): Measurement | null {
+  const text = printed.replace(/[*]+/g, "").trim();
+  if (text === "") return null;
+  const alternatives = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*(.*)$/.exec(text);
+  if (alternatives && Number(alternatives[1]) >= 10) {
+    const unit = parseMeasurement(`1 ${alternatives[3].replace(/^["”″]$/, "in")}`.trim());
+    return {
+      amount: Math.min(Number(alternatives[1]), Number(alternatives[2])),
+      unit: unit.ok && unit.value ? unit.value.unit : "in",
+      text,
+    };
+  }
+  const single = parseMeasurement(text.replace(/["”″]$/, " in"));
+  return single.ok && single.value ? { ...single.value, text } : null;
+}
+
+/** A width that's probably a misread, such as one under 20" or over 120". */
+export function unlikelyWidth(width: Measurement): boolean {
+  const inches = width.unit === "cm" ? width.amount / 2.54 : width.unit === "m" ? width.amount * 39.37 : width.amount;
+  return width.unit !== null && (inches < likelyWidthInches[0] || inches > likelyWidthInches[1]);
+}

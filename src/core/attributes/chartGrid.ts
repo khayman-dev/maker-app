@@ -15,9 +15,48 @@ export type GridRow = {
 
 type Entry = { size: string; original_text: string; unit: string | null };
 
-/** Sizes in the order first read, which is the sleeve's order. */
+/** Which row an entry is in: everything about it but its size and amount. */
+const amountFields = new Set(["size", "amount", "amount_min", "unit", "original_text"]);
+function rowOf(entry: object): string {
+  // Keys sorted, so entries made in different ways still match.
+  const stable = (v: unknown): unknown =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.entries(v)
+          .sort(([a], [b]) => (a < b ? -1 : 1))
+          .map(([k, x]) => [k, stable(x)])
+      : v;
+  return JSON.stringify(stable(Object.fromEntries(Object.entries(entry).filter(([k]) => !amountFields.has(k)))));
+}
+
+/**
+ * Sizes in the sleeve's order, the order first read. Entries come row by row,
+ * so a size that only some rows or charts have goes where its row puts it:
+ * right after the size before it in that row, or, first in its row, in front
+ * of the size after it. With rows "8 10" and "6 8 10", 6 goes first.
+ */
 export function sizeOrder(...charts: { size: string }[][]): string[] {
-  return [...new Set(charts.flat().map((e) => e.size))];
+  // Each run is a row: a new row, or a size already in the run, starts a new one.
+  const runs: string[][] = [];
+  let lastRow: string | null = null;
+  for (const entry of charts.flat()) {
+    const row = rowOf(entry);
+    const run = runs.at(-1);
+    if (run && row === lastRow && !run.includes(entry.size)) run.push(entry.size);
+    else runs.push([entry.size]);
+    lastRow = row;
+  }
+  const order: string[] = [];
+  for (const run of runs) {
+    run.forEach((size, i) => {
+      if (order.includes(size)) return;
+      const before = i > 0 ? order.indexOf(run[i - 1]) : -1;
+      const after = run.slice(i + 1).find((s) => order.includes(s));
+      if (before >= 0) order.splice(before + 1, 0, size);
+      else if (after !== undefined) order.splice(order.indexOf(after), 0, size);
+      else order.push(size);
+    });
+  }
+  return order;
 }
 
 const vulgar: Record<string, string> = {
