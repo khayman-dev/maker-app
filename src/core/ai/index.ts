@@ -13,7 +13,16 @@ import { extractAttributesWith, type AttributeProposal, type ExtractInput } from
 import { readPatternSleeveWith, type SleeveInput, type SleeveProposal } from "./readPatternSleeve";
 
 export { AiServiceError, type AiErrorKind } from "./errors";
-export { withAiJob, type AiJobKind } from "./usage";
+export {
+  getAiJob,
+  saveAiJobFailure,
+  saveAiJobResult,
+  startAiJob,
+  withAiJob,
+  type AiJobFailure,
+  type AiJobKind,
+  type AiJobState,
+} from "./usage";
 export type { AttributeProposal, ExtractInput, ProposedValue } from "./extractAttributes";
 export type { BodyMeasurementEntry, SleeveCharts, SleeveInput, SleeveProposal, YardageEntry } from "./readPatternSleeve";
 
