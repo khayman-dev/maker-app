@@ -7,7 +7,6 @@ import { Button, ButtonLink } from "@/components/Button";
 import { Chip } from "@/components/Chip";
 import { ErrorText } from "@/components/Field";
 import { AddPhotoTile, PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
-import { features } from "@/config/features";
 import type { ListValue } from "@/core/attributes/types";
 import { addOwnListValue } from "@/core/attributes/ownValues";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
@@ -268,27 +267,25 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             )}
           </section>
 
-          {features.voiceEntry && (
-            <section>
-              <h2 className="mb-3 text-label text-muted">Description (optional)</h2>
-              <VoiceDescription
-                itemTypeId={typeId}
-                disabled={step === "saving"}
-                review={review}
-                onReview={onReview}
-                onAddOwn={addOwn}
-                onWorking={setDescribing}
-                onFailedAudio={setFailedAudio}
-              />
-              {failedAudio && (
-                <p className="mt-2 text-small text-subtle">
-                  {photos.length > 0
-                    ? "Save now to keep the photo. You can try the recording again later from the item."
-                    : "Add a photo to save the item now, or try again."}
-                </p>
-              )}
-            </section>
-          )}
+          <section>
+            <h2 className="mb-3 text-label text-muted">Description (optional)</h2>
+            <VoiceDescription
+              itemTypeId={typeId}
+              disabled={step === "saving"}
+              review={review}
+              onReview={onReview}
+              onAddOwn={addOwn}
+              onWorking={setDescribing}
+              onFailedAudio={setFailedAudio}
+            />
+            {failedAudio && (
+              <p className="mt-2 text-small text-subtle">
+                {photos.length > 0
+                  ? "Save now to keep the photo. You can try the recording again later from the item."
+                  : "Add a photo to save the item now, or try again."}
+              </p>
+            )}
+          </section>
 
           <section>
             <h2 className="mb-3 text-label text-muted">Item type</h2>
