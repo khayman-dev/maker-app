@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { ActionBar } from "@/components/ActionBar";
 import { Button, ButtonLink } from "@/components/Button";
 import { Chip } from "@/components/Chip";
 import { ErrorText } from "@/components/Field";
@@ -119,31 +120,35 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const busy = step === "saving" || preparing > 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-6">
       {/* No "capture" attribute, so iPhone offers both Camera and Photo Library (CAP-1, MOB-2).
           "multiple" lets several photos be chosen from the library at once (CAP-3). */}
       <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={onPhotosChosen} />
 
       {step === "saved" ? (
-        <section className="flex flex-col items-center gap-4 text-center">
-          {photos[0] && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photos[0].preview} alt="" className="max-h-64 rounded-xl object-contain" />
-          )}
-          <p className="text-lg font-medium">
-            Saved as a rough {savedType}
-            {photos.length > 1 && ` with ${photos.length} photos`}.
-          </p>
-          <p className="text-small text-subtle">
-            You can add details later.{savedCount > 1 && ` ${savedCount} items added this session.`}
-          </p>
-          <Button size="large" fullWidth onClick={addAnother}>
-            Add another
-          </Button>
-          <ButtonLink href="/" variant="secondary" size="large" fullWidth>
-            Done
-          </ButtonLink>
-        </section>
+        <>
+          <section className="flex flex-col items-center gap-4 text-center">
+            {photos[0] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photos[0].preview} alt="" className="max-h-64 rounded-xl object-contain" />
+            )}
+            <p className="text-lg font-medium">
+              Saved as a rough {savedType}
+              {photos.length > 1 && ` with ${photos.length} photos`}.
+            </p>
+            <p className="text-small text-subtle">
+              You can add details later.{savedCount > 1 && ` ${savedCount} items added this session.`}
+            </p>
+          </section>
+          <ActionBar>
+            <ButtonLink href="/" variant="secondary" size="large">
+              Done
+            </ButtonLink>
+            <Button size="large" className="flex-1" onClick={addAnother}>
+              Add another
+            </Button>
+          </ActionBar>
+        </>
       ) : (
         <>
           <section>
@@ -193,9 +198,14 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
 
           <ErrorText>{message}</ErrorText>
 
-          <Button size="large" fullWidth onClick={onSave} disabled={photos.length === 0 || !typeId || busy}>
-            {step === "saving" ? "Saving…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
-          </Button>
+          <ActionBar>
+            <ButtonLink href="/" variant="secondary" size="large">
+              Done
+            </ButtonLink>
+            <Button size="large" className="flex-1" onClick={onSave} disabled={photos.length === 0 || !typeId || busy}>
+              {step === "saving" ? "Saving…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
+            </Button>
+          </ActionBar>
         </>
       )}
     </div>

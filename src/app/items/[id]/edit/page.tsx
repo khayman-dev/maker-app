@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadRegistry } from "@/app/addons";
-import { ButtonLink } from "@/components/Button";
 import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 /** Edit an item's shared fields, or delete it (STASH-1, STASH-2). */
 export default function EditItemPage({ params }: PageProps<"/items/[id]/edit">) {
   return (
-    <Screen>
+    <Screen bottomBar>
       <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <Editor params={params} />
       </Suspense>
@@ -71,14 +70,8 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
 
   return (
     <>
-      <ScreenHeader
-        title={`Edit ${type.label.toLowerCase()}`}
-        actions={
-          <ButtonLink href={`/items/${item.id}`} variant="quiet">
-            Cancel
-          </ButtonLink>
-        }
-      />
+      {/* Cancel is in the bar at the bottom, in thumb reach (MOB-3). */}
+      <ScreenHeader title={`Edit ${type.label.toLowerCase()}`} />
       {/* A new key on every visit gives a fresh form with the saved values.
           Next.js keeps screens you leave and shows them as they were, which
           left the button on "Saving…" when coming back. */}
