@@ -79,7 +79,7 @@ Voice entry and photo reading build their AI prompts from `attribute_definitions
 | items | Shared attributes: collection type, item type, name, status, storage location, date acquired (with precision: day, month, or year), remaining amount, notes. Type-specific attributes sit in one flexible `attributes` field (JSONB), checked against `attribute_definitions`. |
 | photos | Photo file location, thumbnail location, and order. A pattern's front and back sleeve photos belong to one item. |
 | spoken_descriptions | Text of each spoken description. Audio is deleted once the text is saved (VOICE-6). |
-| ai_jobs | Every photo read and voice recording sent to an AI provider, including background reads: user, kind, status, date, and the proposed values waiting for review (CAP-10). The monthly AI limit counts these rows (BETA-5). |
+| ai_jobs | Every photo read and voice recording sent to an AI provider, including reads that run in the background on the server: user, kind, status, date, and the result for the screen to pick up. The monthly AI limit counts these rows (BETA-5). |
 
 **Status values.** The `items.status` column allows wishlist, available, allocated, used, and removed. Only add-on code sets allocated. Core screens get their status list from the extension registry, so allocated appears only when the add-on is on. With the add-on off, core screens show allocated items as available (MOD-5).
 
@@ -186,13 +186,13 @@ The match module has a simple interface, so AI matching can be added beside it l
 - Only item photos, audio, and transcripts go to AI providers. The AI layer is in core and has no access to add-on tables, so people and measurements never reach it (DATA-3).
 - Swapping a provider means changing one adapter file. This matters because OpenAI has announced a retirement date for gpt-4o-mini-transcribe.
 
-**Background reads (CAP-10):** bulk capture saves photos first and adds a row to `ai_jobs`. A server job processes the queue and stores proposed values for the review list. The user can keep capturing while reads run.
+**Background reads (CAP-10, Later):** bulk capture is planned for later (decision 0016). If it's built, bulk capture saves photos first and adds a row to `ai_jobs`. A server job processes the queue and stores proposed values for the review list. The user can keep capturing while reads run. Today a sleeve read already runs on the server and keeps its result in `ai_jobs`, so the phone can sleep while it runs.
 
 **Monthly AI limit (BETA-5):**
 
 - Every photo read and voice recording adds a row to `ai_jobs`, including reads that run right away, so one query counts a user's use for the month.
 - Before calling a provider, the AI layer checks the count against the limit. The limit is a server setting, `STASH_AI_MONTHLY_LIMIT`, so changing it needs no code change.
-- At the limit, photo reads and voice recordings pause with a clear message. Capture without AI, manual entry, search, and existing data keep working. Bulk-captured photos stay saved, and their reads wait until the next month or a higher limit.
+- At the limit, photo reads and voice recordings pause with a clear message. Capture without AI, manual entry, search, and existing data keep working.
 - Build the count into the AI layer in M2 and M3, so it's in place before the beta. For the alpha, the limit can be left unset (no limit).
 - Each provider account also keeps its own monthly spend limit (Section 10), as a second guard.
 
@@ -231,14 +231,14 @@ The match module has a simple interface, so AI matching can be added beside it l
 | Vercel | $0 | Hobby plan covers personal, non-commercial use, which this app stays. |
 | Supabase | $0 while building, then $25 | Free plan pauses after a week without use and has no backups. Supabase sets the plan per organization, not per project, and each extra project in a Pro organization adds about $10. So stash-live gets its own organization on Pro, and stash-dev stays in a free organization. Do this before entering the real stash. |
 | Resend | $0 | Free tier covers sign-in emails for the alpha. |
-| Claude API | About $2 to $15 | Roughly a few cents per sleeve read. A first bulk capture of 200 to 300 patterns costs the most. |
+| Claude API | About $2 to $15 | Roughly a few cents per sleeve read. Entering the first 200 to 300 patterns costs the most. |
 | OpenAI transcription | Under $1 | About 0.3 cents per minute of audio. |
 | Domain name | $0 for the alpha | Added before the beta. About $1 a month, billed yearly. |
 | **Total** | **About $25 to $40** | Within the $50 budget. |
 
 The Claude and OpenAI API accounts are separate from Claude and ChatGPT subscriptions. Set a monthly spend limit on each.
 
-**Beta (three to five testers):** the main new cost is AI. A tester who bulk captures 100 to 200 patterns costs roughly $2 to $10 in sleeve reads, and voice recordings add little. With five testers, plan on about $10 to $50 more in the first month, then less once stashes are entered. That can push the total past $50 for a month, so set BETA-5's limit from the alpha's real cost per read, and keep the provider spend limits as a backstop. These are estimates; check them against the alpha's actual bills.
+**Beta (three to five testers):** the main new cost is AI. A tester who enters 100 to 200 patterns costs roughly $2 to $10 in sleeve reads, and voice recordings add little. With five testers, plan on about $10 to $50 more in the first month, then less once stashes are entered. That can push the total past $50 for a month, so set BETA-5's limit from the alpha's real cost per read, and keep the provider spend limits as a backstop. These are estimates; check them against the alpha's actual bills.
 
 ## 11. Build plan
 
@@ -249,12 +249,14 @@ Each milestone ends with something usable on the iPhone.
 | M0 Setup | Core | Repo, Next.js app, Supabase dev and live projects, sign-in, deploy to Vercel, install on iPhone home screen, module boundary | ARCH-5, ARCH-11, ARCH-12, MOB-1, MOD-1 |
 | M1 Fast capture | Core | Rough records from a photo, item edit, core units parsing, photo grid, keyword search and filters | STASH-1 to 3, STASH-5, CAP-1 to 3, SRCH-1 to 5, MOB-2, UNIT-1 to 3 |
 | M2 Voice entry | Core | Record, transcribe, propose values, review screen | VOICE-1 to 6, VOICE-8, MOB-7, DATA-6 |
-| M3 Pattern reading | Core | Sleeve photo reading, bulk capture, background review list, voice and photo values that disagree | CAP-4, CAP-6 to 10, VOICE-7 |
+| M3 Pattern reading | Core | Sleeve photo reading, chart spot checks and editing, retaking unreadable photos, voice and photo values that disagree | CAP-4, CAP-6, CAP-7, VOICE-7 |
 | M4 People and sizes | Add-on | People, dated measurements, size suggestions, conversion module | MEAS-1 to 3, SIZE-1 to 4, MOD-2, MOD-3 |
 | M5 Projects and matching | Add-on | Projects, snapshots, allocated status, match module | PROJ P1 items, INV-6, INV-7, MATCH-1 to 8, UNIT-4, UNIT-5 |
 | M6 Offline and export | Core | Offline search, CSV export with registry export sections, backups confirmed | MOB-5, MOB-6, CSV-5, DATA-1 |
 | M7 Beta | Core and add-on | Product name and domain, invite-only sign-up, add-on on for new accounts, first-run guide, feedback link, usage measures with consent, monthly AI limit turned on, account export and deletion | BETA-1 to BETA-5, DATA-4, DATA-5, MOD-6 |
 | M8 Open-source release | Repo | License, complete `.env.example`, sample-data seed, README with screenshots and setup, build-your-own guide, check that no personal data is in the repo | OSS-1 to OSS-7 |
+
+Bulk capture (CAP-8 to CAP-10) moved out of M3 to Later on 2026-11-29, by the product owner (decision 0016).
 
 VOICE-7 (show both values when a spoken description and a photo read disagree) moved from M2 to M3 on 2026-11-29, by the product owner: photo reading arrives in M3, so there is nothing to disagree with before then.
 
