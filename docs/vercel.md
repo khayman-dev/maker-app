@@ -15,9 +15,13 @@ Set up 2026-11-28 to finish M0.
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | stash-live's Project URL | stash-dev's Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | stash-live's publishable key | stash-dev's publishable key |
+| `NEXT_PUBLIC_STASH_VOICE_ENTRY` | Not set (off) until M2 is done | `on` (set 2026-11-29) |
+| `ANTHROPIC_API_KEY` | Not set yet. The live app's own key | Not set yet. A separate development key |
+| `OPENAI_API_KEY` | Not set yet. The live app's own key | Not set yet. A separate development key |
 
 - Previews use stash-dev, so trying out a change never touches the real stash.
-- These two are **Config** type. Names starting `NEXT_PUBLIC_` are sent to the browser, which is expected for these two: row-level security protects the data, not these values.
+- `NEXT_PUBLIC_STASH_VOICE_ENTRY` is a switch that shows voice entry while it's being built (`src/config/features.ts`). Remove it when M2 is done.
+- The two Supabase settings are **Config** type. Names starting `NEXT_PUBLIC_` are sent to the browser, which is expected for these two: row-level security protects the data, not these values.
 - Real secrets, such as `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` from M2 and M3, are **Secret** type and never start with `NEXT_PUBLIC_`.
 - A changed variable takes effect only in a new deployment. Redeploy after changing one.
 
