@@ -20,7 +20,8 @@ export function ChooseValues({
   disabled: boolean;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-line p-4">
+    // Styled like the spot check panel, so it stands out the same way.
+    <section className="flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div>
         <h2 className="text-body font-medium">Choose one</h2>
         <p className="mt-1 text-small text-muted">
@@ -29,8 +30,8 @@ export function ChooseValues({
         </p>
       </div>
       {conflicts.map((c) => (
-        <div key={c.key} className="flex flex-col gap-2" role="radiogroup" aria-label={c.label}>
-          <p className="text-label text-muted">{c.label}</p>
+        <div key={c.key} className="flex flex-col gap-2 rounded-lg bg-background p-3" role="radiogroup" aria-label={c.label}>
+          <p className="text-small text-muted">{c.label}</p>
           {(
             [
               ["photo", "From the photos", c.photo],
