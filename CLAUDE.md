@@ -14,24 +14,20 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 ## Current milestone
 
-**M1 Fast capture (core).** Goal: add rough records from a photo on the iPhone, edit them, and find them again with search and the photo grid. Covers STASH-1 to STASH-3, STASH-5, CAP-1 to CAP-3, SRCH-1 to SRCH-5, MOB-2, and UNIT-1 to UNIT-3 (`docs/architecture.md` Section 11).
+**M2 Voice entry (core).** Goal: after taking a photo, or with no photo, say what the item is. The app turns the speech into text, proposes attribute values, and nothing is saved until the user reviews them. Covers VOICE-1 to VOICE-6, VOICE-8, MOB-7, and DATA-6 (`docs/architecture.md` Section 11).
 
-- [x] Rough records from a photo: take or choose a photo, pick an item type, and save (CAP-1, CAP-2, MOB-2).
-- [x] Several photos per item, such as the front and back of a pattern sleeve (CAP-3). Adding photos to a saved item comes with item edit.
-- [x] Item edit: shared fields and the item type's attributes, with starting lists and the user's own values (STASH-1 to STASH-3, STASH-5). Includes adding photos to a saved item, which the product owner needs for the alpha. Pattern views and charts (yardage, body measurements, fabric recommendations, notions required) are left for M3, where they're read from sleeve photos.
-- [x] Core units parsing: amount, unit, and original text, with decimals and fractions (UNIT-1 to UNIT-3).
-- [x] Photo grid by item type, including rough records with only a photo (SRCH-4).
-- [x] Keyword search and filters, with the option to include blank attributes (SRCH-1 to SRCH-3, SRCH-5). Search runs on the phone over the loaded stash, ready for the offline copy in M6. Spoken description text joins search in M2.
-- [x] Design foundation, before real use: colors, text sizes, and spacing in `src/config/theme.ts`; shared buttons, filter chips, photo tiles, and form fields in `src/components/`; existing screens moved onto them; dark mode and one-handed use checked (MOB-3). Added by the product owner on 2026-11-28.
-  - [x] Theme values and shared components, with the home, sign-in, and capture screens moved onto them (decision 0010).
-  - [x] Stash, item, and item edit screens moved onto the components. A test keeps raw colors off screens.
-  - [x] Dark mode and one-handed use checked on the iPhone (MOB-3). Save, Cancel, and Done sit in a bar pinned to the bottom of Add an item and Edit.
+- [ ] AI service layer in `src/core/ai/`: one adapter each for OpenAI transcription and Claude, model names in one config file, calls on the server only, and the keys listed in `.env.example` (ARCH-6, OSS-2).
+- [ ] Record a spoken description from Add an item, with or without a photo, for every item type. A clear start and stop control. Microphone permission asked only when the first recording starts (VOICE-1, MOB-7, DATA-6).
+- [ ] Turn the recording into text and propose attribute values from it. Details that don't fit an attribute go to notes. Measurements keep the unit the user said, such as "two and a half yards" as 2.5 yd (VOICE-2, VOICE-4, VOICE-5).
+- [ ] Review screen: the text and the proposed values, each one correctable or removable before saving (VOICE-3, CAP-6).
+- [ ] Keep the text with the item and delete the audio once the text is saved, with no playback (VOICE-6). The text joins keyword search (SRCH-1).
+- [ ] When a recording can't be processed: save the photo as a rough record and keep the audio only until the user retries or discards it. The user can try again, record a new description, or type the details (VOICE-8).
 
-Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M1 is done, replace this section with M2 from `docs/architecture.md` Section 11.
+Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M2 is done, replace this section with M3 from `docs/architecture.md` Section 11. VOICE-7 (voice and photo values that disagree) moved to M3, where photo reading arrives.
 
 Notes:
 
-- Start using the app on the real stash after M1 (architecture Section 11). Before that, move stash-live to the Supabase Pro plan for backups (architecture Section 10, DATA-1).
+- M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). First, move stash-live to the Supabase Pro plan for backups (architecture Section 10, DATA-1). Not done yet.
 - Before the beta, after the product name is chosen: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
 - M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.
 
