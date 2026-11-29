@@ -20,7 +20,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 - [ ] `LICENSE`: MIT (OSS-1). In review.
 - [ ] README: what the app does, screenshots with sample data only, features, stack, architecture highlights, how to run your own copy with the outside accounts needed, and that it's a personal project shared as is, forks welcome (OSS-2 to OSS-4, OSS-6). The live app is private, so no link to try it. In review; the product owner adds the screenshots to `docs/screenshots/`.
 - [ ] Build-your-own guide: adapting the app to another craft with Claude Code, and tuning AI reading using the sleeve test as the template (OSS-5, OSS-7). `docs/build-your-own.md`. In review.
-- [ ] Live app: no new sign-ups. The real lock is Supabase's "Allow new users to sign up" setting, off for stash-live and stash-dev (product owner). The sign-in screen also asks Supabase not to create accounts and explains why (in review). The product owner sets `STASH_AI_MONTHLY_LIMIT` in Vercel for the live app.
+- [ ] Live app: no new sign-ups. The real lock is Supabase's "Allow new users to sign up" setting, turned off for stash-live and stash-dev by the product owner on 2026-11-29. The sign-in screen also asks Supabase not to create accounts and explains why (in review). The monthly AI limit stays unset until the beta (product owner, 2026-11-29): with sign-ups off, only her account can use AI.
 - [ ] Last check of the repo for secrets and personal data. History checked 2026-11-29: no secrets or personal photos; it stays as is.
 - [ ] Product owner: make the repo public, protect `main` (Section 13), and check that Vercel doesn't build previews from forks.
 
@@ -31,6 +31,7 @@ Notes:
 - M3 is done (2026-11-29): sleeve reading, spot-checked and editable charts, retaking unreadable photos, and choosing between photo and voice values (#44 to #57). Bulk capture moved to Later (decision 0016). The sewing reading rules move into their own file in M8b.
 - M2 is done (2026-11-29). Voice entry is live. To test a recording that can't be processed, add `?test-voice-failure` to the Add an item address on a preview. It's always off on the live app.
 - M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). stash-live is in its own Supabase organization on the Pro plan, with daily backups, and stash-dev is in a free organization (architecture Section 10, DATA-1). Done 2026-11-29.
+- **Reminder before the beta (M7):** set `STASH_AI_MONTHLY_LIMIT` in Vercel for Production, then redeploy (BETA-5, `docs/vercel.md`). Skipped at the open-source release on 2026-11-29, since sign-ups are off. Remind the product owner when M7 starts.
 - The product name is OnHand (2026-11-29, decision 0017), in `brand.ts`. Before the beta: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
 - M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.
 
