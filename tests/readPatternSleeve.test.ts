@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import type { AttributeDefinition, Lists } from "@/core/attributes/types";
+import type { JsonRequest } from "@/core/ai/claude";
+import { checkSleeve, readPatternSleeveWith, sleevePrompt, sleeveSchema } from "@/core/ai/readPatternSleeve";
+
+// Sample data only (OSS-3).
+const def = (d: Partial<AttributeDefinition> & Pick<AttributeDefinition, "key" | "label" | "dataType">): AttributeDefinition => ({
+  isMultiValue: false,
+  listKey: null,
+  allowedUnits: null,
+  config: {},
+  ...d,
+});
+const definitions = [
+  def({ key: "brand", label: "Brand", dataType: "text" }),
+  def({ key: "pattern_number", label: "Pattern number", dataType: "text" }),
+  def({ key: "garment_type", label: "Garment type", dataType: "list", listKey: "garment_type", isMultiValue: true }),
+  def({ key: "sizes", label: "Sizes", dataType: "text", isMultiValue: true }),
+  def({ key: "views", label: "Views", dataType: "structured", isMultiValue: true }),
+  def({ key: "yardage_chart", label: "Yardage chart", dataType: "structured", isMultiValue: true }),
+  def({ key: "body_measurement_chart", label: "Body measurement chart", dataType: "structured", isMultiValue: true, config: { measurement_type_list: "measurement_type" } }),
+];
+const lists: Lists = {
+  garment_type: [{ id: "1", listKey: "garment_type", value: "dress", label: "Dress", isOwn: false }],
+  measurement_type: [
+    { id: "2", listKey: "measurement_type", value: "hip", label: "Hip", isOwn: false },
+    { id: "3", listKey: "measurement_type", value: "high_bust", label: "High bust", isOwn: false },
+  ],
+};
+
+const answer = {
+  values: [
+    { key: "brand", text: "Sample Patterns" },
+    { key: "pattern_number", text: "1234" },
+    { key: "garment_type", text: "dress" },
+    { key: "sizes", text: "8, 10" },
+  ],
+  notes: "",
+  views: [{ label: "A", name: "Midi dress" }],
+  yardage_chart: [
+    { size: "8", view: "A", fabric_width: '45"', amount: "2 3/8", unit: "yd" },
+    { size: "10", view: "A", fabric_width: "115 cm", amount: "2.2", unit: "m" },
+    { size: "10", view: "A", fabric_width: '60"', amount: "—", unit: "" },
+    { size: "12", view: "A", fabric_width: '45"', amount: "2 3/4?", unit: "yd" },
+  ],
+  body_measurement_chart: [
+    { size: "8", measurement: "Hip", amount: "33 1/2", unit: "in" },
+    { size: "8", measurement: "High Bust", amount: "30", unit: "in" },
+    { size: "8", measurement: "Back waist length", amount: "15 3/4", unit: "in" },
+  ],
+  fabric_recommendations: [{ view: "", note: "Cotton lawn, voile" }],
+  notions_required: [{ view: "A", note: "22 in invisible zipper" }],
+};
+
+describe("checkSleeve (CAP-4, UNIT-1)", () => {
+  const result = checkSleeve(answer, definitions, lists);
+
+  it("checks the short details like typed values", () => {
+    expect(result.values.map((v) => [v.key, v.value])).toEqual([
+      ["brand", "Sample Patterns"],
+      ["pattern_number", "1234"],
+      ["garment_type", ["dress"]],
+      ["sizes", ["8", "10"]],
+    ]);
+  });
+
+  it("keeps each chart amount with its unit and the text printed", () => {
+    expect(result.charts.yardage_chart[0]).toEqual({
+      size: "8",
+      view: "A",
+      fabric_width: { amount: 45, unit: "in", text: "45 in" },
+      amount: 2.375,
+      unit: "yd",
+      original_text: "2 3/8 yd",
+    });
+    expect(result.charts.yardage_chart[1]).toMatchObject({ amount: 2.2, unit: "m", fabric_width: { amount: 115, unit: "cm" } });
+  });
+
+  it("skips empty cells, and lists amounts it can't read for checking", () => {
+    expect(result.charts.yardage_chart).toHaveLength(2);
+    expect(result.unreadable).toEqual(['Yardage, size 12, view A: "2 3/4? yd"']);
+  });
+
+  it("matches measurement names to the list, keeping others as printed", () => {
+    expect(result.charts.body_measurement_chart.map((e) => e.measurement_type)).toEqual(["hip", "high_bust", "back waist length"]);
+    expect(result.charts.body_measurement_chart[0]).toMatchObject({ amount: 33.5, unit: "in", original_text: "33 1/2 in" });
+  });
+
+  it("keeps views, fabric recommendations, and notions", () => {
+    expect(result.charts.views).toEqual([{ label: "A", name: "Midi dress" }]);
+    expect(result.charts.fabric_recommendations).toEqual([]); // No such attribute in these sample definitions.
+    expect(result.charts.notions_required).toEqual([]);
+  });
+
+  it("returns empty charts for a bad answer", () => {
+    expect(checkSleeve(null, definitions, lists)).toMatchObject({ values: [], charts: { yardage_chart: [], body_measurement_chart: [] }, unreadable: [] });
+  });
+});
+
+describe("readPatternSleeveWith", () => {
+  it("sends the photos, front first, as a sleeve read with the chart schema", async () => {
+    let sent: JsonRequest | undefined;
+    const front = new Uint8Array([1]);
+    const back = new Uint8Array([2]);
+    await readPatternSleeveWith(async (r) => {
+      sent = r;
+      return answer;
+    }, { photos: [front, back], definitions, lists });
+    expect(sent?.kind).toBe("sleeve");
+    expect(sent?.images).toEqual([front, back]);
+    const props = (sent?.schema as { properties: Record<string, unknown> }).properties;
+    expect(Object.keys(props)).toEqual(["values", "notes", "views", "yardage_chart", "body_measurement_chart", "fabric_recommendations", "notions_required"]);
+  });
+
+  it("asks for every size and the amounts as printed, and lists only short details as keys", () => {
+    const simple = definitions.filter((d) => d.dataType !== "structured");
+    expect(sleevePrompt(simple, lists)).toContain("Read every row and every column, for every size");
+    const keys = (sleeveSchema(simple) as { properties: { values: { items: { properties: { key: { enum: string[] } } } } } }).properties.values.items.properties.key.enum;
+    expect(keys).toEqual(["brand", "pattern_number", "garment_type", "sizes"]);
+  });
+});
