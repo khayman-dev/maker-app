@@ -1,6 +1,6 @@
 # 0008. Core inventory app plus a Projects and Matching add-on
 
-**Status:** Accepted
+**Status:** Accepted, partly replaced by 0009 (the add-on flag is no longer tied to paid plans, since GA-6 is removed)
 **Date:** 2026-11-28
 
 ## Context

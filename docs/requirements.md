@@ -1,18 +1,20 @@
 # Maker App Requirements
 
-**Status:** Draft 7 for review
+**Status:** Draft 8 for review
 
-**Priority key:** P1 = needed for the alpha. P2 = next after the core alpha works. Beta = needed for the multi-user beta. GA = needed for the commercial release. Later = planned after version 1.
+**Priority key:** P1 = needed for the alpha. P2 = next after the core alpha works. Beta = needed for the small beta with friends. Release = needed before the repo goes public. Later = ideas for after version 1, built only if they prove useful.
 
-**Changes from Draft 6:**
+**Changes from Draft 7:**
 
-- Split the product into a core inventory app and an optional Projects and Matching add-on. Section 7 now has two parts: 7A Core and 7B Projects and Matching add-on.
-- Added the add-on requirements (MOD-1 to MOD-6).
-- Added collection types. A craft is one kind of collection type. Later collection types can cover other inventories, such as personal collections, a home inventory, or a small shop.
-- Split inventory status. Core has wishlist, available, used, and removed. The add-on adds allocated.
-- Moved people, measurements, size suggestions, projects, matching, and the related privacy rules into the add-on.
-- Added ARCH-11 to ARCH-13 for the module boundary.
-- Added GA-6 so the add-on can be part of the paid plan.
+- Changed the project goal. The app is for the product owner's own use and serves as a portfolio project. It will not be sold or supported as a commercial product.
+- Replaced the GA phase with an open-source release: a public repo that technical makers can fork and adapt.
+- Removed the commercial model, free and paid plans, and GA-1 to GA-6.
+- Added Open source release requirements (OSS-1 to OSS-6).
+- Scoped the beta to a few friends who use the app informally.
+- Added success measures for the portfolio.
+- Updated open questions. Removed plan limits and add-on pricing. Added license, beta access, and AI costs for testers.
+- Beta testers get the Projects and Matching add-on. Updated the phases table and MOD-1.
+- Decided beta access: invited testers sign in with an emailed code, not an email link.
 
 ---
 
@@ -35,6 +37,12 @@ Makers also plan projects. They need to know which supplies fit a pattern, wheth
 
 ## 3. Goals and scope
 
+### Project goals
+
+1. **A tool I use.** The product owner uses the app for her own sewing stash and projects.
+2. **A portfolio project.** The app, its requirements, architecture, and build process show how she takes a product from idea to working software, directing an AI coding agent as the development team.
+3. **Shared openly.** The code and docs are public so technical makers can fork the app and adapt it to their own craft.
+
 ### Product structure
 
 The app has two parts:
@@ -53,20 +61,12 @@ Version 1 supports sewing, released in three phases:
 | Phase | Audience | Purpose |
 |---|---|---|
 | Alpha | One user, the product owner | Try the app on a real stash and real projects, and test how quick and easy it is to add items. The add-on is on. |
-| Beta | Sewing friends, each with their own account | Repeat the alpha's tests of adding items with multiple users, and gather feedback on the rest of the app. |
-| GA | The public | Consider a wider commercial release, with marketing and promotion. |
+| Beta | Three to five sewing friends, each with their own account | Repeat the alpha's tests of adding items with other people, and gather feedback on the rest of the app. Informal and time-boxed. The add-on is on. |
+| Open source release | Technical makers | Publish the repo with a guide to running and adapting your own copy. Shared as is. |
 
-Makers are the first market. Later collection types can open the core to other markets.
+**Later crafts:** Knitting, crochet, quilting, 3D printing, woodworking, and ceramics. Each new craft adds its own item types, attributes, and matching rules. Forks may add these too.
 
-**Later crafts:** Knitting, crochet, quilting, 3D printing, woodworking, and ceramics. Each new craft adds its own item types, attributes, and matching rules.
-
-**Later inventory uses:** Personal collections, home inventories, and small online shops. These use the core with their own collection types. Small shops may need quantity counts, SKUs, cost and price, and store integrations. These are planned for later and need their own requirements.
-
-### Commercial model (proposed)
-
-- A free version with some type of limit, and a paid version with full features.
-- The free version needs to prove that adding items is quick and easy. This is the biggest expected hurdle to adoption, and beta testing should test it directly.
-- The Projects and Matching add-on is a candidate for the paid plan.
+**Later inventory uses:** Personal collections, home inventories, and small online shops. These use the core with their own collection types. Small shops may need quantity counts, SKUs, cost and price, and store integrations. These need their own requirements.
 
 ### Success measures (proposed)
 
@@ -87,6 +87,13 @@ Makers are the first market. Later collection types can open the core to other m
 - A first-time tester adds 10 items in their first session without help.
 - Testers meet the alpha's capture times.
 - Most testers rate adding items as quick and easy.
+- At least half of testers are still adding or searching items after three weeks.
+
+**Portfolio:**
+
+- The product owner uses the app weekly for her own stash.
+- The public repo includes the requirements, architecture, and a build-your-own guide.
+- The website case study shows the alpha and beta results with real numbers.
 
 ### In scope for version 1
 
@@ -99,8 +106,7 @@ Makers are the first market. Later collection types can open the core to other m
 - Search, photo browsing, inventory status, and cleanup lists
 - Wishlists
 - A web app for phone and computer, with offline search
-- Multiple user accounts for the beta
-- Free and paid plans for GA
+- A few user accounts for the beta
 
 **Projects and Matching add-on:**
 
@@ -108,6 +114,10 @@ Makers are the first market. Later collection types can open the core to other m
 - People, dated body measurements, and size suggestions
 - Rule-based matching
 - Turning the add-on on or off per account
+
+**Open source release:**
+
+- Public repo with a license, setup guide, and build-your-own guide
 
 ### Planned for later
 
@@ -158,6 +168,11 @@ The add-on column shows use cases that need the Projects and Matching add-on.
 - Update a measurement when it changes, and keep the earlier values.
 - Keep the size and measurements used on each project.
 
+### Building your own copy (open source)
+
+- I'm a technical maker. I want to run my own copy of the app.
+- I want to adapt the app to my craft, such as knitting, by changing item types and attributes.
+
 ## 5. Definitions
 
 - **Maker:** A person who makes things in one or more crafts.
@@ -166,6 +181,7 @@ The add-on column shows use cases that need the Projects and Matching add-on.
 - **Core:** The inventory part of the app: items, capture, voice entry, AI reading, search, wishlists, and CSV.
 - **Add-on:** An optional part of the app that builds on the core and can be turned on or off per account.
 - **Projects and Matching add-on:** The add-on for projects, people, measurements, size suggestions, and matching.
+- **Fork:** A copy of the public repo that someone else runs and changes for their own use.
 - **Stash:** A maker's collection of supplies, patterns, and tools. For sewing, this includes fabric, patterns, interfacing, and notions.
 - **Notions:** Supplies needed to complete a garment, other than fabric and interfacing. Examples include thread, zippers, buttons, and hook-and-eye closures.
 - **Rough record:** An item record with only some attributes completed.
@@ -443,21 +459,22 @@ The add-on adds DATA-3 and DATA-4 for people and body measurements.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| BETA-1 | The app shall support multiple user accounts with sign-in. Each user's data shall stay separate. | Beta |
+| BETA-1 | The app shall support a few user accounts with sign-in. Each user's data shall stay separate. Sign-up is by invitation from the product owner. | Beta |
 | BETA-2 | The app shall guide a new user through adding their first items, starting with fast capture. | Beta |
-| BETA-3 | The app shall let testers send feedback from within the app. | Beta |
+| BETA-3 | The app shall give testers a simple way to send feedback, such as a link to a form. | Beta |
 | BETA-4 | With the tester's consent, the app shall record the time and steps to add an item, the number of items added, the share added by voice, and the number of photo reads and voice recordings per user. | Beta |
+| BETA-5 | The app shall let the product owner set a monthly limit on photo reads and voice recordings, so AI costs stay within budget. | Beta |
 
-### Commercial release
+### Open source release
 
 | ID | Requirement | Priority |
 |---|---|---|
-| GA-1 | The app shall offer a free plan with a limit and a paid plan with full features. | GA |
-| GA-2 | The free plan shall include fast capture, so a new user can see how quick and easy it is to add items. | GA |
-| GA-3 | Plan limits shall be configurable without a code change. | GA |
-| GA-4 | When a user reaches a limit, the app shall keep their existing data viewable and exportable and shall explain the options. | GA |
-| GA-5 | The app shall let users pay for, change, and cancel a paid plan. | GA |
-| GA-6 | Which add-ons each plan includes shall be configurable without a code change. | GA |
+| OSS-1 | The repo shall include an open-source license. | Release |
+| OSS-2 | The repo shall keep API keys and other secrets in environment variables, with an example settings file that lists each one. | Release |
+| OSS-3 | The repo shall hold only sample data. Tester data and personal photos stay out of the repo. | Release |
+| OSS-4 | The README shall describe what the app does, show screenshots, and explain how to run your own copy, including the outside services and accounts needed. | Release |
+| OSS-5 | A build-your-own guide shall explain how to adapt the app to another craft by changing collection types, item types, and attributes, using Claude Code with the repo's CLAUDE.md and /docs. | Release |
+| OSS-6 | The README shall state that the app is a personal project shared as is, and that others are welcome to fork and adapt it. | Release |
 
 ## 7B. Projects and Matching add-on requirements
 
@@ -465,7 +482,7 @@ The add-on adds DATA-3 and DATA-4 for people and body measurements.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| MOD-1 | The app shall let the Projects and Matching add-on be turned on or off for each account. It is on for the alpha. | P1 |
+| MOD-1 | The app shall let the Projects and Matching add-on be turned on or off for each account. It is on for the alpha and the beta. | P1 |
 | MOD-2 | With the add-on off, the app shall hide projects, people, measurements, size suggestions, matching, and the allocated status. All core features shall keep working. | P1 |
 | MOD-3 | The add-on shall be offered only for collection types that define matching and size rules. Sewing does. | P1 |
 | MOD-4 | Turning the add-on off shall keep its data. Turning it back on shall restore it. | P2 |
@@ -627,6 +644,8 @@ Common fabric widths, for reference:
 | User saves a pattern to the wishlist, then buys it. | The pattern stays out of stash results until moved. Its details carry over, and its status becomes available. |
 | User uses up a fabric with the add-on off. | The user sets the fabric to used, and it leaves active stash results. |
 | Account has the add-on off. | Projects, people, measurements, matching, and the allocated status are hidden. Capture, voice entry, search, wishlist, and CSV export all work. |
+| Beta testers reach the monthly AI limit. | Photo reads and voice recordings pause with a clear message. Manual entry, search, and existing data keep working. |
+| A technical maker clones the public repo. | They can follow the README to run their own copy with their own API keys and sample data. |
 
 ### Projects and Matching add-on
 
@@ -663,7 +682,8 @@ Common fabric widths, for reference:
 | Clean out older items | Core | SRCH-2, SRCH-5, INV-1 to INV-3 |
 | Add items quickly | Core | CAP-1 to CAP-10, VOICE-1 to VOICE-10, MOB-7 |
 | Import a list | Core | CSV-1 to CSV-4 |
-| Test adding items with sewists | Core | BETA-2 to BETA-4 |
+| Test adding items with sewists | Core | BETA-1 to BETA-5 |
+| Run and adapt your own copy | Open source | OSS-1 to OSS-6, ARCH-2, ARCH-3, ARCH-6 |
 | Fabric for a pattern | Add-on | MATCH-1, MATCH-4 to MATCH-8 |
 | Enough fabric | Add-on | MATCH rules, SIZE-1 to SIZE-4, PROJ-12, UNIT-4 |
 | Notions for a pattern | Add-on | MATCH-3, PROJ-11 |
@@ -676,10 +696,11 @@ Common fabric widths, for reference:
 
 ## 10. Open questions
 
-- **Free plan limit:** Should it limit item count, photo reads, voice recordings, features, or a mix? Beta data on photo reads, voice recordings, and items added per user should inform this.
-- **Add-on pricing:** Is the Projects and Matching add-on paid only, or included with a limit on the free plan?
-- **Other markets:** Which non-maker inventory use comes first after makers, if any? Small shops need quantity counts, SKUs, pricing, and store integrations, which the maker model doesn't cover.
+- **License:** Which open-source license? MIT is the simplest and most common choice.
+- **Beta access (decided):** The product owner invites each tester, and testers sign in with an emailed code, as in the alpha. Email links aren't used, since a link opens in Safari and the home screen app stays signed out (architecture Section 9, decision 0006).
+- **AI costs during the beta:** Does the ~$50/month budget cover three to five testers? What monthly limit should BETA-5 set?
+- **Release timing:** Does the repo go public after the alpha, or after the beta?
 - **User-facing label:** What do users call a collection type in the app? For makers, "craft" may read best.
-- **Capture testing:** Should a few sewists try adding items on the alpha before the multi-user beta is built?
+- **Capture testing:** Should a few sewists try adding items on the alpha before beta accounts are built?
 - **PDF patterns:** Should the app keep links only, or store PDF files?
 - **Default values:** Are the 6-month measurement age and the 1/4 in size tolerance right?
