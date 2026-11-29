@@ -2,7 +2,7 @@
 
 **Know what you have. Make what you love.**
 
-AI-powered inventory and matching app for makers: photo and voice capture, rule-based matching, offline search.
+AI-powered inventory and matching app for makers: photo and voice capture, with rule-based matching and offline search on the way.
 
 OnHand is an installable web app for makers to keep track of their supplies, patterns, and tools: what they have, where it is, and what's in it. Sewing is the first craft.
 

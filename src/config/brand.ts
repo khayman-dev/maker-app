@@ -14,7 +14,7 @@ export const brand = {
   tagline: "Know what you have. Make what you love.",
   /** The longer description, for the install settings, page descriptions, and the README. */
   description:
-    "AI-powered inventory and matching app for makers: photo and voice capture, rule-based matching, offline search",
+    "AI-powered inventory and matching app for makers: photo and voice capture, with rule-based matching and offline search on the way",
 } as const;
 
 export type Brand = typeof brand;
