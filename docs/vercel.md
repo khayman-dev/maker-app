@@ -17,7 +17,7 @@ Set up 2026-11-28 to finish M0.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | stash-live's publishable key | stash-dev's publishable key |
 | `ANTHROPIC_API_KEY` | Live key `stash-live`, Secret type (set 2026-11-29, expires after 1 year) | Development key `stash-dev`, Secret type (set 2026-11-29, expires after 1 year) |
 | `OPENAI_API_KEY` | Live key `stash-live`, Secret type (set 2026-11-29, expires after 1 year) | Development key `stash-dev`, Secret type (set 2026-11-29, expires after 1 year) |
-| `STASH_AI_MONTHLY_LIMIT` | Not set (no limit) for the alpha. Set before the beta (BETA-5) | Not set |
+| `STASH_AI_MONTHLY_LIMIT` | Not set (no limit) for the alpha and the open-source release, since sign-ups are off. **Set before the beta** (BETA-5); see "Before the beta" below | Not set |
 
 - Previews use stash-dev, so trying out a change never touches the real stash.
 - The AI keys expire a year after they were made. Set a reminder a week before, make new keys, update them here and in Vercel, and redeploy. Until then, voice entry says it isn't set up, and everything else keeps working.
@@ -30,5 +30,7 @@ Set up 2026-11-28 to finish M0.
 **Vercel Authentication is off.** With it on, only people signed in to Vercel can open the app, so the iPhone home screen app couldn't reach it. The app has its own sign-in, and row-level security keeps each account's data separate, so the extra layer isn't needed. Preview addresses are open too; they use stash-dev and still need the app's sign-in.
 
 ## Before the beta
+
+Set `STASH_AI_MONTHLY_LIMIT` for Production: Settings, Environment Variables, add it for Production only, then redeploy the latest Production deployment. Pick the number from the alpha's real use. It counts photo reads and voice recordings per account per month (BETA-5).
 
 Add the app's own domain here, update the stash-live Site URL and Redirect URLs, and reinstall the home screen app from the new address (decision 0003).

@@ -26,11 +26,18 @@ export function SignInForm() {
     const { error } = await createClient().auth.signInWithOtp({
       email: email.trim(),
       // The email links back to whichever address the app is running on.
-      options: { emailRedirectTo: window.location.origin },
+      // New accounts aren't made here: accounts are added in Supabase, so a
+      // stranger who finds the address can't sign up (BETA-1, decision 0017).
+      // The real lock is Supabase's "Allow new users to sign up" setting.
+      options: { emailRedirectTo: window.location.origin, shouldCreateUser: false },
     });
     setBusy(false);
     if (error) {
-      setMessage(error.message);
+      setMessage(
+        /sign ?ups? not allowed|not found/i.test(error.message)
+          ? "There's no account for that email. Accounts are by invitation only."
+          : error.message,
+      );
       return;
     }
     setStep("code");

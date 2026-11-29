@@ -9,10 +9,10 @@ import { brand } from "@/config/brand";
 describe("PWA manifest", () => {
   const result = manifest();
 
-  it("uses the names and tagline from brand.ts", () => {
+  it("uses the names and description from brand.ts", () => {
     expect(result.name).toBe(brand.displayName);
     expect(result.short_name).toBe(brand.shortName);
-    expect(result.description).toBe(brand.tagline);
+    expect(result.description).toBe(brand.description);
   });
 
   it("opens full screen from the home screen", () => {

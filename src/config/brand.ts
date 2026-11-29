@@ -10,7 +10,11 @@ export const brand = {
   displayName: "OnHand",
   /** Name under the home screen icon. Keep it to about 12 characters. */
   shortName: "OnHand",
-  tagline: "Inventory and matching app for makers",
+  /** Shown under the name on the home and sign-in screens. */
+  tagline: "Know what you have. Make what you love.",
+  /** The longer description, for the install settings, page descriptions, and the README. */
+  description:
+    "AI-powered inventory and matching app for makers: photo and voice capture, with rule-based matching and offline search on the way",
 } as const;
 
 export type Brand = typeof brand;
