@@ -50,6 +50,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const [pickedTypeId, setTypeId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
+  const [savedItemId, setSavedItemId] = useState<string | null>(null);
   // Details from a spoken description, being reviewed (VOICE-3).
   const [review, setReview] = useState<Review | null>(null);
   const [savedDetails, setSavedDetails] = useState(0);
@@ -120,12 +121,13 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     setMessage(null);
     setStep("saving");
     try {
-      await saveRoughRecord(
+      const { itemId } = await saveRoughRecord(
         createClient(),
         itemType,
         photos.map((p) => p.prepared),
         details,
       );
+      setSavedItemId(itemId);
       setSavedDetails(details ? Object.keys(details.attributes).length : 0);
       try {
         localStorage.setItem(LAST_TYPE_KEY, itemType.id);
@@ -175,10 +177,16 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               {savedDetails > 0 ? "You can change or add details later." : "You can add details later."}
               {savedCount > 1 && ` ${savedCount} items added this session.`}
             </p>
+            {savedItemId && (
+              <ButtonLink href={`/items/${savedItemId}`} variant="quiet">
+                View item
+              </ButtonLink>
+            )}
           </section>
           <ActionBar>
-            <ButtonLink href="/" variant="secondary" size="large">
-              Done
+            {/* The stash lists the newest items first, so the new one is at the top. */}
+            <ButtonLink href="/items" variant="secondary" size="large">
+              Go to stash
             </ButtonLink>
             <Button size="large" className="flex-1" onClick={addAnother}>
               Add another
@@ -249,9 +257,15 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
           <ErrorText>{message}</ErrorText>
 
           <ActionBar>
-            <BackButton fallbackHref="/" variant="secondary" size="large">
-              {savedCount > 0 ? "Done" : "Cancel"}
-            </BackButton>
+            {savedCount > 0 ? (
+              <ButtonLink href="/items" variant="secondary" size="large">
+                Go to stash
+              </ButtonLink>
+            ) : (
+              <BackButton fallbackHref="/" variant="secondary" size="large">
+                Cancel
+              </BackButton>
+            )}
             <Button size="large" className="flex-1" onClick={onSave} disabled={!hasContent || !typeId || busy || describing}>
               {step === "saving" ? "Saving…" : describing ? "Reading description…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
             </Button>
