@@ -14,20 +14,22 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 ## Current milestone
 
-**M2 Voice entry (core).** Goal: after taking a photo, or with no photo, say what the item is. The app turns the speech into text, proposes attribute values, and nothing is saved until the user reviews them. Covers VOICE-1 to VOICE-6, VOICE-8, MOB-7, and DATA-6 (`docs/architecture.md` Section 11).
+**M3 Pattern reading (core).** Goal: photograph a pattern sleeve, front and back, and the app proposes its details, including the whole yardage and body measurement charts. Many sleeves can be captured in a row and read in the background, then reviewed later. Nothing is saved until the user reviews it. Covers CAP-4, CAP-6 to CAP-10, and VOICE-7 (`docs/architecture.md` Section 11).
 
-- [x] AI service layer in `src/core/ai/`: one adapter each for OpenAI transcription and Claude, model names in one config file, calls on the server only, and the keys listed in `.env.example` (ARCH-6, OSS-2).
-- [x] Record a spoken description from Add an item, with or without a photo, for every item type. A clear start and stop control. Microphone permission asked only when the first recording starts (VOICE-1, MOB-7, DATA-6).
-- [x] Turn the recording into text and propose attribute values from it. Details that don't fit an attribute go to notes. Measurements keep the unit the user said, such as "two and a half yards" as 2.5 yd (VOICE-2, VOICE-4, VOICE-5).
-- [x] Review screen: the text and the proposed values, each one correctable or removable before saving (VOICE-3, CAP-6).
-- [x] Keep the text with the item and delete the audio once the text is saved, with no playback (VOICE-6). The text joins keyword search (SRCH-1).
-- [x] When a recording can't be processed: save the photo as a rough record and keep the audio only until the user retries or discards it. The user can try again, record a new description, or type the details (VOICE-8).
+- [ ] Early test: before building sleeve reading, try Claude on photos of five real pattern sleeves and check how well it reads the yardage and body measurement charts (architecture Sections 11 and 15). The photos are personal, so they stay out of the repo (OSS-3).
+- [ ] AI use count: an `ai_jobs` table, with a row for every photo read and voice recording, and the monthly count in the AI layer. `STASH_AI_MONTHLY_LIMIT` stays unset for the alpha (BETA-5, architecture Section 6). This was planned for M2 and M3, so voice recordings start counting too.
+- [ ] Sleeve reading: `readPatternSleeve` in `src/core/ai/` proposes pattern details from the front and back photos, including views, fabric recommendations, the yardage chart, the body measurement chart, notions, and sizes (CAP-4).
+- [ ] Review a sleeve read on Add an item before saving, including the charts, with each value correctable or removable (CAP-6).
+- [ ] When a photo can't be read: keep the photos and let the user continue by hand (CAP-7).
+- [ ] Bulk capture: choose an item type and take photos one after another. Each is saved as a rough record. For patterns, the front and back of each sleeve make one item (CAP-8, CAP-9).
+- [ ] Background reads and a review list: bulk-captured sleeves are read in the background, and the proposed values wait in a review list. The photos stay saved until then (CAP-10).
+- [ ] When a spoken description and a photo read propose different values for the same detail, show both and let the user choose (VOICE-7).
 
-Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M2 is done, replace this section with M3 from `docs/architecture.md` Section 11. VOICE-7 (voice and photo values that disagree) moved to M3, where photo reading arrives.
+Update this checklist as items finish. Split an item into smaller pull requests when it is large. When M3 is done, replace this section with M4 from `docs/architecture.md` Section 11.
 
 Notes:
 
-- Voice entry is behind the switch `NEXT_PUBLIC_STASH_VOICE_ENTRY` (`src/config/features.ts`). It's on for Vercel previews only. Turn it on for Production when M2 is done, then remove the switch.
+- M2 is done (2026-11-29). Voice entry is live. To test a recording that can't be processed, add `?test-voice-failure` to the Add an item address on a preview. It's always off on the live app.
 - M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). stash-live is in its own Supabase organization on the Pro plan, with daily backups, and stash-dev is in a free organization (architecture Section 10, DATA-1). Done 2026-11-29.
 - Before the beta, after the product name is chosen: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
 - M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.

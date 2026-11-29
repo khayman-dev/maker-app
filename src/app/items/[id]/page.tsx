@@ -5,7 +5,6 @@ import { loadRegistry } from "@/app/addons";
 import { ButtonLink } from "@/components/Button";
 import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
-import { features } from "@/config/features";
 import { itemTitle } from "@/core/items/title";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { formatAttribute } from "@/core/attributes/values";
@@ -95,15 +94,13 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
       </div>
 
       {/* A recording that couldn't be processed when the item was saved (VOICE-8). */}
-      {features.voiceEntry && (
-        <WaitingDescription
-          itemId={item.id}
-          itemTypeId={item.itemTypeId}
-          collectionTypeId={item.collectionTypeId}
-          attributes={item.attributes}
-          notes={item.notes}
-        />
-      )}
+      <WaitingDescription
+        itemId={item.id}
+        itemTypeId={item.itemTypeId}
+        collectionTypeId={item.collectionTypeId}
+        attributes={item.attributes}
+        notes={item.notes}
+      />
 
       {/* One list, so every row lines up: the type's details, then where and when. */}
       {rows.some(([, v]) => v) && (
