@@ -15,13 +15,16 @@ export function PatternCharts({
   charts,
   lists,
   chartNote,
+  chartNotes = {},
   headingLevel = "h2",
   parts = "all",
 }: {
   charts: SleeveCharts;
   lists: Lists;
-  /** Shown under each chart's heading, such as "Not checked yet". */
+  /** Shown under each chart's heading. */
   chartNote?: string | null;
+  /** Shown under one chart's heading, such as "Not checked yet", in place of chartNote. */
+  chartNotes?: Partial<Record<"yardage_chart" | "body_measurement_chart" | "finished_measurements", string>>;
   headingLevel?: "h2" | "h3";
   /** "lists" for views, fabric advice, and notions only; "charts" for the three charts only. */
   parts?: "all" | "lists" | "charts";
@@ -73,7 +76,7 @@ export function PatternCharts({
       )}
 
       {charts_ && charts.yardage_chart.length > 0 && (
-        <Section title="Yardage chart" note={chartNote} headingLevel={headingLevel}>
+        <Section title="Yardage chart" note={chartNotes.yardage_chart ?? chartNote} headingLevel={headingLevel}>
           {groupsOf(charts.yardage_chart, (e) => `${e.material}|${e.view ?? ""}`).map((rows) => {
             // A nap note every row shares goes in the title, so rows just name the width.
             const naps = new Set(rows.map((e) => e.nap ?? ""));
@@ -92,13 +95,13 @@ export function PatternCharts({
       )}
 
       {charts_ && charts.body_measurement_chart.length > 0 && (
-        <Section title="Body measurements" note={chartNote} headingLevel={headingLevel}>
+        <Section title="Body measurements" note={chartNotes.body_measurement_chart ?? chartNote} headingLevel={headingLevel}>
           <SizeChart sizes={sizes} rows={gridRows(charts.body_measurement_chart, sizes, (e) => measurementName(e.measurement_type))} />
         </Section>
       )}
 
       {charts_ && charts.finished_measurements.length > 0 && (
-        <Section title="Finished garment measurements" note={chartNote} headingLevel={headingLevel}>
+        <Section title="Finished garment measurements" note={chartNotes.finished_measurements ?? chartNote} headingLevel={headingLevel}>
           <SizeChart
             sizes={sizes}
             rows={gridRows(charts.finished_measurements, sizes, (e) => (e.view ? `${e.view} ${e.measurement}` : e.measurement))}

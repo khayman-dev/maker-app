@@ -114,11 +114,15 @@ export function pickSpotEntry(chart: ChartKey, entries: AnyEntry[], sizes: strin
   return null;
 }
 
-/** The entries to check for a read's charts: one picked per chart, plus every flagged entry. */
-export function startSpotCheck(charts: SleeveCharts): SpotCheck {
+/**
+ * The entries to check for a read's charts: one picked per chart, plus every
+ * flagged entry. `only` limits it to some charts, such as a saved pattern's
+ * charts that aren't checked yet.
+ */
+export function startSpotCheck(charts: SleeveCharts, only: ChartKey[] = checkedCharts): SpotCheck {
   const sizes = sizeOrder(charts.body_measurement_chart, charts.yardage_chart, charts.finished_measurements);
   const items: CheckItem[] = [];
-  for (const chart of checkedCharts) {
+  for (const chart of checkedCharts.filter((c) => only.includes(c))) {
     const entries = charts[chart] as AnyEntry[];
     const flags = consistencyFlags(chart, entries, sizes);
     const spot = pickSpotEntry(chart, entries, sizes, new Set(flags.map((f) => f.index)));

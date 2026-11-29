@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SleeveCharts } from "@/core/ai/readPatternSleeve";
 import type { AttributeDefinition } from "@/core/attributes/types";
-import { chartAttributes, chartsFromAttributes, combineDetails, disagreements } from "@/core/capture/patternRead";
+import type { Attributes } from "@/core/attributes/values";
+import { chartAttributes, chartsFromAttributes, combineDetails, disagreements, withSpotCheck } from "@/core/capture/patternRead";
 import { startPhotoReview, startReview } from "@/core/voice/review";
 
 // Sample data only (OSS-3).
@@ -25,9 +26,38 @@ describe("chartAttributes (decision 0014)", () => {
   });
 
   it("reads them back for the item screen, saying whether any chart is unchecked", () => {
-    expect(chartsFromAttributes(chartAttributes(charts, "not_checked"))).toEqual({ charts, notChecked: true });
+    expect(chartsFromAttributes(chartAttributes(charts, "not_checked"))).toEqual({
+      charts,
+      notChecked: true,
+      unchecked: ["yardage_chart", "body_measurement_chart"],
+    });
     expect(chartsFromAttributes(chartAttributes(charts, "spot_checked"))?.notChecked).toBe(false);
     expect(chartsFromAttributes({ brand: "Sample" })).toBeNull();
+  });
+
+  it("lists only the charts still not checked", () => {
+    const saved = chartAttributes(charts, { yardage_chart: "spot_checked", body_measurement_chart: "not_checked" });
+    expect(chartsFromAttributes(saved)?.unchecked).toEqual(["body_measurement_chart"]);
+  });
+});
+
+describe("withSpotCheck: checking a saved pattern from the item screen (decision 0014)", () => {
+  const saved: Attributes = { brand: "Sample", ...chartAttributes(charts, { yardage_chart: "spot_checked", body_measurement_chart: "not_checked" }) };
+  const fixed: SleeveCharts = {
+    ...charts,
+    body_measurement_chart: [{ ...charts.body_measurement_chart[0], amount: 32.5, original_text: "32 1/2 in" }],
+  };
+  const marks = { yardage_chart: "not_checked", body_measurement_chart: "spot_checked", finished_measurements: "not_checked" } as const;
+
+  it("saves the checked chart's fixes and mark, and leaves the rest as they were", () => {
+    const next = withSpotCheck(saved, fixed, ["body_measurement_chart"], marks);
+    expect(next.body_measurement_chart).toEqual({ check: "spot_checked", entries: fixed.body_measurement_chart });
+    expect(next.yardage_chart).toEqual(saved.yardage_chart);
+    expect(next.brand).toBe("Sample");
+  });
+
+  it("doesn't add a chart the pattern doesn't have", () => {
+    expect(withSpotCheck(saved, fixed, ["finished_measurements"], marks)).toEqual(saved);
   });
 });
 
