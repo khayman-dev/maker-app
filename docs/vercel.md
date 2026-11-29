@@ -16,8 +16,8 @@ Set up 2026-11-28 to finish M0.
 | `NEXT_PUBLIC_SUPABASE_URL` | stash-live's Project URL | stash-dev's Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | stash-live's publishable key | stash-dev's publishable key |
 | `NEXT_PUBLIC_STASH_VOICE_ENTRY` | Not set (off) until M2 is done | `on` (set 2026-11-29) |
-| `ANTHROPIC_API_KEY` | Not set yet. The live app's own key | Not set yet. A separate development key |
-| `OPENAI_API_KEY` | Not set yet. The live app's own key | Not set yet. A separate development key |
+| `ANTHROPIC_API_KEY` | Not set yet. The live app's own key | Development key `stash-dev`, Secret type (set 2026-11-29, expires after 1 year) |
+| `OPENAI_API_KEY` | Not set yet. The live app's own key | Development key `stash-dev`, Secret type (set 2026-11-29, expires after 1 year) |
 
 - Previews use stash-dev, so trying out a change never touches the real stash.
 - `NEXT_PUBLIC_STASH_VOICE_ENTRY` is a switch that shows voice entry while it's being built (`src/config/features.ts`). Remove it when M2 is done.
