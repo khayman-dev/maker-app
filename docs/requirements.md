@@ -15,7 +15,7 @@
 - Updated open questions. Removed plan limits and add-on pricing. Added license, beta access, and AI costs for testers.
 - Beta testers get the Projects and Matching add-on. Updated the phases table and MOD-1.
 - Decided beta access: invited testers sign in with an emailed code, not an email link.
-- Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-30).
+- Yardage chart entries record what each amount is for, such as main fabric, contrast, lining, or interfacing, and any nap note (Section 6, 2026-11-29).
 - Changed CAP-6 (2026-11-29): pattern charts are spot-checked, not reviewed entry by entry. The user confirms one entry per chart plus any entries the app flags. Added two Section 8 examples.
 - Changed what a saved item needs (Section 6, 2026-11-29): a name, photo, attribute value, notes, or spoken description text, not only a name or photo, so an item described by voice can be saved without a photo. Items with no name show a title built from their attributes.
 
