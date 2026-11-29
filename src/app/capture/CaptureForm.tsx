@@ -198,7 +198,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             {kept === "kept" && savedItemId && (
               <div className="flex flex-col items-center gap-1 rounded-xl bg-surface p-4">
                 <p className="text-body">
-                  Your description couldn&apos;t be read, so it&apos;s kept on this phone. Open the item to try it again.
+                  Your recording wasn&apos;t turned into details yet. Open the item to try again.
                 </p>
                 <Button
                   variant="quietDanger"
@@ -278,7 +278,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               {failedAudio && (
                 <p className="mt-2 text-small text-subtle">
                   {photos.length > 0
-                    ? "If you save now, the photo is saved and your recording stays on this phone, so you can try again later."
+                    ? "Save now to keep the photo. You can try the recording again later from the item."
                     : "Add a photo to save the item now, or try again."}
                 </p>
               )}

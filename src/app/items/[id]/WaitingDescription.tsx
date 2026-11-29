@@ -140,18 +140,18 @@ export function WaitingDescription({
   return (
     <section className="flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div>
-        <h2 className="text-body font-medium">Your description is waiting</h2>
-        <p className="mt-1 text-small text-muted">
-          It couldn&apos;t be read when you saved this item, so it&apos;s kept on this phone until you try again or
-          discard it.
-        </p>
+        <h2 className="text-body font-medium">Recording not used yet</h2>
+        {step.name === "working" ? (
+          <p className="mt-1 text-small text-muted" role="status">
+            Interpreting your recording…
+          </p>
+        ) : (
+          <p className="mt-1 text-small text-muted">
+            Try again to fill in the details from it, type them yourself, or discard it.
+          </p>
+        )}
       </div>
 
-      {step.name === "working" && (
-        <p className="text-small text-muted" role="status">
-          Interpreting your recording…
-        </p>
-      )}
       {step.name === "failed" && <ErrorText>{step.failure.message}</ErrorText>}
 
       {step.name === "confirmDiscard" ? (

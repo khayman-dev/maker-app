@@ -84,7 +84,9 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
         <div>
           <h1 className="text-title">{title}</h1>
           <p className="text-small text-subtle">
-            {type?.label} · {status.label} · Added {added}
+            {/* The type is left out when the title is just the type, such as "Fabric". */}
+            {type && title !== type.label && `${type.label} · `}
+            {status.label} · Added {added}
           </p>
         </div>
         <ButtonLink href={`/items/${item.id}/edit`} variant="secondary" className="shrink-0">
