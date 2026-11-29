@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { BackButton } from "@/components/BackButton";
 import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
 import { getItemTypes } from "@/core/capture/itemTypes";
@@ -14,8 +15,8 @@ export const metadata: Metadata = {
 export default function CapturePage() {
   return (
     <Screen spacing="loose" bottomBar>
-      {/* Done is in the bar at the bottom, in thumb reach (MOB-3). */}
-      <ScreenHeader title="Add an item" />
+      <ScreenHeader leading={<BackButton fallbackHref="/" />} />
+      <h1 className="-mt-2 text-title">Add an item</h1>
       <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <CaptureWithItemTypes />
       </Suspense>
