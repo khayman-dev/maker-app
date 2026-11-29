@@ -118,7 +118,7 @@ function failureOf(error: unknown): { kind: string; message: string } {
   if (error instanceof AiServiceError) {
     switch (error.kind) {
       case "unreadable":
-        return { kind: "unreadable", message: "The pattern couldn't be read. Try clearer photos, or type the details." };
+        return { kind: "unreadable", message: "The pattern couldn't be read from these photos." };
       case "not_configured":
         return { kind: "not_configured", message: "Photo reading isn't set up on this server yet." };
       case "limit":

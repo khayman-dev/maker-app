@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SleeveCharts } from "@/core/ai/readPatternSleeve";
 import type { AttributeDefinition } from "@/core/attributes/types";
 import type { Attributes } from "@/core/attributes/values";
-import { chartAttributes, chartsFromAttributes, combineDetails, disagreements, withSpotCheck } from "@/core/capture/patternRead";
+import { chartAttributes, chartsFromAttributes, combineDetails, disagreements, readFound, withSpotCheck } from "@/core/capture/patternRead";
 import { startPhotoReview, startReview } from "@/core/voice/review";
 
 // Sample data only (OSS-3).
@@ -101,5 +101,18 @@ describe("combining a pattern read with a spoken description", () => {
       spokenText: "Sample brand pattern 1243.",
     });
     expect(combineDetails(null, null)).toBeNull();
+  });
+});
+
+describe("readFound: when retaking the photos may help (CAP-7)", () => {
+  const none: SleeveCharts = { ...charts, yardage_chart: [], body_measurement_chart: [], finished_measurements: [] };
+  it("says nothing was found with no details and no charts", () => {
+    expect(readFound({ values: [], charts: none })).toBe("nothing");
+  });
+  it("says no charts were found with details but no charts", () => {
+    expect(readFound({ values: [{}], charts: none })).toBe("no_charts");
+  });
+  it("is ok with any chart", () => {
+    expect(readFound({ values: [], charts })).toBe("ok");
   });
 });
