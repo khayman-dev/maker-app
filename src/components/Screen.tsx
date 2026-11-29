@@ -17,7 +17,7 @@ export function Screen({ width = "narrow", spacing = "normal", bottomBar = false
   return (
     <main
       className={join(
-        "mx-auto flex w-full flex-1 flex-col px-gutter pt-2",
+        "mx-auto flex w-full flex-1 flex-col px-gutter pt-2 standalone:pt-6",
         bottomBar ? "pb-0" : "pb-10",
         spacing === "loose" ? "gap-6" : "gap-4",
         width === "wide" ? "max-w-3xl" : "max-w-md",
