@@ -14,9 +14,13 @@ Take a photo, say a few words, and the item is saved. Photograph a sewing patter
 
 <!-- Screenshots use sample data only (OSS-3). -->
 
-| Stash | A pattern read from its photos | Spot-checking its charts | Editing a chart on a computer |
-|---|---|---|---|
-| ![The stash photo grid](docs/screenshots/stash.png) | ![A pattern with details read from its photos](docs/screenshots/item.png) | ![The spot check](docs/screenshots/spot-check.png) | ![The chart editor](docs/screenshots/chart-editor.png) |
+| Stash | A pattern read from its photos | Spot-checking its charts |
+|---|---|---|
+| ![The stash photo grid](docs/screenshots/stash.png) | ![A pattern with details read from its photos](docs/screenshots/item.png) | ![The spot check](docs/screenshots/spot-check.png) |
+
+**Editing a whole chart on a computer**, with the pattern's photos alongside:
+
+![The chart editor](docs/screenshots/chart-editor.png)
 
 ## What it does
 
