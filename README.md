@@ -6,7 +6,7 @@ The product name is not final. `stash` is the internal code name.
 
 ## Docs
 
-- [Requirements](docs/requirements.md)
+- [Requirements](docs/requirements.md) (Draft 8). Earlier drafts are in [docs/requirements-archive](docs/requirements-archive/).
 - [Architecture](docs/architecture.md)
 - [Decision records](docs/decisions/)
 - [Vercel hosting](docs/vercel.md)
