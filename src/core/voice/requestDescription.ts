@@ -43,5 +43,13 @@ export async function requestDescription(
 function isResult(data: unknown): data is DescribeResult {
   if (typeof data !== "object" || data === null) return false;
   const d = data as Partial<DescribeResult>;
-  return typeof d.transcript === "string" && typeof d.proposal === "object" && d.proposal !== null && Array.isArray(d.proposal.values);
+  return (
+    typeof d.transcript === "string" &&
+    typeof d.proposal === "object" &&
+    d.proposal !== null &&
+    Array.isArray(d.proposal.values) &&
+    Array.isArray(d.definitions) &&
+    typeof d.lists === "object" &&
+    d.lists !== null
+  );
 }

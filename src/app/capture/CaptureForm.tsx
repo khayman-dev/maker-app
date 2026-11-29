@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { ActionBar } from "@/components/ActionBar";
 import { BackButton } from "@/components/BackButton";
 import { Button, ButtonLink } from "@/components/Button";
@@ -8,8 +8,11 @@ import { Chip } from "@/components/Chip";
 import { ErrorText } from "@/components/Field";
 import { AddPhotoTile, PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
 import { features } from "@/config/features";
+import type { ListValue } from "@/core/attributes/types";
+import { addOwnListValue } from "@/core/attributes/ownValues";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
+import { readReview, type Review } from "@/core/voice/review";
 import { createClient } from "@/lib/supabase/client";
 import { VoiceDescription } from "./VoiceDescription";
 
@@ -47,6 +50,10 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   const [pickedTypeId, setTypeId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
+  // Details from a spoken description, being reviewed (VOICE-3).
+  const [review, setReview] = useState<Review | null>(null);
+  const [savedDetails, setSavedDetails] = useState(0);
+  const [describing, setDescribing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   // Preselect the last item type used on this device, until the user picks one.
@@ -88,9 +95,28 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     });
   }
 
+  const onReview = useCallback((next: Review | null) => setReview(next), []);
+
+  // Adds the user's own list value straight away (STASH-3), as the edit screen does.
+  async function addOwn(listKey: string, label: string): Promise<ListValue> {
+    const itemType = itemTypes.find((t) => t.id === typeId);
+    if (!itemType) throw new Error("Choose an item type first.");
+    return addOwnListValue(createClient(), listKey, label, itemType.collectionTypeId, review?.lists[listKey] ?? []);
+  }
+
   async function onSave() {
     const itemType = itemTypes.find((t) => t.id === typeId);
-    if (photos.length === 0 || !itemType) return;
+    if (!hasContent || !itemType) return;
+    let details;
+    if (review) {
+      const read = readReview(review);
+      if (!read.ok) {
+        setReview({ ...review, errors: read.errors });
+        setMessage("Check the details marked above.");
+        return;
+      }
+      details = read.details;
+    }
     setMessage(null);
     setStep("saving");
     try {
@@ -98,7 +124,9 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
         createClient(),
         itemType,
         photos.map((p) => p.prepared),
+        details,
       );
+      setSavedDetails(details ? Object.keys(details.attributes).length : 0);
       try {
         localStorage.setItem(LAST_TYPE_KEY, itemType.id);
       } catch {}
@@ -114,6 +142,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   function addAnother() {
     photos.forEach((p) => URL.revokeObjectURL(p.preview));
     setPhotos([]);
+    setReview(null);
     setMessage(null);
     setStep("edit");
     input.current?.click();
@@ -121,6 +150,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
 
   const savedType = itemTypes.find((t) => t.id === typeId)?.label.toLowerCase();
   const busy = step === "saving" || preparing > 0;
+  // An item needs a photo or a description that was heard (VOICE-1).
+  const hasContent = photos.length > 0 || (review !== null && review.transcript !== "");
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -136,11 +167,13 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               <img src={photos[0].preview} alt="" className="max-h-64 rounded-xl object-contain" />
             )}
             <p className="text-lg font-medium">
-              Saved as a rough {savedType}
-              {photos.length > 1 && ` with ${photos.length} photos`}.
+              {savedDetails > 0 ? `Saved ${savedType}` : `Saved as a rough ${savedType}`}
+              {photos.length > 1 && ` with ${photos.length} photos`}
+              {savedDetails > 0 && `${photos.length > 1 ? " and" : " with"} ${savedDetails} ${savedDetails === 1 ? "detail" : "details"}`}.
             </p>
             <p className="text-small text-subtle">
-              You can add details later.{savedCount > 1 && ` ${savedCount} items added this session.`}
+              {savedDetails > 0 ? "You can change or add details later." : "You can add details later."}
+              {savedCount > 1 && ` ${savedCount} items added this session.`}
             </p>
           </section>
           <ActionBar>
@@ -185,10 +218,14 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
           {features.voiceEntry && (
             <section>
               <h2 className="mb-3 text-label text-muted">Description (optional)</h2>
-              <VoiceDescription itemTypeId={typeId} disabled={step === "saving"} />
-              <p className="mt-2 text-small text-subtle">
-                Preview only: the details can&apos;t be saved yet. For now only the photo is saved.
-              </p>
+              <VoiceDescription
+                itemTypeId={typeId}
+                disabled={step === "saving"}
+                review={review}
+                onReview={onReview}
+                onAddOwn={addOwn}
+                onWorking={setDescribing}
+              />
             </section>
           )}
 
@@ -215,8 +252,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
             <BackButton fallbackHref="/" variant="secondary" size="large">
               {savedCount > 0 ? "Done" : "Cancel"}
             </BackButton>
-            <Button size="large" className="flex-1" onClick={onSave} disabled={photos.length === 0 || !typeId || busy}>
-              {step === "saving" ? "Saving…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
+            <Button size="large" className="flex-1" onClick={onSave} disabled={!hasContent || !typeId || busy || describing}>
+              {step === "saving" ? "Saving…" : describing ? "Reading description…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
             </Button>
           </ActionBar>
         </>

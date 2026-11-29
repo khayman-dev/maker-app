@@ -21,7 +21,13 @@ export type DescribeRequest = {
   transcript?: string | null;
 };
 
-export type DescribeResult = { transcript: string; proposal: AttributeProposal };
+/** The text, the proposal, and the item type's attributes and lists, for the review screen. */
+export type DescribeResult = {
+  transcript: string;
+  proposal: AttributeProposal;
+  definitions: AttributeDefinition[];
+  lists: Lists;
+};
 
 export type ItemTypeForVoice = {
   label: string;
@@ -58,7 +64,8 @@ export async function describeItem(deps: DescribeDeps, request: DescribeRequest)
   if (!itemType) throw new DescribeRequestError("Choose an item type, then try again.");
 
   const transcript = audio ? await deps.transcribe(audio) : earlier;
-  if (transcript === "") return { transcript, proposal: { values: [], notes: "" } };
+  const fields = { definitions: itemType.definitions, lists: itemType.lists };
+  if (transcript === "") return { transcript, proposal: { values: [], notes: "" }, ...fields };
 
   const proposal = await deps.extractAttributes({
     transcript,
@@ -66,5 +73,5 @@ export async function describeItem(deps: DescribeDeps, request: DescribeRequest)
     definitions: itemType.definitions,
     lists: itemType.lists,
   });
-  return { transcript, proposal };
+  return { transcript, proposal, ...fields };
 }

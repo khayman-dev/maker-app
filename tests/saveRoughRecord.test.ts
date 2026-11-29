@@ -121,3 +121,28 @@ describe("saveRoughRecord (CAP-1 to CAP-3)", () => {
     expect(log).toEqual([]);
   });
 });
+
+describe("saveRoughRecord with reviewed details (VOICE-3)", () => {
+  const details = {
+    attributes: { length: { amount: 2.5, unit: "yd", text: "2.5 yd" } },
+    notes: "Bought at a market.",
+  };
+
+  it("saves the details with the item", async () => {
+    const { client, inserted } = fakeSupabase();
+    await saveRoughRecord(client, pattern, [front], details);
+    expect(inserted.items).toMatchObject({ attributes: details.attributes, notes: "Bought at a market." });
+  });
+
+  it("saves an item with details and no photo (VOICE-1)", async () => {
+    const { client, log, inserted } = fakeSupabase();
+    await saveRoughRecord(client, pattern, [], details);
+    expect(log).toEqual(["insert items"]);
+    expect(inserted.items).toMatchObject({ item_type_id: "type-pattern", attributes: details.attributes });
+  });
+
+  it("still needs a photo when there are no details", async () => {
+    const { client } = fakeSupabase();
+    await expect(saveRoughRecord(client, pattern, [])).rejects.toThrow("Add a photo first.");
+  });
+});

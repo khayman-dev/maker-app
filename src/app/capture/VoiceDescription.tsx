@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
-import { ErrorText } from "@/components/Field";
-import type { DescribeResult } from "@/core/voice/describe";
+import { ErrorText, Field, TextArea } from "@/components/Field";
+import type { ListValue } from "@/core/attributes/types";
 import { requestDescription, type DescribeResponse } from "@/core/voice/requestDescription";
+import { removeReviewValue, reviewDefinitions, setReviewValue, startReview, type Review } from "@/core/voice/review";
+import { AttributeFields } from "@/app/items/[id]/edit/AttributeFields";
 import { VoiceRecorder } from "./VoiceRecorder";
 
 /** The answer for one recording and item type. */
@@ -16,10 +18,26 @@ type Outcome = { key: string; audioId: number; response: DescribeResponse };
  * changes, the same text is read again for the new type, without sending the
  * audio again.
  *
- * Shown read-only for now. Correcting values and saving them comes with the
- * review screen (VOICE-3).
+ * The proposed values are shown for review: each can be corrected or
+ * removed, and nothing is saved until the screen's Save (VOICE-3, CAP-6).
+ * The review itself is held by the screen, which saves it with the item.
  */
-export function VoiceDescription({ itemTypeId, disabled }: { itemTypeId: string | null; disabled: boolean }) {
+export function VoiceDescription({
+  itemTypeId,
+  disabled,
+  review,
+  onReview,
+  onAddOwn,
+  onWorking,
+}: {
+  itemTypeId: string | null;
+  disabled: boolean;
+  review: Review | null;
+  onReview: (review: Review | null) => void;
+  onAddOwn: (listKey: string, label: string) => Promise<ListValue>;
+  /** Told while a description is being processed, so the screen can wait before saving. */
+  onWorking: (working: boolean) => void;
+}) {
   const [audio, setAudio] = useState<{ file: File; id: number } | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
@@ -31,11 +49,13 @@ export function VoiceDescription({ itemTypeId, disabled }: { itemTypeId: string 
       ? outcome.response.result.transcript
       : null;
   const working = key !== null && current === null;
+  useEffect(() => onWorking(working), [working, onWorking]);
 
   const onRecording = useCallback((file: File | null) => {
     setAudio((previous) => (file ? { file, id: (previous?.id ?? 0) + 1 } : null));
     setOutcome(null);
-  }, []);
+    onReview(null);
+  }, [onReview]);
 
   // Ask the server once there's a recording and an item type.
   useEffect(() => {
@@ -43,15 +63,17 @@ export function VoiceDescription({ itemTypeId, disabled }: { itemTypeId: string 
     let replaced = false;
     const input = earlierText !== null ? { itemTypeId, transcript: earlierText } : { itemTypeId, audio: audio.file };
     void requestDescription(input).then((response) => {
-      if (!replaced) setOutcome({ key, audioId: audio.id, response });
+      if (replaced) return;
+      setOutcome({ key, audioId: audio.id, response });
+      // A new answer, such as for a changed item type, starts a new review.
+      onReview(response.ok ? startReview(response.result) : null);
     });
     return () => {
       replaced = true;
     };
-  }, [key, current, audio, itemTypeId, earlierText]);
+  }, [key, current, audio, itemTypeId, earlierText, onReview]);
 
   const failure = current && !current.response.ok ? current.response.failure : null;
-  const result = current && current.response.ok ? current.response.result : null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -77,41 +99,85 @@ export function VoiceDescription({ itemTypeId, disabled }: { itemTypeId: string 
         </div>
       )}
 
-      {result && <DescriptionPreview result={result} />}
+      {current?.response.ok && review && (
+        <ReviewPanel review={review} onChange={onReview} onAddOwn={onAddOwn} disabled={disabled} />
+      )}
     </div>
   );
 }
 
-/** What was heard and the proposed details. Read-only until the review screen arrives. */
-function DescriptionPreview({ result }: { result: DescribeResult }) {
-  const { transcript, proposal } = result;
+/** What was heard, and the proposed details to correct or remove before saving (VOICE-3). */
+function ReviewPanel({
+  review,
+  onChange,
+  onAddOwn,
+  disabled,
+}: {
+  review: Review;
+  onChange: (review: Review) => void;
+  onAddOwn: (listKey: string, label: string) => Promise<ListValue>;
+  disabled: boolean;
+}) {
+  const definitions = reviewDefinitions(review);
+
+  async function addOwn(listKey: string, label: string): Promise<ListValue> {
+    const added = await onAddOwn(listKey, label);
+    const list = review.lists[listKey] ?? [];
+    if (!list.some((v) => v.id === added.id)) {
+      onChange({ ...review, lists: { ...review.lists, [listKey]: [...list, added] } });
+    }
+    return added;
+  }
+
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface p-4">
+    <div className="flex flex-col gap-4 rounded-xl bg-surface p-4">
       <div>
         <h3 className="text-label text-muted">What you said</h3>
-        <p className="mt-1 text-body">{transcript === "" ? "Nothing was heard. Try recording again." : `“${transcript}”`}</p>
+        <p className="mt-1 text-body">
+          {review.transcript === "" ? "Nothing was heard. Replace the recording to try again." : `“${review.transcript}”`}
+        </p>
       </div>
-      {proposal.values.length > 0 && (
-        <div>
-          <h3 className="text-label text-muted">Details found</h3>
-          <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body">
-            {proposal.values.map((v) => (
-              <div key={v.key} className="contents">
-                <dt className="text-muted">{v.label}</dt>
-                <dd>{v.text}</dd>
+
+      {definitions.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <h3 className="text-label text-muted">Check these details</h3>
+          {definitions.map((def) => (
+            <div key={def.key} className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <AttributeFields
+                  definitions={[def]}
+                  lists={review.lists}
+                  values={review.values}
+                  errors={review.errors}
+                  onChange={(key, value) => onChange(setReviewValue(review, key, value))}
+                  onAddOwn={addOwn}
+                />
               </div>
-            ))}
-          </dl>
+              <Button
+                variant="quietDanger"
+                size="small"
+                className="mt-6 shrink-0"
+                onClick={() => onChange(removeReviewValue(review, def.key))}
+                disabled={disabled}
+                aria-label={`Remove ${def.label.toLowerCase()}`}
+              >
+                Remove
+              </Button>
+            </div>
+          ))}
         </div>
       )}
-      {proposal.notes !== "" && (
-        <div>
-          <h3 className="text-label text-muted">Notes</h3>
-          <p className="mt-1 text-body">{proposal.notes}</p>
-        </div>
-      )}
-      {transcript !== "" && proposal.values.length === 0 && proposal.notes === "" && (
-        <p className="text-small text-subtle">No details were found in this description.</p>
+
+      {review.transcript !== "" && (
+        <Field label="Notes" htmlFor="voice-notes">
+          <TextArea
+            id="voice-notes"
+            value={review.notes}
+            onChange={(e) => onChange({ ...review, notes: e.target.value })}
+            placeholder="Anything else worth keeping"
+            disabled={disabled}
+          />
+        </Field>
       )}
     </div>
   );
