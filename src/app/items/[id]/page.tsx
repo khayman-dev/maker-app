@@ -5,6 +5,7 @@ import { loadRegistry } from "@/app/addons";
 import { ButtonLink } from "@/components/Button";
 import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
+import { features } from "@/config/features";
 import { itemTitle } from "@/core/items/title";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { formatAttribute } from "@/core/attributes/values";
@@ -12,6 +13,7 @@ import { getItemTypes } from "@/core/capture/itemTypes";
 import { getItem } from "@/core/items/browse";
 import { formatDateAcquired } from "@/core/items/dates";
 import { createClient } from "@/lib/supabase/server";
+import { WaitingDescription } from "./WaitingDescription";
 
 export const metadata: Metadata = {
   title: `Item · ${brand.displayName}`,
@@ -89,6 +91,17 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
           Edit
         </ButtonLink>
       </div>
+
+      {/* A recording that couldn't be processed when the item was saved (VOICE-8). */}
+      {features.voiceEntry && (
+        <WaitingDescription
+          itemId={item.id}
+          itemTypeId={item.itemTypeId}
+          collectionTypeId={item.collectionTypeId}
+          attributes={item.attributes}
+          notes={item.notes}
+        />
+      )}
 
       {/* One list, so every row lines up: the type's details, then where and when. */}
       {rows.some(([, v]) => v) && (

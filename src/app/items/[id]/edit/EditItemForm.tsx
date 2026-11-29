@@ -18,6 +18,7 @@ import { ActionBar } from "@/components/ActionBar";
 import { Button, ButtonLink } from "@/components/Button";
 import { ErrorText, Field, Select, TextArea, TextInput, labelClass } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
+import { discardPendingAudio } from "@/core/voice/pendingAudio";
 import { createClient } from "@/lib/supabase/client";
 import { AttributeFields } from "./AttributeFields";
 import { ItemPhotos, type EditablePhoto } from "./ItemPhotos";
@@ -120,6 +121,8 @@ export function EditItemForm({
     setBusy("deleting");
     try {
       await deleteItem(createClient(), itemId);
+      // A recording waiting on this phone for the item goes too (VOICE-8).
+      await discardPendingAudio(itemId).catch(() => {});
       router.replace("/items");
       router.refresh();
     } catch (error) {
