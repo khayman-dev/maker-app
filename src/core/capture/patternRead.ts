@@ -6,11 +6,15 @@ import type { Review, ReviewedDetails } from "@/core/voice/review";
 /**
  * Saving a pattern read with the item (CAP-4, CAP-6). Short details are
  * reviewed like voice entry. Charts are saved with a mark that says whether
- * they've been checked (decision 0014): "not_checked" until the spot check
- * arrives, then "spot_checked".
+ * they've been checked (decision 0014): "not_checked", "spot_checked", or
+ * "checked" after a full check.
  */
 
-export type ChartCheck = "not_checked" | "spot_checked";
+/**
+ * "checked" is a chart the user went through entry by entry on a computer
+ * and said they checked against the sleeve.
+ */
+export type ChartCheck = "not_checked" | "spot_checked" | "checked";
 
 /** How a chart is stored in the pattern's attributes: its entries and whether they've been checked. */
 export type SavedChart<T> = { check: ChartCheck; entries: T[] };
@@ -71,7 +75,13 @@ export function disagreements(photo: Review, voice: Review): string[] {
  */
 export function chartsFromAttributes(
   attributes: Attributes,
-): { charts: SleeveCharts; notChecked: boolean; unchecked: ChartKey[] } | null {
+): {
+  charts: SleeveCharts;
+  notChecked: boolean;
+  unchecked: ChartKey[];
+  /** Each saved chart's mark. */
+  marks: Partial<Record<ChartKey, ChartCheck>>;
+} | null {
   const chart = (key: (typeof chartKeys)[number]) => {
     const saved = attributes[key] as SavedChart<unknown> | undefined;
     return saved && Array.isArray(saved.entries) ? saved : null;
@@ -87,7 +97,12 @@ export function chartsFromAttributes(
   } as SleeveCharts;
   if (Object.values(charts).every((entries) => entries.length === 0)) return null;
   const unchecked = chartKeys.filter((key) => chart(key)?.check === "not_checked");
-  return { charts, notChecked: unchecked.length > 0, unchecked };
+  const marks: Partial<Record<ChartKey, ChartCheck>> = {};
+  for (const key of chartKeys) {
+    const saved = chart(key);
+    if (saved) marks[key] = saved.check;
+  }
+  return { charts, notChecked: unchecked.length > 0, unchecked, marks };
 }
 
 /**

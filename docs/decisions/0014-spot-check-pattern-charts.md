@@ -26,4 +26,5 @@ CAP-6 and the AI rules said nothing an AI proposes is saved until the user revie
 
 - CAP-6 now describes the spot check, with two Section 8 examples. The AI rule in CLAUDE.md and architecture Section 6 say the same.
 - Charts need a "spot-checked" mark when saved, so a later fully checked chart can be told apart.
+- Added 2026-11-29: a chart has one of three marks: not checked yet, spot-checked, or checked. "Checked" is set only when the user edits the whole chart on a computer and ticks "I've checked every entry in this chart against the sleeve". Saving an edit without the tick keeps the chart's mark, so a quick fix doesn't claim a full check. Whole charts are edited on a computer only (product owner, 2026-11-29).
 - An unnoticed wrong entry can still reach matching and size suggestions (add-on). When those show a chart value, they should make it easy to see the source and correct it.

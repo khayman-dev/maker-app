@@ -30,6 +30,7 @@ describe("chartAttributes (decision 0014)", () => {
       charts,
       notChecked: true,
       unchecked: ["yardage_chart", "body_measurement_chart"],
+      marks: { yardage_chart: "not_checked", body_measurement_chart: "not_checked" },
     });
     expect(chartsFromAttributes(chartAttributes(charts, "spot_checked"))?.notChecked).toBe(false);
     expect(chartsFromAttributes({ brand: "Sample" })).toBeNull();

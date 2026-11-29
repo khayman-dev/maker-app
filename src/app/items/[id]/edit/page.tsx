@@ -8,6 +8,8 @@ import { brand } from "@/config/brand";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { editableDefinitions, toFormValue } from "@/core/attributes/values";
 import { getItemTypes } from "@/core/capture/itemTypes";
+import { chartsFromAttributes } from "@/core/capture/patternRead";
+import Link from "next/link";
 import { getItem } from "@/core/items/browse";
 import { dateFormValue, type DatePrecision } from "@/core/items/dates";
 import { getStorageLocations, type ItemForm } from "@/core/items/editItem";
@@ -57,6 +59,8 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
     ? item.status
     : registry.displayStatus(item.status).value;
 
+  const hasCharts = Object.keys(chartsFromAttributes(item.attributes)?.marks ?? {}).length > 0;
+
   const precision = (item.dateAcquiredPrecision ?? "year") as DatePrecision;
   const form: ItemForm = {
     name: item.name ?? "",
@@ -72,6 +76,19 @@ async function Editor({ params }: { params: PageProps<"/items/[id]/edit">["param
     <>
       {/* Cancel is in the bar at the bottom, in thumb reach (MOB-3). */}
       <ScreenHeader title={`Edit ${type.label.toLowerCase()}`} />
+      {/* Charts aren't in this form: they have their own screen, on a computer only (decision 0014). */}
+      {hasCharts && (
+        <p className="text-small text-muted">
+          <span className="hidden md:inline">
+            The yardage and measurement charts are edited on their own screen:{" "}
+            <Link href={`/items/${item.id}/charts`} className="underline">
+              Edit charts
+            </Link>
+            .
+          </span>
+          <span className="md:hidden">The yardage and measurement charts are edited on a computer.</span>
+        </p>
+      )}
       {/* A new key on every visit gives a fresh form with the saved values.
           Next.js keeps screens you leave and shows them as they were, which
           left the button on "Saving…" when coming back. */}

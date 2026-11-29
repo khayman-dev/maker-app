@@ -17,6 +17,13 @@ import { createClient } from "@/lib/supabase/server";
 import { SavedSpotCheck } from "./SavedSpotCheck";
 import { WaitingDescription } from "./WaitingDescription";
 
+/** What each chart mark says under its heading (decision 0014). */
+const markNotes = {
+  not_checked: "Saved as read, not checked yet.",
+  spot_checked: "Spot-checked.",
+  checked: "Checked against the sleeve.",
+} as const;
+
 export const metadata: Metadata = {
   title: `Item · ${brand.displayName}`,
 };
@@ -100,9 +107,19 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
             {status.label} · Added {added}
           </p>
         </div>
-        <ButtonLink href={`/items/${item.id}/edit`} variant="secondary" className="shrink-0">
-          Edit
-        </ButtonLink>
+        <div className="flex shrink-0 gap-2">
+          {/* Whole charts are edited on a computer only (product owner, 2026-11-29). */}
+          {patternCharts && Object.keys(patternCharts.marks).length > 0 && (
+            <div className="hidden md:block">
+              <ButtonLink href={`/items/${item.id}/charts`} variant="secondary">
+                Edit charts
+              </ButtonLink>
+            </div>
+          )}
+          <ButtonLink href={`/items/${item.id}/edit`} variant="secondary">
+            Edit
+          </ButtonLink>
+        </div>
       </div>
 
       {/* A recording that couldn't be processed when the item was saved (VOICE-8). */}
@@ -152,12 +169,12 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
             charts={patternCharts.charts}
             lists={lists}
             chartNotes={Object.fromEntries(
-              (["yardage_chart", "body_measurement_chart", "finished_measurements"] as const).map((key) => [
-                key,
-                patternCharts.unchecked.includes(key) ? "Saved as read, not checked yet." : "Spot-checked.",
-              ]),
+              Object.entries(patternCharts.marks).map(([key, mark]) => [key, markNotes[mark]]),
             )}
           />
+          {Object.keys(patternCharts.marks).length > 0 && (
+            <p className="text-small text-subtle md:hidden">To edit the whole charts, open this pattern on a computer.</p>
+          )}
         </>
       )}
 
