@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { loadRegistry } from "@/app/addons";
 import { ButtonLink } from "@/components/Button";
 import { Screen, ScreenHeader } from "@/components/Screen";
+import { PatternCharts } from "@/components/PatternCharts";
 import { brand } from "@/config/brand";
+import { chartsFromAttributes } from "@/core/capture/patternRead";
 import { itemTitle } from "@/core/items/title";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { formatAttribute } from "@/core/attributes/values";
@@ -59,9 +61,18 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
   const definitions = type ? await getAttributeDefinitions(supabase, type.id) : [];
   const lists = await getLists(
     supabase,
-    [...new Set(definitions.flatMap((d) => (d.listKey ? [d.listKey] : [])))],
+    [
+      ...new Set(
+        definitions.flatMap((d) => [
+          ...(d.listKey ? [d.listKey] : []),
+          ...(typeof d.config.measurement_type_list === "string" ? [d.config.measurement_type_list] : []),
+        ]),
+      ),
+    ],
     item.collectionTypeId,
   );
+  // A pattern's views, fabric advice, notions, and charts, shown like the sleeve.
+  const patternCharts = chartsFromAttributes(item.attributes);
   const title = itemTitle(item, type?.label ?? "item", definitions, lists);
   const attributeRows: [string, string | null, string | null][] = definitions.map((d) => {
     const shown = formatAttribute(d, item.attributes[d.key], lists);
@@ -124,6 +135,14 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
         </dl>
       )}
       {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
+
+      {patternCharts && (
+        <PatternCharts
+          charts={patternCharts.charts}
+          lists={lists}
+          chartNote={patternCharts.notChecked ? "Saved as read, not checked yet. Check and edit charts on a computer." : null}
+        />
+      )}
 
       {/* The text of what was said, kept with the item. There's no audio to play (VOICE-6). */}
       {item.spokenDescriptions.length > 0 && (

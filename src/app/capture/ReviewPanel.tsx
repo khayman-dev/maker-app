@@ -31,12 +31,14 @@ export function ReviewPanel({
 
   return (
     <div className="flex flex-col gap-4 rounded-xl bg-surface p-4">
-      <div>
-        <h3 className="text-label text-muted">What you said</h3>
-        <p className="mt-1 text-body">
-          {review.transcript === "" ? "Nothing was heard. Replace the recording to try again." : `“${review.transcript}”`}
-        </p>
-      </div>
+      {review.source === "voice" && (
+        <div>
+          <h3 className="text-label text-muted">What you said</h3>
+          <p className="mt-1 text-body">
+            {review.transcript === "" ? "Nothing was heard. Replace the recording to try again." : `“${review.transcript}”`}
+          </p>
+        </div>
+      )}
 
       {definitions.length > 0 && (
         <div className="flex flex-col gap-3">
@@ -68,10 +70,10 @@ export function ReviewPanel({
         </div>
       )}
 
-      {review.transcript !== "" && (
-        <Field label="Notes" htmlFor="voice-notes">
+      {(review.source === "photo" || review.transcript !== "") && (
+        <Field label="Notes" htmlFor={`${review.source}-notes`}>
           <TextArea
-            id="voice-notes"
+            id={`${review.source}-notes`}
             value={review.notes}
             onChange={(e) => onChange({ ...review, notes: e.target.value })}
             placeholder="Anything else worth keeping"

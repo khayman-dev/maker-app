@@ -1,5 +1,5 @@
 import type { SleeveProposal } from "@/core/ai/readPatternSleeve";
-import type { Lists } from "@/core/attributes/types";
+import type { AttributeDefinition, Lists } from "@/core/attributes/types";
 
 /**
  * Starts a pattern read on the server, then checks back until it's done
@@ -8,7 +8,7 @@ import type { Lists } from "@/core/attributes/types";
  * failure. Runs in the browser.
  */
 
-export type PatternRead = { proposal: SleeveProposal; lists: Lists; seconds: number };
+export type PatternRead = { proposal: SleeveProposal; definitions: AttributeDefinition[]; lists: Lists; seconds: number };
 export type PatternReadFailure = { kind: string; message: string };
 export type PatternReadOutcome = { ok: true; read: PatternRead } | { ok: false; failure: PatternReadFailure };
 

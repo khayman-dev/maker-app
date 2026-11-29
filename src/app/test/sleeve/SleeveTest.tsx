@@ -4,11 +4,9 @@ import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "r
 import { Button } from "@/components/Button";
 import { ErrorText } from "@/components/Field";
 import { PhotoTile, RemovePhotoButton } from "@/components/PhotoTile";
-import { SizeChart } from "@/components/SizeChart";
+import { PatternCharts } from "@/components/PatternCharts";
 import type { SleeveProposal } from "@/core/ai";
 import { maxSleevePhotos } from "@/core/ai/readPatternSleeve";
-import { gridRows, sizeOrder } from "@/core/attributes/chartGrid";
-import { viewCaption } from "@/core/attributes/patternViews";
 import type { Lists } from "@/core/attributes/types";
 import { preparePhoto } from "@/core/capture/preparePhoto";
 import { startPatternRead, waitForPatternRead, type PatternReadOutcome } from "@/core/capture/readPattern";
@@ -140,10 +138,6 @@ export function SleeveTest() {
 function SleeveResult({ result }: { result: Result }) {
   const { proposal, lists } = result;
   const { charts } = proposal;
-  const measurementName = (value: string) => (lists.measurement_type ?? []).find((v) => v.value === value)?.label ?? value;
-  // Every chart shares one set of size columns, in the sleeve's order.
-  const sizes = sizeOrder(charts.body_measurement_chart, charts.yardage_chart, charts.finished_measurements);
-  const view = (v: string | null) => viewCaption(v, charts.views, { maxNameLength: 24 });
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -167,67 +161,9 @@ function SleeveResult({ result }: { result: Result }) {
         {proposal.notes && <p className="mt-2">Notes: {proposal.notes}</p>}
       </Block>
 
-      {charts.views.length > 0 && (
-        <Block title="Views">
-          <ul>{charts.views.map((v) => <li key={v.label + v.name}>{v.label}: {v.name}</li>)}</ul>
-        </Block>
-      )}
-
-      {charts.fabric_recommendations.length > 0 && (
-        <Block title="Fabric recommendations">
-          <ul>{charts.fabric_recommendations.map((f, i) => <li key={i}>{f.view ? `${view(f.view)}: ` : ""}{f.note}</li>)}</ul>
-        </Block>
-      )}
-
-      {charts.notions_required.length > 0 && (
-        <Block title="Notions">
-          <ul>{charts.notions_required.map((n, i) => <li key={i}>{n.view ? `${view(n.view)}: ` : ""}{n.note}</li>)}</ul>
-        </Block>
-      )}
-
-      {charts.yardage_chart.length > 0 && (
-        <Block title="Yardage chart">
-          {groupsOf(charts.yardage_chart, (e) => `${e.material}|${e.view ?? ""}`).map((rows) => {
-            // A nap note every row shares goes in the title, so rows just name the width.
-            const naps = new Set(rows.map((e) => e.nap ?? ""));
-            const sharedNap = naps.size === 1 ? [...naps][0] : null;
-            const width = (e: (typeof rows)[number]) =>
-              e.fabric_width ? `${e.fabric_width.amount}${e.fabric_width.unit === "in" ? '"' : ` ${e.fabric_width.unit ?? ""}`}` : "No width";
-            return (
-              <SizeChart
-                key={`${rows[0].material}|${rows[0].view ?? ""}`}
-                title={[rows[0].material, view(rows[0].view), sharedNap].filter(Boolean).join(", ")}
-                sizes={sizes}
-                rows={gridRows(rows, sizes, (e) => (sharedNap !== null ? width(e) : [width(e), e.nap].filter(Boolean).join(", ")))}
-              />
-            );
-          })}
-        </Block>
-      )}
-
-      {charts.body_measurement_chart.length > 0 && (
-        <Block title="Body measurements">
-          <SizeChart sizes={sizes} rows={gridRows(charts.body_measurement_chart, sizes, (e) => measurementName(e.measurement_type))} />
-        </Block>
-      )}
-
-      {charts.finished_measurements.length > 0 && (
-        <Block title="Finished garment measurements">
-          <SizeChart
-            sizes={sizes}
-            rows={gridRows(charts.finished_measurements, sizes, (e) => (e.view ? `${e.view} ${e.measurement}` : e.measurement))}
-          />
-        </Block>
-      )}
+      <PatternCharts charts={charts} lists={lists} />
     </div>
   );
-}
-
-/** Rows grouped by key, in the order first read. */
-function groupsOf<T>(rows: T[], key: (row: T) => string): T[][] {
-  const groups = new Map<string, T[]>();
-  for (const row of rows) groups.set(key(row), [...(groups.get(key(row)) ?? []), row]);
-  return [...groups.values()];
 }
 
 function Block({ title, children }: { title: string; children: ReactNode }) {

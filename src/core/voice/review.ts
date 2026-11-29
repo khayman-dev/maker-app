@@ -8,6 +8,8 @@ import type { DescribeResult } from "./describe";
  * notes can be edited. Pure functions, so the screen only shows the state.
  */
 export type Review = {
+  /** "voice" for a spoken description, "photo" for a pattern read. */
+  source: "voice" | "photo";
   transcript: string;
   definitions: AttributeDefinition[];
   lists: Lists;
@@ -21,10 +23,16 @@ export type Review = {
 /** Details read from a review, ready to save with the item. */
 export type ReviewedDetails = { attributes: Attributes; notes: string | null; spokenText: string | null };
 
+/** A review of a pattern read's short details. There's no transcript. */
+export function startPhotoReview(read: Pick<DescribeResult, "proposal" | "definitions" | "lists">): Review {
+  return { ...startReview({ ...read, transcript: "" }), source: "photo" };
+}
+
 export function startReview(result: DescribeResult): Review {
   const proposed = new Map(result.proposal.values.map((v) => [v.key, v]));
   const shown = result.definitions.filter((d) => proposed.has(d.key));
   return {
+    source: "voice",
     transcript: result.transcript,
     definitions: result.definitions,
     lists: result.lists,

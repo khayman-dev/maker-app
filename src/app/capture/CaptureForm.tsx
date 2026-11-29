@@ -12,8 +12,11 @@ import { addOwnListValue } from "@/core/attributes/ownValues";
 import { preparePhoto, type PreparedPhoto } from "@/core/capture/preparePhoto";
 import { saveRoughRecord, type ItemTypeOption } from "@/core/capture/saveRoughRecord";
 import { discardPendingAudio, keepPendingAudio } from "@/core/voice/pendingAudio";
+import { chartAttributes, combineDetails } from "@/core/capture/patternRead";
+import type { PatternRead as PatternReadResult } from "@/core/capture/readPattern";
 import { readReview, type Review } from "@/core/voice/review";
 import { createClient } from "@/lib/supabase/client";
+import { PatternRead } from "./PatternRead";
 import { VoiceDescription } from "./VoiceDescription";
 
 // Per-device convenience only: the last item type picked, so bulk adding
@@ -58,6 +61,10 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   // A recording that couldn't be processed. Saved on the phone with the photo (VOICE-8).
   const [failedAudio, setFailedAudio] = useState<File | null>(null);
   const [kept, setKept] = useState<"none" | "kept" | "not_kept" | "discarded">("none");
+  // A pattern read from the photos, and the review of its short details (CAP-4, CAP-6).
+  const [patternRead, setPatternRead] = useState<PatternReadResult | null>(null);
+  const [photoReview, setPhotoReview] = useState<Review | null>(null);
+  const [readingPattern, setReadingPattern] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   // Preselect the last item type used on this device, until the user picks one.
@@ -100,26 +107,36 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
   }
 
   const onReview = useCallback((next: Review | null) => setReview(next), []);
+  const onPhotoReview = useCallback((next: Review | null) => setPhotoReview(next), []);
+  const isPattern = itemTypes.find((t) => t.id === typeId)?.key === "pattern";
 
   // Adds the user's own list value straight away (STASH-3), as the edit screen does.
   async function addOwn(listKey: string, label: string): Promise<ListValue> {
     const itemType = itemTypes.find((t) => t.id === typeId);
     if (!itemType) throw new Error("Choose an item type first.");
-    return addOwnListValue(createClient(), listKey, label, itemType.collectionTypeId, review?.lists[listKey] ?? []);
+    const lists = { ...photoReview?.lists, ...review?.lists };
+    return addOwnListValue(createClient(), listKey, label, itemType.collectionTypeId, lists[listKey] ?? []);
   }
 
   async function onSave() {
     const itemType = itemTypes.find((t) => t.id === typeId);
     if (!hasContent || !itemType) return;
-    let details;
-    if (review) {
-      const read = readReview(review);
-      if (!read.ok) {
-        setReview({ ...review, errors: read.errors });
-        setMessage("Check the details marked above.");
-        return;
-      }
-      details = read.details;
+    // Spoken and photo details, each checked like typed values (VOICE-3, CAP-6).
+    const voiceRead = review ? readReview(review) : null;
+    const photoRead = isPattern && photoReview ? readReview(photoReview) : null;
+    if (voiceRead && !voiceRead.ok) setReview({ ...review!, errors: voiceRead.errors });
+    if (photoRead && !photoRead.ok) setPhotoReview({ ...photoReview!, errors: photoRead.errors });
+    if ((voiceRead && !voiceRead.ok) || (photoRead && !photoRead.ok)) {
+      setMessage("Check the details marked above.");
+      return;
+    }
+    let details = combineDetails(photoRead?.ok ? photoRead.details : null, voiceRead?.ok ? voiceRead.details : null) ?? undefined;
+    if (isPattern && patternRead) {
+      // Charts are saved as read, marked not checked yet (decision 0014).
+      const charts = chartAttributes(patternRead.proposal.charts, "not_checked");
+      details = details
+        ? { ...details, attributes: { ...charts, ...details.attributes } }
+        : { attributes: charts, notes: null, spokenText: null };
     }
     setMessage(null);
     setStep("saving");
@@ -160,6 +177,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
     photos.forEach((p) => URL.revokeObjectURL(p.preview));
     setPhotos([]);
     setReview(null);
+    setPatternRead(null);
+    setPhotoReview(null);
     setFailedAudio(null);
     setKept("none");
     setMessage(null);
@@ -262,8 +281,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
                 />
               </div>
             )}
-            {photos.length === 1 && itemTypes.find((t) => t.id === typeId)?.key === "pattern" && (
-              <p className="mt-2 text-small text-subtle">Add the back of the sleeve too, if you have it.</p>
+            {photos.length === 1 && isPattern && !patternRead && (
+              <p className="mt-2 text-small text-subtle">Add the back of the sleeve too, and any instruction pages with charts.</p>
             )}
           </section>
 
@@ -286,6 +305,23 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               </p>
             )}
           </section>
+
+          {isPattern && photos.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-label text-muted">Pattern details</h2>
+              <PatternRead
+                photos={photos.map((p) => p.prepared.photo)}
+                read={patternRead}
+                onRead={setPatternRead}
+                review={photoReview}
+                onReview={onPhotoReview}
+                voiceReview={review}
+                onAddOwn={addOwn}
+                onWorking={setReadingPattern}
+                disabled={step === "saving"}
+              />
+            </section>
+          )}
 
           <section>
             <h2 className="mb-3 text-label text-muted">Item type</h2>
@@ -316,8 +352,8 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
                 Cancel
               </BackButton>
             )}
-            <Button size="large" className="flex-1" onClick={onSave} disabled={!hasContent || !typeId || busy || describing}>
-              {step === "saving" ? "Saving…" : describing ? "Interpreting recording…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
+            <Button size="large" className="flex-1" onClick={onSave} disabled={!hasContent || !typeId || busy || describing || readingPattern}>
+              {step === "saving" ? "Saving…" : describing ? "Interpreting recording…" : readingPattern ? "Reading pattern…" : photos.length > 1 ? `Save with ${photos.length} photos` : "Save"}
             </Button>
           </ActionBar>
         </>
