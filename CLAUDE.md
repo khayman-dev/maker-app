@@ -17,7 +17,7 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 **M2 Voice entry (core).** Goal: after taking a photo, or with no photo, say what the item is. The app turns the speech into text, proposes attribute values, and nothing is saved until the user reviews them. Covers VOICE-1 to VOICE-6, VOICE-8, MOB-7, and DATA-6 (`docs/architecture.md` Section 11).
 
 - [x] AI service layer in `src/core/ai/`: one adapter each for OpenAI transcription and Claude, model names in one config file, calls on the server only, and the keys listed in `.env.example` (ARCH-6, OSS-2).
-- [ ] Record a spoken description from Add an item, with or without a photo, for every item type. A clear start and stop control. Microphone permission asked only when the first recording starts (VOICE-1, MOB-7, DATA-6).
+- [ ] Record a spoken description from Add an item, with or without a photo, for every item type. A clear start and stop control. Microphone permission asked only when the first recording starts (VOICE-1, MOB-7, DATA-6). The recorder is built. Saving an item with a recording and no photo comes with the review screen.
 - [ ] Turn the recording into text and propose attribute values from it. Details that don't fit an attribute go to notes. Measurements keep the unit the user said, such as "two and a half yards" as 2.5 yd (VOICE-2, VOICE-4, VOICE-5).
 - [ ] Review screen: the text and the proposed values, each one correctable or removable before saving (VOICE-3, CAP-6).
 - [ ] Keep the text with the item and delete the audio once the text is saved, with no playback (VOICE-6). The text joins keyword search (SRCH-1).
@@ -27,6 +27,7 @@ Update this checklist as items finish. Split an item into smaller pull requests 
 
 Notes:
 
+- Voice entry is behind the switch `NEXT_PUBLIC_STASH_VOICE_ENTRY` (`src/config/features.ts`). It's on for Vercel previews only. Turn it on for Production when M2 is done, then remove the switch.
 - M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). stash-live is in its own Supabase organization on the Pro plan, with daily backups, and stash-dev is in a free organization (architecture Section 10, DATA-1). Done 2026-11-29.
 - Before the beta, after the product name is chosen: visual identity. Logo, app icon to replace the placeholder "M", brand colors, and the first-run welcome (BETA-2). Do it alongside buying the domain. Added by the product owner on 2026-11-28.
 - M0 is done: the app is on Vercel at `https://maker-app-khayman.vercel.app` and installs and signs in from the iPhone home screen. Hosting settings are in `docs/vercel.md`.
