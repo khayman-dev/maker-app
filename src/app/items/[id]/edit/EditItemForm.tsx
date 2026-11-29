@@ -12,6 +12,7 @@ import {
   type FormValue,
 } from "@/core/attributes/values";
 import type { DatePrecision } from "@/core/items/dates";
+import { itemTitle } from "@/core/items/title";
 import { deleteItem, updateItem, validateItemForm, type FormErrors, type ItemForm } from "@/core/items/editItem";
 import { ActionBar } from "@/components/ActionBar";
 import { Button, ButtonLink } from "@/components/Button";
@@ -88,12 +89,14 @@ export function EditItemForm({
 
   async function onSave(event: FormEvent) {
     event.preventDefault();
+    const attrs = validateAttributes(definitions, attributes, initialAttributes, lists);
+    const attributesAfter = attrs.ok ? mergeAttributes(savedAttributes, attrs.changes) : savedAttributes;
     const result = validateItemForm(form, initial, {
       photoCount,
+      hasDetails: Object.keys(attributesAfter).length > 0,
       statusOptions: statusOptions.map((s) => s.value),
       isConsumable,
     });
-    const attrs = validateAttributes(definitions, attributes, initialAttributes, lists);
     setErrors(result.ok ? {} : result.errors);
     setAttributeErrors(attrs.ok ? {} : attrs.errors);
     if (!result.ok || !attrs.ok) {
@@ -135,7 +138,8 @@ export function EditItemForm({
           id="name"
           value={form.name}
           onChange={(e) => set("name", e.target.value)}
-          placeholder={`Rough ${typeLabel.toLowerCase()}`}
+          // The title the item shows with no name, built from its details.
+          placeholder={itemTitle({ name: null, attributes: savedAttributes }, typeLabel, definitions, lists)}
           autoComplete="off"
         />
       </Field>

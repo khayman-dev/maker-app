@@ -5,7 +5,7 @@ type PhotoTileProps = {
   /** The photo's address. Without one, the tile shows `placeholder` on a plain square. */
   src?: string | null;
   alt: string;
-  /** Text for a tile with no photo, such as "Rough fabric". */
+  /** Text for a tile with no photo, such as "Navy cotton lawn fabric". */
   placeholder?: ReactNode;
   /** Buttons or messages laid over the photo, such as a remove button. */
   children?: ReactNode;

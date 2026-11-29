@@ -5,6 +5,7 @@ import { loadRegistry } from "@/app/addons";
 import { ButtonLink } from "@/components/Button";
 import { Screen, ScreenHeader } from "@/components/Screen";
 import { brand } from "@/config/brand";
+import { itemTitle } from "@/core/items/title";
 import { getAttributeDefinitions, getLists } from "@/core/attributes/load";
 import { formatAttribute } from "@/core/attributes/values";
 import { getItemTypes } from "@/core/capture/itemTypes";
@@ -48,7 +49,6 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
   // The registry decides how a status shows. With the add-on off,
   // allocated shows as available (MOD-5).
   const status = registry.displayStatus(item.status);
-  const title = item.name ?? `Rough ${(type?.label ?? "item").toLowerCase()}`;
   const added = new Date(item.createdAt).toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
@@ -61,6 +61,7 @@ async function ItemDetailView({ params }: { params: PageProps<"/items/[id]">["pa
     [...new Set(definitions.flatMap((d) => (d.listKey ? [d.listKey] : [])))],
     item.collectionTypeId,
   );
+  const title = itemTitle(item, type?.label ?? "item", definitions, lists);
   const attributeRows: [string, string | null, string | null][] = definitions.map((d) => {
     const shown = formatAttribute(d, item.attributes[d.key], lists);
     const raw = item.attributes[d.key];

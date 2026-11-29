@@ -40,7 +40,7 @@ function subscribeToStorage(onChange: () => void) {
 
 /**
  * Fast capture (CAP-1 to CAP-3, MOB-2): take or choose one or more photos,
- * pick an item type, and save a rough record. A pattern's front and back
+ * pick an item type, and save it with only those (a rough record). A pattern's front and back
  * sleeve photos go on one item. Details can be added later (STASH-2).
  */
 export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
@@ -169,7 +169,7 @@ export function CaptureForm({ itemTypes }: { itemTypes: ItemTypeOption[] }) {
               <img src={photos[0].preview} alt="" className="max-h-64 rounded-xl object-contain" />
             )}
             <p className="text-lg font-medium">
-              {savedDetails > 0 ? `Saved ${savedType}` : `Saved as a rough ${savedType}`}
+              Saved {savedType}
               {photos.length > 1 && ` with ${photos.length} photos`}
               {savedDetails > 0 && `${photos.length > 1 ? " and" : " with"} ${savedDetails} ${savedDetails === 1 ? "detail" : "details"}`}.
             </p>

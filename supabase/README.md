@@ -28,6 +28,7 @@ Always run on `stash-dev` first. Run on `stash-live` only after the change is me
 | `seed.sql` (renamed tables) + `seed-projects.sql` | 2026-11-28 | 2026-11-28 |
 | `alpha-addons.sql` | 2026-11-28 | 2026-11-28 |
 | `20261128060000_items_and_photos.sql` | 2026-11-28 | 2026-11-28 |
+| `20261129000000_item_titles.sql` (data only) | Not yet | Not yet |
 
 ## Email
 

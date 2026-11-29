@@ -15,6 +15,7 @@
 - Updated open questions. Removed plan limits and add-on pricing. Added license, beta access, and AI costs for testers.
 - Beta testers get the Projects and Matching add-on. Updated the phases table and MOD-1.
 - Decided beta access: invited testers sign in with an emailed code, not an email link.
+- Changed what a saved item needs (Section 6, 2026-11-29): a name, photo, attribute value, notes, or spoken description text, not only a name or photo, so an item described by voice can be saved without a photo. Items with no name show a title built from their attributes.
 
 ---
 
@@ -201,7 +202,7 @@ The add-on column shows use cases that need the Projects and Matching add-on.
 
 This section defines the attributes for sewing, the first collection type. Each later collection type will add its own.
 
-Users may leave attributes blank. A saved item needs an item type and at least one of these: name or photo.
+Users may leave attributes blank. A saved item needs an item type and at least one of these: name, photo, an attribute value, notes, or spoken description text. An item with no name shows a title built from some of its attributes, such as "Navy cotton lawn fabric". The attributes used are set per item type.
 
 Any attribute that holds a measurement stores both the value and the unit the user entered.
 

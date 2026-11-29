@@ -7,6 +7,7 @@ import { Checkbox, Select, TextInput, labelClass } from "@/components/Field";
 import { PhotoTile } from "@/components/PhotoTile";
 import { Segmented } from "@/components/Segmented";
 import { useMemo, useState } from "react";
+import { itemTitle } from "@/core/items/title";
 import {
   emptyFilters,
   keyDetails,
@@ -70,7 +71,8 @@ export function StashBrowser({ items, context, itemTypes, statusOptions, activeS
     ? (context.definitions[filters.itemTypeId] ?? []).filter((d) => d.dataType === "list" && d.listKey)
     : [];
   const typeLabel = (id: string) => context.typeLabels[id] ?? "item";
-  const titleFor = (item: SearchItem) => item.name ?? `Rough ${typeLabel(item.itemTypeId).toLowerCase()}`;
+  const titleFor = (item: SearchItem) =>
+    itemTitle(item, typeLabel(item.itemTypeId), context.definitions[item.itemTypeId] ?? [], context.lists);
   const statusLabel = (value: string) => statusOptions.find((s) => s.value === value)?.label ?? value;
 
   function chooseType(id: string | null) {

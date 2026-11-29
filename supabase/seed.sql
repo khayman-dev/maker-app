@@ -44,11 +44,14 @@ select it.id, a.key, a.label, a.data_type, a.is_multi_value, a.list_key, a.allow
 from public.item_types it
 join public.collection_types c on c.id = it.collection_type_id and c.key = 'sewing'
 join (values
+  -- "title" in config: the attribute's place in an unnamed item's title,
+  -- such as "Navy cotton lawn fabric" (migration 20261129000000_item_titles).
+
   -- Fabric
-  ('fabric', 'fiber',          'Fiber',          'list',        true,  'fiber',              null::text[],                    '{}', 1),
+  ('fabric', 'fiber',          'Fiber',          'list',        true,  'fiber',              null::text[],                    '{"title": 2}', 1),
   ('fabric', 'construction',   'Construction',   'list',        false, 'fabric_construction', null,                           '{}', 2),
-  ('fabric', 'fabric_type',    'Fabric type',    'list',        false, 'fabric_type',        null,                            '{}', 3),
-  ('fabric', 'color',          'Color',          'list',        true,  'color',              null,                            '{}', 4),
+  ('fabric', 'fabric_type',    'Fabric type',    'list',        false, 'fabric_type',        null,                            '{"title": 3}', 3),
+  ('fabric', 'color',          'Color',          'list',        true,  'color',              null,                            '{"title": 1}', 4),
   ('fabric', 'print',          'Print',          'list',        false, 'print',              null,                            '{}', 5),
   ('fabric', 'yardage',        'Yardage',        'measurement', false, null,                 array['yd','m','in','cm'],       '{}', 6),
   ('fabric', 'width',          'Width',          'measurement', false, null,                 array['in','cm'],                '{}', 7),
@@ -58,9 +61,9 @@ join (values
   ('fabric', 'purchase_link',  'Purchase link',  'url',         false, null,                 null,                            '{}', 10),
 
   -- Pattern
-  ('pattern', 'brand',                  'Brand',                     'text',       false, null,           null, '{}', 1),
-  ('pattern', 'pattern_name',           'Pattern name',              'text',       false, null,           null, '{}', 2),
-  ('pattern', 'pattern_number',         'Pattern number',            'text',       false, null,           null, '{}', 3),
+  ('pattern', 'brand',                  'Brand',                     'text',       false, null,           null, '{"title": 1}', 1),
+  ('pattern', 'pattern_name',           'Pattern name',              'text',       false, null,           null, '{"title": 3}', 2),
+  ('pattern', 'pattern_number',         'Pattern number',            'text',       false, null,           null, '{"title": 2}', 3),
   ('pattern', 'format',                 'Format',                    'list',       false, 'pattern_format', null, '{}', 4),
   ('pattern', 'garment_type',           'Garment type',              'list',       true,  'garment_type', null, '{}', 5),
   ('pattern', 'garment_description',    'Other garment description', 'text',       true,  null,           null, '{}', 6),
@@ -78,34 +81,34 @@ join (values
   ('pattern', 'pattern_link',           'Pattern link',              'url',        false, null,           null, '{}', 13),
 
   -- Interfacing
-  ('interfacing', 'application',  'Application',  'list',        false, 'interfacing_application',  null,                      '{}', 1),
+  ('interfacing', 'application',  'Application',  'list',        false, 'interfacing_application',  null,                      '{"title": 2}', 1),
   ('interfacing', 'construction', 'Construction', 'list',        false, 'interfacing_construction', null,                      '{}', 2),
-  ('interfacing', 'weight',       'Weight',       'list',        false, 'interfacing_weight',       null,                      '{}', 3),
+  ('interfacing', 'weight',       'Weight',       'list',        false, 'interfacing_weight',       null,                      '{"title": 1}', 3),
   ('interfacing', 'color',        'Color',        'list',        true,  'color',                    null,                      '{}', 4),
   ('interfacing', 'yardage',      'Yardage',      'measurement', false, null,                       array['yd','m','in','cm'], '{}', 5),
   ('interfacing', 'width',        'Width',        'measurement', false, null,                       array['in','cm'],          '{}', 6),
 
   -- Thread
-  ('thread', 'color',  'Color',  'list',        true,  'color', null,                      '{}', 1),
-  ('thread', 'fiber',  'Fiber',  'list',        false, 'fiber', null,                      '{}', 2),
+  ('thread', 'color',  'Color',  'list',        true,  'color', null,                      '{"title": 1}', 1),
+  ('thread', 'fiber',  'Fiber',  'list',        false, 'fiber', null,                      '{"title": 2}', 2),
   ('thread', 'length', 'Length', 'measurement', false, null,    array['yd','m'],           '{}', 3),
 
   -- Zipper
-  ('zipper', 'color',       'Color',       'list',        true,  'color',           null,              '{}', 1),
+  ('zipper', 'color',       'Color',       'list',        true,  'color',           null,              '{"title": 1}', 1),
   ('zipper', 'material',    'Material',    'list',        false, 'zipper_material', null,              '{}', 2),
-  ('zipper', 'zipper_type', 'Zipper type', 'list',        false, 'zipper_type',     null,              '{}', 3),
+  ('zipper', 'zipper_type', 'Zipper type', 'list',        false, 'zipper_type',     null,              '{"title": 2}', 3),
   ('zipper', 'length',      'Length',      'measurement', false, null,              array['in','cm'],  '{}', 4),
 
   -- Buttons
-  ('buttons', 'color',        'Color',           'list',        true,  'color',        null,                  '{}', 1),
+  ('buttons', 'color',        'Color',           'list',        true,  'color',        null,                  '{"title": 1}', 1),
   ('buttons', 'quantity',     'Quantity',        'number',      false, null,           null,                  '{"min": 0, "integer": true}', 2),
   ('buttons', 'diameter',     'Diameter',        'measurement', false, null,           array['in','mm','cm'], '{}', 3),
-  ('buttons', 'button_type',  'Button type',     'list',        false, 'button_type',  null,                  '{}', 4),
+  ('buttons', 'button_type',  'Button type',     'list',        false, 'button_type',  null,                  '{"title": 2}', 4),
   ('buttons', 'holes',        'Number of holes', 'list',        false, 'button_holes', null,                  '{}', 5),
 
   -- Other notion
-  ('other_notion', 'notion_type',  'Notion type',  'list',        false, 'notion_type', null, '{}', 1),
-  ('other_notion', 'color',        'Color',        'list',        true,  'color',       null, '{}', 2),
+  ('other_notion', 'notion_type',  'Notion type',  'list',        false, 'notion_type', null, '{"title": 2, "title_names_type": true}', 1),
+  ('other_notion', 'color',        'Color',        'list',        true,  'color',       null, '{"title": 1}', 2),
   ('other_notion', 'quantity',     'Quantity',     'measurement', false, null,          null,
      '{"note": "A number, or an amount with a unit"}', 3),
   ('other_notion', 'measurements', 'Measurements', 'measurement', true,  null,          null, '{}', 4)
