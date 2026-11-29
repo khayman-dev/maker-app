@@ -1,6 +1,10 @@
 # OnHand
 
-**Know what's in your stash.** OnHand is an installable web app for makers to keep track of their supplies, patterns, and tools: what they have, where it is, and what's in it. Sewing is the first craft.
+**Know what you have. Make what you love.**
+
+AI-powered inventory and matching app for makers: photo and voice capture, rule-based matching, offline search.
+
+OnHand is an installable web app for makers to keep track of their supplies, patterns, and tools: what they have, where it is, and what's in it. Sewing is the first craft.
 
 Take a photo, say a few words, and the item is saved. Photograph a sewing pattern's envelope, and the app reads its details and its whole yardage and measurement charts, then asks you to check just enough of them to trust the rest.
 
@@ -16,7 +20,7 @@ Take a photo, say a few words, and the item is saved. Photograph a sewing patter
 
 ## What it does
 
-**The core inventory app** (done)
+**The core inventory app** (done): *snap it, say it, find it.*
 
 - **Fast capture.** Take or choose photos, pick an item type, and save. Details can wait: a photo alone is a valid record.
 - **Describe it out loud.** Record a few sentences, such as "about two and a half yards of navy cotton lawn, 44 inches wide, in the blue bin". The app transcribes it and proposes the details: fiber, fabric type, color, yardage, width, storage location. Nothing is saved until you review it.

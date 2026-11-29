@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: brand.displayName,
-  description: brand.tagline,
+  description: brand.description,
   applicationName: brand.displayName,
   // iPhone home screen app: opens full screen with its own name under the icon (MOB-1).
   appleWebApp: {
