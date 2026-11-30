@@ -14,20 +14,19 @@ When a request conflicts with these docs, stop and ask. Do not change scope on y
 
 ## Current milestone
 
-**M8a Open-source release of the core.** Goal: make the repo public with the core inventory app, so others can run and adapt it, and the project can be shown (decision 0017). Covers OSS-1 to OSS-7 (`docs/architecture.md` Sections 11 and 13). The add-on's started code is included as work in progress. Target: 2026-11-30.
+**M4 People and sizes (add-on).** Goal: record the people you sew for and their dated body measurements, and get size suggestions for a pattern from its body measurement chart, with the reason for each. Covers MEAS-1 to MEAS-3, SIZE-1 to SIZE-4, MOD-2, MOD-3, and the conversion module (UNIT-4, UNIT-5) (`docs/architecture.md` Sections 4, 5, and 11). All of it is add-on code in `src/modules/projects` and add-on migrations in `supabase/migrations-projects`, reached from core screens only through the extension registry.
 
-- [x] Re-arrange the plan: alpha, then the core goes public, then the add-on, then the beta, then the add-on goes public (decision 0017). Done 2026-11-29 (#58), with the name OnHand.
-- [ ] `LICENSE`: MIT (OSS-1). In review.
-- [ ] README: what the app does, screenshots with sample data only, features, stack, architecture highlights, how to run your own copy with the outside accounts needed, and that it's a personal project shared as is, forks welcome (OSS-2 to OSS-4, OSS-6). The live app is private, so no link to try it. In review; the product owner adds the screenshots to `docs/screenshots/`.
-- [ ] Build-your-own guide: adapting the app to another craft with Claude Code, and tuning AI reading using the sleeve test as the template (OSS-5, OSS-7). `docs/build-your-own.md`. In review.
-- [ ] Live app: no new sign-ups. The real lock is Supabase's "Allow new users to sign up" setting, turned off for stash-live and stash-dev by the product owner on 2026-11-29. The sign-in screen also asks Supabase not to create accounts and explains why (in review). The monthly AI limit stays unset until the beta (product owner, 2026-11-29): with sign-ups off, only her account can use AI.
-- [ ] Last check of the repo for secrets and personal data. History checked 2026-11-29: no secrets or personal photos; it stays as is.
-- [ ] Product owner: make the repo public, protect `main` (Section 13), and check that Vercel doesn't build previews from forks.
+- [ ] Conversion module: converts between yd, m, in, cm, mm, oz, and gsm, and applies tolerances from the sewing rule set, never changing saved values (UNIT-4, UNIT-5). Pure TypeScript in `src/modules/projects/rules/`, with the Section 8 examples as tests.
+- [ ] People and dated measurements: add-on tables with `user_id` and row-level security, and People screens added through the registry. A new measurement adds a record; the latest of each type is current (MEAS-1 to MEAS-3, DATA-4). Never sent to an AI provider (DATA-3).
+- [ ] Size module and suggestions: compare a person's current measurements with a pattern's body measurement chart using the sewing size rules, suggest sizes with the measurements compared, and let the user change the selection (SIZE-1 to SIZE-3). Body measurement names kept as printed, such as "Seat", need a match to a measurement type or a clear message. Charts marked "not checked yet" should say so next to a suggestion.
+- [ ] Yardage for the selected sizes and views (SIZE-4).
+- [ ] With the add-on off, everything above is hidden and the core works as before (MOD-2), with a test. The add-on is offered only for collection types with matching and size rules (MOD-3).
 
-After M8a: M4 People and sizes (add-on), then M5, then M7 Beta, then M8b (architecture Section 11). Update this checklist as items finish, and replace this section with M4 when M8a is done.
+Split each item into small pull requests. Update this checklist as items finish. When M4 is done, replace this section with M5 from `docs/architecture.md` Section 11.
 
 Notes:
 
+- M8a is done (2026-11-29): the core is open source at `khayman-dev/onhand-app` (renamed from `maker-app`), with the MIT license, the README and screenshots, and the build-your-own guide (#58, #59). `main` is protected by a ruleset: pull requests only, no force pushes or deletions. Sign-ups are off in both Supabase projects; accounts are added by hand. The sign-in email says OnHand. Vercel skips builds for docs-only changes (`docs/vercel.md`). The production redeploy of #59 waits for Vercel's daily build limit (product owner).
 - M3 is done (2026-11-29): sleeve reading, spot-checked and editable charts, retaking unreadable photos, and choosing between photo and voice values (#44 to #57). Bulk capture moved to Later (decision 0016). The sewing reading rules move into their own file in M8b.
 - M2 is done (2026-11-29). Voice entry is live. To test a recording that can't be processed, add `?test-voice-failure` to the Add an item address on a preview. It's always off on the live app.
 - M1 is done (2026-11-29). Start using the app on the real stash now (architecture Section 11). stash-live is in its own Supabase organization on the Pro plan, with daily backups, and stash-dev is in a free organization (architecture Section 10, DATA-1). Done 2026-11-29.

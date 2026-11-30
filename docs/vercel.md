@@ -4,10 +4,12 @@ Set up 2026-11-28 to finish M0.
 
 ## Project
 
-- **Project name:** `maker-app`, from the repo name. It isn't the product name, so it doesn't need to change when the name is chosen.
+- **Project name:** `maker-app`, from the repo's first name. It isn't the product name, so it didn't change when the product was named OnHand or when the repo was renamed to `onhand-app` (2026-11-29). The project follows the repo through the rename.
 - **Production address:** `https://maker-app-khayman.vercel.app`. Use this one for Supabase and the iPhone. Vercel also lists a `maker-app-git-main-...` address for the `main` branch; don't use that one.
 - **Production branch:** `main`. Each merge to `main` deploys to the production address.
 - **Previews:** each pull request gets its own test address.
+- **Ignored Build Step** (Settings, Build and Deployment, set 2026-11-30): Custom, `git diff --quiet HEAD^ HEAD -- . ':!docs' ':!*.md' ':!LICENSE'`. A push that changes only docs, Markdown files, or the license isn't built, for previews or `main`. The free plan limits builds per day, and on 2026-11-29 a busy day of pull requests used them up ("Deployment rate limited — retry in 24 hours"). If that happens, redeploy the latest Production deployment from Deployments the next day.
+- **Git Fork Protection:** on (the default), so pull requests from forks aren't built without approval. The repo is public from 2026-11-29.
 
 ## Environment variables
 
